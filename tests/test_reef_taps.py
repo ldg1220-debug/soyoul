@@ -1,6 +1,7 @@
 """Repeated taps, pause with a second finger and held pens on the reef boards.
 
 Uses Board from test_reef_contacts.py. Every case runs even after a failure.
+Run with "realtime realtime_moving" to diagnose timing under load.
 """
 from functools import partial
 from http.server import ThreadingHTTPServer
@@ -17,17 +18,51 @@ def mash(make,motion='reduce'):
     """A run of quick taps on one stop is one answer, however long it lasts."""
     b=make(2,motion=motion)
     at=b.center('.reef-port')
+    # Keep real touch events and CSS travel. Advance the tap clock explicitly
+    # so a busy runner cannot turn a burst into a deliberate help request.
+    b.page.evaluate('window.tapTime=0; performance.now=()=>window.tapTime')
+    b.tap(at)
+    seen=set()
+    for _ in range(8):
+        b.page.evaluate('window.tapTime+=170')
+        b.tap(at)
+        seen.add(b.chart())
+    b.page.evaluate('window.tapTime+=699')
+    b.tap(at)
+    seen.add(b.chart())
+    b.page.evaluate('window.tapTime+=700')
+    b.tap(at)
+    return b,(seen,b.chart()),({(1,'false')},(1,'true'))
+
+
+def mash_moving(make):
+    return mash(make,'no-preference')
+
+
+def realtime(make,motion='reduce'):
+    """Measure the original burst without faking the clock or ignoring late taps."""
+    b=make(2,motion=motion)
+    at=b.center('.reef-port')
+    b.page.evaluate("""()=>{
+        window.tapLog=[];
+        document.addEventListener('pointerup',e=>{
+            window.tapLog.push([performance.now(),e.target.closest('button')?.className]);
+        },true);
+    }""")
     b.tap(at)
     seen=set()
     for _ in range(8):
         b.page.wait_for_timeout(120)
         b.tap(at)
         seen.add(b.chart())
-    return b,seen,{(1,'false')}
+    log=b.page.evaluate('window.tapLog')
+    print(motion,'release intervals (ms), target',
+          [(round(t-prev,1),target) for (prev,_),(t,target) in zip(log,log[1:])],flush=True)
+    return b,(len(log),seen),(9,{(1,'false')})
 
 
-def mash_moving(make):
-    return mash(make,'no-preference')
+def realtime_moving(make):
+    return realtime(make,'no-preference')
 
 
 def asked(make,motion='reduce'):
@@ -136,7 +171,8 @@ if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=root)) as server,sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
         browser=pw.chromium.launch(executable_path=which('chromium'))
-        for case in cases:
+        diagnostics=[realtime,realtime_moving] if sys.argv[1:] else []
+        for case in cases+diagnostics:
             if sys.argv[1:] and case.__name__ not in sys.argv[1:]:
                 continue
             board,got,want=case(partial(Board,browser,'http://127.0.0.1:%s/'%server.server_port))
