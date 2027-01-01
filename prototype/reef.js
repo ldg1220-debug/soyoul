@@ -382,7 +382,9 @@ function reefChart({board,n,help,progress,mark,practice}){
   reefInput(board,[...ports,pilot],ports,move,
     button=>{
       const now=performance.now();
-      if(button!==pilot || now-lastPortTap>=700)return false;
+      // During travel the same finger can still hit the port under the pilot.
+      const sameStop=button===pilot || points[ports.indexOf(button)]===steps.at(-1);
+      if(!sameStop || now-lastPortTap>=700)return false;
       // Wait for a pause in the tap sequence, even if it spans several seconds.
       lastPortTap=now;
       return true;

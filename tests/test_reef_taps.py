@@ -108,7 +108,27 @@ def held_resume(make):
     return b,(b.page.is_visible('#rest-panel'),b.pearls()),(False,[0,0,0])
 
 
-cases=[held_resume,mash,mash_moving,asked,asked_moving,pen,pause_cancelled,resume]
+def in_transit(make):
+    """Second tap hits the port before the pilot arrives. Third hits the pilot."""
+    b=make(2,motion='no-preference')
+    clock=lambda t:b.page.evaluate('t=>performance.now=()=>t',t)
+    at=b.center('.reef-port')
+    pilot=b.page.locator('.reef-pilot')
+    pilot.evaluate("b=>b.style.transitionDelay='10s'")
+    clock(0)
+    b.tap(at)
+    clock(360)
+    b.tap(at)
+    pilot.evaluate("b=>b.style.transition='none'")
+    clock(720)
+    b.tap(at)
+    quick=b.chart()
+    clock(1420)
+    b.tap(at)
+    return b,(quick,b.chart()),((1,'false'),(1,'true'))
+
+
+cases=[in_transit,held_resume,mash,mash_moving,asked,asked_moving,pen,pause_cancelled,resume]
 
 
 if __name__=='__main__':
