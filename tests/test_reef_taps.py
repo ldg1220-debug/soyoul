@@ -1,7 +1,7 @@
 """Repeated taps, pause with a second finger and held pens on the reef boards.
 
 Uses Board from test_reef_contacts.py. Every case runs even after a failure.
-Run with "realtime realtime_moving" to diagnose timing under load.
+Run with "realtime realtime_moving realtime_pen" to diagnose timing under load.
 """
 from functools import partial
 from http.server import ThreadingHTTPServer
@@ -88,21 +88,41 @@ def asked_moving(make):
     return asked(make,'no-preference')
 
 
-def pen(make):
-    """The same double tap and later request with a pen."""
+def pen(make,realtime=False):
+    """Send Chromium pen events with controlled release times or measure real intervals."""
     b=make(2)
     at=b.center('.reef-port')
-    def tap():
+    if realtime:
+        b.page.evaluate('''()=>{
+            window.penTimes=[];
+            document.addEventListener('pointerup',e=>penTimes.push(e.timeStamp),true);
+        }''')
+    else:
+        release_clock(b)
+    def tap(ms):
+        if not realtime:b.page.evaluate('t=>window.tapTime=t',ms)
         for kind in ('Pressed','Released'):
             b.cdp.send('Input.dispatchMouseEvent',dict(type='mouse'+kind,x=at[0],y=at[1],button='left',
                 buttons=int(kind=='Pressed'),pointerType='pen',clickCount=1))
-        b.page.wait_for_timeout(50)
-    tap()
-    tap()
-    quick=b.chart()
-    b.page.wait_for_timeout(900)
-    tap()
-    return b,(quick,b.chart()),((1,'false'),(1,'true'))
+        if realtime:b.page.wait_for_timeout(50)
+    tap(0)
+    tap(50)
+    seen=[b.chart()]
+    if realtime:
+        b.page.wait_for_timeout(900)
+    else:
+        tap(749)  # 699 ms after the suppressed tap
+        seen.append(b.chart())
+    tap(1449)  # 700 ms after the last contact
+    if realtime:
+        t=b.page.evaluate('window.penTimes')
+        print('Pen release intervals (ms)',[round(y-x,1) for x,y in zip(t,t[1:])],flush=True)
+    expected=[(1,'false')] * (1 if realtime else 2)
+    return b,seen+[b.chart()],expected+[(1,'true')]
+
+
+def realtime_pen(make):
+    return pen(make,realtime=True)
 
 
 def pause_cancelled(make):
@@ -196,7 +216,7 @@ if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=root)) as server,sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
         browser=pw.chromium.launch(executable_path=which('chromium'))
-        diagnostics=[realtime,realtime_moving] if sys.argv[1:] else []
+        diagnostics=[realtime,realtime_moving,realtime_pen] if sys.argv[1:] else []
         for case in cases+diagnostics:
             if sys.argv[1:] and case.__name__ not in sys.argv[1:]:
                 continue
