@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림 낱말 소리책 · 소율이랑</title>
+<!-- 한국어 합성 음성 Supertone Supertonic 3 · Jua
+@@LICENSE@@
+-->
+<style>
+@@CSS@@
+body{padding:0 12px 20px;background:linear-gradient(#fff8df 25%,#f5f7dc);font-size:1.15rem}
+main{width:min(100%,680px);margin:auto}
+header{gap:6px;padding:14px 0;justify-content:space-between}
+h1{font-size:clamp(1.3rem,5vw,1.8rem);display:flex;gap:6px;align-items:center}
+h1 img{width:1.38em}
+nav,.turn,.voice,.actions{display:flex;align-items:center;justify-content:center;gap:8px}
+.pill{min-height:46px;padding:3px 14px;font-size:1.06rem}
+header .pill{min-width:46px;padding:4px 9px}
+nav button{flex:1}
+nav button[aria-pressed=true],.voice button[aria-pressed=true]{background:#006c60;color:white;border-color:#00665d}
+#cover{margin:14px 0 0;background:white;border-radius:28px;padding:12px;box-shadow:var(--shadow)}
+#cover .picture-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.objects{display:grid;place-items:center;position:relative;border-radius:24px;padding:6px}
+.objects .icon{position:absolute;background:#e7f7f1;right:0;bottom:0;border-radius:50%;width:32px;height:32px;padding:5px;color:#096750}
+.sticker:not(.duck,.word-picture){clip-path:inset(1.7% round 15%)}
+.abc-picture{display:block;aspect-ratio:1;border-radius:16px}
+.objects :is(.sticker,.abc-picture){width:clamp(110px,23svh,165px)}
+.syllable-strip{font-size:clamp(2rem,8.2vw,3rem);color:#422c67;justify-content:center;margin:0 auto}
+.syllable-strip .syllable-tap{min-width:52px;min-height:56px}
+.study-tools{justify-content:center;display:flex;min-height:53px}
+.voice,.turn{margin:12px 0}
+.turn{gap:16px}
+.turn .pill{padding:0 15px}
+#counter{min-width:64px}
+#cover p{margin:10px auto;color:#50505b}
+.explain{padding:11px 2px 6px;background:#e4f7f1;border-radius:20px}
+.explain .letter-parts button{width:clamp(54px,14vw,77px)}
+.explain .glass{width:clamp(77px,20vw,108px)}
+#index{display:grid;gap:10px;grid-template-columns:repeat(6,1fr)}
+#index button{background:white;border-radius:18px;padding:6px 3px 7px;font-size:1.07rem;box-shadow:0 3px #e0d7bc}
+#index button[aria-pressed=true]{background:#fff4b9;outline:3px solid #b95e17}
+#index :is(.sticker,.abc-picture){width:min(85%,68px);margin:0 auto 2px}
+dialog{width:min(96vw,675px);border:0;border-radius:22px;padding:14px;background:#fffae5;color:inherit;max-height:88svh;overscroll-behavior:contain}
+dialog::backdrop{background:#20304075}
+dialog header{background:#fffae5;position:sticky;top:-14px;padding:10px 0 14px;z-index:2}
+h2{font-size:1.35rem}
+#notice:empty{display:none}
+#notice{margin:8px auto}
+.muted .objects .icon,.muted .study-tools{display:none}
+.muted .objects:disabled{cursor:default}
+[hidden]{display:none!important}
+@media (max-width:535px){
+  .pill{padding:3px 9px;font-size:1rem}
+  .turn{gap:10px}
+  .turn .pill{padding:3px 12px}
+  .voice,.turn{margin:9px 0}
+  #cover{padding:10px 6px;margin-top:11px}
+  #cover .picture-row{gap:5px}
+  #cover p{font-size:1.04rem}
+  #index{grid-template-columns:repeat(4,1fr);gap:7px}
+  #index button{font-size:.98rem}
+  .explain .jamo-lens{gap:8px}
+  .syllable-strip .syllable-tap{min-width:45px;min-height:49px}
+  .objects :is(.sticker,.abc-picture){width:clamp(92px,26vw,132px)}
+}
+@media (max-width:360px){
+  .voice button{padding-inline:7px;min-height:44px}
+  header{padding:9px 0}
+  #index{grid-template-columns:repeat(3,1fr)}
+  #cover .long .objects :is(.sticker,.abc-picture){width:65px}
+  #cover .long .objects{padding:2px}
+  #cover .long .objects .icon{width:24px;height:24px}
+  #cover .syllable-strip{gap:1px;padding:3px}
+}
+@media (min-height:700px) and (max-width:535px),(min-height:875px) {
+  #cover .picture-row{flex-direction:column;gap:clamp(4px,1.25svh,14px)}
+  .objects :is(.sticker,.abc-picture),#cover .long .objects :is(.sticker,.abc-picture){width:clamp(121px,21svh,230px)}
+  .syllable-strip{font-size:clamp(2.1rem,5.5svh,3.6rem)}
+  #cover .syllable-strip{gap:7px}
+  .study-tools{margin-top:5px}
+  #cover p{margin:clamp(8px,1.7svh,20px) 0;font-size:1.15rem}
+  .explain .glass{width:clamp(85px,12svh,130px)}
+  .explain .letter-parts button{width:clamp(55px,16.6vw,84px)}
+  .explain .letter-parts small{font-size:clamp(.9rem,3.9vw,1.08rem)}
+  .voice,.turn{margin:clamp(11px,1.6svh,20px) 0}
+  .turn .pill{min-width:80px}
+}
+@media (max-height:475px) and (min-width:530px) {
+  body{padding-bottom:4px}
+  h1{font-size:1.2rem}
+  .explain .letter-parts small{font-size:.9rem}
+  .turn .pill{min-width:44px}
+  main{display:grid;grid-template-columns:36% minmax(0,1fr);gap:8px 12px;align-items:center}
+  header,nav,.voice,.turn{grid-column:1;flex-wrap:wrap;gap:6px;padding:2px 0;margin:0;justify-content:center}
+  #cover{grid-column:2;grid-row:1/5;margin-top:6px;padding:8px}
+  #cover .picture-row{gap:5px}
+  .syllable-strip{font-size:1.85rem}
+  .syllable-strip .syllable-tap{min-width:44px;min-height:46px}
+  .objects :is(.sticker,.abc-picture){width:74px}
+  .objects .icon{width:24px;height:24px}
+  .explain .glass{width:75px}
+  .explain .letter-parts button{width:54px}
+  .explain .jamo-lens{gap:10px}
+  #cover p{font-size:1rem;margin:6px auto}
+  .pill,.turn .pill{font-size:1rem;padding:2px 5px;min-height:44px}
+  #counter{order:2;min-width:0}
+  #next{order:3}
+  #index{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+<main id="app" class="game-letters">
+  <header><h1><img alt="" src="assets/logo.svg">그림 낱말 소리책</h1><button class="pill" id="open" aria-haspopup="dialog">그림 고르기</button></header>
+  <nav aria-label="그림 모음"><button class="pill">자두반</button><button class="pill">사과반</button><button class="pill">포도반</button></nav>
+  <section id="cover" aria-label="그림 낱말"></section>
+  <div class="turn"><button class="pill" id="previous">이전</button>
+    <span id="counter" role="status"></span><button class="pill" id="next">다음</button></div>
+  <div class="voice"><button class="pill" id="sound" aria-pressed="true">소리 켜짐</button>
+    <button class="pill" id="slow" aria-pressed="false">천천히</button><button class="pill" id="move">움직임 켜짐</button></div>
+  <p id="notice" role="status"></p>
+  <dialog aria-labelledby="title"><header><h2 id="title"></h2><button class="pill" id="back">닫기</button></header><div id="index"></div></dialog>
+</main>
+<script>
+@@SCRIPT@@
+const $=selector=>document.querySelector(selector);
+const app=$('main'),cover=$('#cover'),drawer=$('dialog'),notice=$('#notice');
+const restPanel={open:false},restSample=Symbol('no rest panel'),tutorial=restPanel,shoreNoise=null;
+function endTitlePreview(){}
+function followTitle(){}
+function followReply(){}
+let soundOn=true,voiceRate=1,room=0;
+const groups=[...document.querySelectorAll('nav button')];
+const positions=['바나나','자석','로켓'].map((w,n)=>pictureWords[n].findIndex(r=>r.word===w));
+const letters=Object.fromEntries([...(consonants+vowels)].map((c,j)=>[c,'letter-'+j]));
+
+function show(n,say=true){
+  stopAudio();
+  const list=pictureWords[room];
+  n=positions[room]=(n+list.length)%list.length;
+  const {word,image,sound}=list[n];
+  const row={label:word,focusLabel:word,focusIndex:0,intro:[sound],clips:letters};
+  groups.forEach((b,i)=>b.setAttribute('aria-pressed',i===room));
+  $('#counter').textContent=(n+1)+' / '+list.length;
+  $('#counter').setAttribute('aria-label',word+' · '+(n+1)+' / '+list.length);
+  cover.innerHTML=`<div class="picture-row ${word.length>3?'long':''}">
+    <button class="objects" aria-label="${word} 듣기">${studyImage(image)}${icon('sound')}</button>
+    <div>${syllableStrip(row)}${word.length>1?`<div class="study-tools">${soundWordButton()}</div>`:''}</div></div>
+    <p>${word.length>1?'글자를 눌러 돋보기로 살펴봐요.':'돋보기 옆 글자를 눌러 봐요.'}</p><div class="explain"></div>`;
+  const art=$('.objects');
+  art.disabled=!soundOn;
+  art.onclick=()=>speak([sound],null,false,[art]);
+  bindSyllableStrip(cover,row);
+  const buttons=[...cover.querySelectorAll('.syllable-tap')];
+  function look(i){
+    row.focusChar=word[i];
+    buttons.forEach((b,j)=>{
+      b.setAttribute('aria-pressed',j===i);
+      b.setAttribute('aria-label',(j+1)+'번째 글자 '+word[j]+' 살펴보기');
+      b.innerHTML=j===i?'<mark>'+word[j]+'</mark>':word[j];
+    });
+    showLetterParts($('.explain'),row,0);
+  }
+  buttons.forEach((b,i)=>{
+    b.disabled=false;
+    b.addEventListener('click',()=>look(i));
+  });
+  look(0);
+  if(say && soundOn)art.click();
+}
+groups.forEach((b,i)=>b.onclick=()=>{room=i;show(positions[i])});
+$('#next').onclick=()=>show(positions[room]+1);
+$('#previous').onclick=()=>show(positions[room]-1);
+$('#open').onclick=()=>{
+  stopAudio();
+  $('#title').textContent=groups[room].textContent+' 그림 고르기';
+  const list=$('#index');
+  list.replaceChildren();
+  pictureWords[room].forEach(({image,word},i)=>{
+    const b=document.createElement('button');
+    b.setAttribute('aria-pressed',i===positions[room]);
+    b.setAttribute('aria-label',word);
+    b.innerHTML=studyImage(image)+word;
+    b.onclick=()=>{drawer.close();show(i)};
+    list.append(b);
+  });
+  drawer.showModal();
+  list.querySelector('[aria-pressed=true]').scrollIntoView({block:'center'});
+};
+$('#back').onclick=()=>drawer.close();
+$('#sound').onclick=e=>{
+  soundOn=!soundOn;
+  document.body.classList.toggle('muted',!soundOn);
+  e.currentTarget.textContent=soundOn?'소리 켜짐':'소리 꺼짐';
+  e.currentTarget.setAttribute('aria-pressed',soundOn);
+  $('#slow').hidden=!soundOn;
+  stopAudio();
+  $('.objects').disabled=!soundOn;
+};
+$('#slow').onclick=e=>{
+  voiceRate=voiceRate===1 ? .8 : 1;
+  player.playbackRate=voiceRate;
+  e.currentTarget.setAttribute('aria-pressed',voiceRate<1);
+};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+function motion(on){
+  document.body.classList.toggle('calm',!on);
+  $('#move').textContent=on?'움직임 켜짐':'움직임 꺼짐';
+  $('#move').setAttribute('aria-pressed',on);
+  $('#move').hidden=reduce.matches;
+}
+$('#move').onclick=()=>motion(document.body.classList.contains('calm'));
+reduce.addEventListener('change',()=>motion(false));
+motion(!reduce.matches);
+show(positions[0],false);
+</script>
+</html>

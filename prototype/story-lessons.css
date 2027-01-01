@@ -1,0 +1,39 @@
+.game .lesson-tools {
+  flex-wrap:wrap; gap:10px 14px; min-height:0;
+  width:min(100%,640px); margin:18px auto 0;
+}
+.lesson-tools [role=status]:empty { display:none; }
+.lesson-tools .see-panel {
+  gap:.38em; color:#1f5b72; background:#e1f6ff;
+  border:2px solid #9dcfdc; border-radius:18px;
+  font-size:clamp(1.1rem,2.4vw,1.28rem); min-height:54px;
+  box-shadow:0 4px #a7d6de;
+}
+.lesson-tools .see-panel .icon { color:inherit; }
+.lesson-tools .see-panel.suggest-help { border-color:#ae6316; color:#774213; background:#fff0b1; }
+dialog.lesson-page {
+  width:min(94vw,558px); max-height:94svh; padding:clamp(14px,4vw,24px);
+  background:#fffcf3; color:#354134; overflow:auto; overscroll-behavior:contain;
+}
+.lesson-page .peek-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.lesson-page h2 { font-size:clamp(1.23rem,4.6vw,1.75rem); line-height:1.24; }
+.lesson-page .pill,.lesson-page .listen { flex:none; }
+.lesson-page .picture { width:min(100%,62svh); margin:14px auto; aspect-ratio:1.5; }
+.lesson-page .excerpt { font-size:clamp(1.18rem,3.3vw,1.48rem); justify-content:space-between; }
+.lesson-page .primary { margin-top:15px; }
+@media(max-width:580px) {
+  .game .lesson-tools { gap:7px 9px; margin-top:12px; }
+  .lesson-tools .see-panel,.lesson-tools .advance { padding-inline:10px; font-size:1.03rem; min-height:48px; }
+  .lesson-tools [role=status]:not(:empty) { width:100%; }
+  .game-build .tiles button,.game-build .slots span { line-height:1.2; font-size:clamp(1rem,4.1vw,1.25rem); }
+}
+@media(max-height:530px) and (orientation:landscape) {
+  dialog.lesson-page[open] { width:min(94vw,790px); display:grid; grid-template-columns:.86fr 1fr; gap:14px; padding:15px; }
+  .lesson-page .peek-heading { grid-column:span 2; }
+  .lesson-page .picture { grid-row:span 2; margin:auto; }
+  .lesson-page .primary { margin:0; align-self:end; }
+  .lesson-page .excerpt { font-size:1.08rem; }
+}
+/* Keep the confirmation mark clear of the speaker and Korean line endings. */
+.game-phrase .pick.found { padding-inline-end:36px; }
+.game-phrase .pick.found::after { right:5px; top:calc(50% - 13px); width:26px; height:26px; font-size:17px; }

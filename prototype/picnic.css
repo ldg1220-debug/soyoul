@@ -1,0 +1,242 @@
+/* Shared-play scenes and covers. Draw the play pieces above a quiet meadow. */
+.picnic {
+  position:relative; isolation:isolate; background:linear-gradient(#aeebfa,#edfbe9 63%);
+  border-radius:24px; display:flex; align-items:center; justify-content:center;
+  container-type:inline-size;
+}
+.picnic-lawn {position:absolute; z-index:-1; inset:0; border-radius:inherit; width:100%; height:100%; pointer-events:none;}
+.picnic:is(.orchard,.hideout,.snack-board) {
+  width:100%; aspect-ratio:1.18; box-shadow:0 4px #7ba86c88,inset 0 0 0 3px #fff8;
+  margin:0 auto;
+}
+.picnic-row {display:flex; align-items:center; justify-content:center; width:100%; gap:2%; position:absolute;}
+.orchard .picnic-row {top:10%; height:39%;}
+.picnic .little-token {
+  margin:0; border:0; padding:0; min-width:0; min-height:0; background:none;
+  overflow:visible; box-shadow:none; cursor:pointer; position:relative; display:grid; place-items:center;
+  -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
+}
+.picnic :is(.sticker,.abc-picture), .carry-fruit > [role=img] {
+  background-color:white; display:block; width:100%; aspect-ratio:1;
+  pointer-events:none; border-radius:50%; transform:none;
+}
+.picnic .abc-picture {border-radius:22%;}
+.picnic .harvest {
+  width:28%; padding:1%; aspect-ratio:1; touch-action:none; border-radius:50%; background:#fff;
+  box-shadow:0 1.25cqw #ae967d55,0 0 0 1.2cqw #ffffff78;
+}
+.picnic .harvest:only-child {width:34%;}
+.picnic .harvest.picked {cursor:default; box-shadow:none; background:#fff6; border:1cqw dashed #547b61b5;}
+.picnic .harvest.picked [role=img] {opacity:0;}
+.picnic .carrying [role=img] {opacity:.3;}
+.harvest.picked::before,.picnic .cabin.found::after {
+  content:""; position:absolute; width:27%; height:32%; border-radius:60% 5% 60% 5%;
+  background:#499961; box-shadow:inset -1.5cqw 0 #70bf69; transform:rotate(12deg);
+}
+.harvest.picked::after {content:"";position:absolute; width:36%; height:2%; transform:rotate(-48deg); background:#f0fada;}
+.carry-fruit {
+  pointer-events:none; position:fixed; width:clamp(52px,20cqw,105px); padding:3px; border-radius:50%;
+  background:white; box-shadow:0 5px 9px #442d2160; z-index:10; transform:translate(-50%,-88%);
+}
+.carry-fruit:empty {display:none;}
+.picnic .basket {
+  display:flex; justify-content:center; align-items:center; position:absolute; width:79%; height:40%;
+  bottom:6%; border-radius:6cqw; padding:0; margin:0;
+}
+.basket::before {
+  content:""; position:absolute; top:-8%; width:65%; height:96%; border-radius:50% 50% 0 0;
+  border:2.4cqw solid #c68039; border-bottom:0; box-shadow:inset 0 1cqw #a5582a,0 -.6cqw #ffcd74;
+}
+.basket .weave {
+  position:absolute; inset:36% 3% 0; background:
+    repeating-linear-gradient(90deg,#fff7d145 0 2.8cqw,transparent 2.8cqw 5.6cqw),
+    repeating-linear-gradient(#f2b453 0 2.2cqw,#ca762f 2.2cqw 4.4cqw);
+  border:.85cqw solid #a25729; border-radius:3cqw 3cqw 12cqw 12cqw;
+  box-shadow:inset 0 -1.6cqw #88412140, 0 1cqw #4a6d4144;
+}
+.basket-band {
+  position:absolute; inset:71% 2% auto; border-radius:3cqw; height:16%; pointer-events:none;
+  background:repeating-linear-gradient(90deg,#fff7ec85 0 3cqw,transparent 3cqw 6cqw),
+    linear-gradient(#fffbf299 50%,transparent 50%),#ec6262;
+  box-shadow:0 .65cqw #a55532,0 -.55cqw #a55532;
+}
+.basket-row {position:relative;display:flex; justify-content:center; gap:2.3%; width:100%; top:-6%;}
+.basket-seat {width:26%; aspect-ratio:1; background:#ffefcb; box-shadow:0 0 0 .7cqw #925124; border-radius:50%; display:grid;}
+.basket-seat:empty {outline:.7cqw dashed #bd8348;outline-offset:-1.8cqw;}
+.picnic .basket-seat .unpack {
+  width:100%; min-width:44px; min-height:44px; border-radius:50%; padding:.45cqw; background:white;
+  box-shadow:0 .9cqw #bb6c36; border:0;
+}
+.picnic .basket-seat [role=img] {width:100%; transform:none;}
+.basket.receiving {background:#fff6bf95; outline:1.2cqw dashed #085843; outline-offset:1cqw;}
+.complete .basket::after {
+  content:""; position:absolute; top:-3%; right:3%; width:10cqw; aspect-ratio:1;
+  background:#ffd950; border:.8cqw solid #b0731e;
+  clip-path:polygon(50% 0,64% 31%,100% 36%,74% 62%,81% 100%,50% 82%,18% 100%,25% 62%,0 36%,35% 31%);
+}
+/* Each door has both a colour and a raised shape. Opening it leaves the
+   animal in the same place for repeated listening and pointing. */
+.picnic.hideout {aspect-ratio:1.42;}
+.hideout .picnic-row {bottom:18%;}
+.picnic .cabin {
+  display:grid; place-items:center; position:relative; width:28%; aspect-ratio:.77;
+  padding:.7%; background:#fffcf4; border:1.2cqw solid #90573b; border-radius:18cqw 18cqw 3cqw 3cqw;
+  box-shadow:0 0 0 .9cqw #fff4c5,0 2.4cqw 1cqw #4938214d;
+}
+.picnic .cabin:only-child {width:34%;}
+.picnic .cabin [role=img] {align-self:end; margin-bottom:5%; border-radius:20%;}
+.cabin .porch {position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none;}
+.wood-door {
+  position:absolute; inset:0; border-radius:inherit;
+  background:repeating-linear-gradient(90deg,transparent 0 17.8%,#5238281a 18% 19%,#fffa 20%),#ff937b;
+  box-shadow:inset 0 1cqw #ffffff70,inset 0 -2cqw #74362222;
+  transform-origin:0 50%;
+}
+.cabin:nth-child(2) .wood-door {background-color:#58cabc;}
+.cabin:nth-child(3) .wood-door {background-color:#bea8f1;}
+.wood-door svg {position:absolute; top:12%; width:63%; left:18.5%;}
+.wood-door::after {
+  content:""; position:absolute; height:12%; aspect-ratio:1; border-radius:50%;
+  right:10%; bottom:23%; background:#ffda63; border:.75cqw solid #8b5629;
+  box-shadow:inset 0 .8cqw #fff4b1,0 .7cqw #714b3740;
+}
+.cabin:not(.hiding) .wood-door {transform:scaleX(0);}
+.picnic .cabin.found::after {top:-9%; width:15%; height:17%; right:8%;}
+.little-cover.picnic {gap:6%;padding-top:7%;}
+.little-cover.picnic .cabin {width:33%;padding:.4%;}
+.little-cover.picnic .cabin [role=img] {width:100%; transform:none;}
+.little-cover.picnic .basket {height:68%; bottom:10%;}
+.little-cover.picnic .basket-seat {width:35%;}
+.picnic-actions {display:flex; gap:10px; justify-content:center;}
+.picnic-actions button {min-width:0; flex:1; padding-inline:4px; max-width:300px;}
+.picnic-actions button[hidden] {display:none;}
+.picnic-room .prompt [role=img] {display:block; flex:none; width:48px; aspect-ratio:1; border-radius:12px; background-color:white;}
+.picnic-actions :is(.seek,.share-snack) {background:#ffdf79; color:#563607;}
+.picnic-actions :is(.seek,.share-snack) .icon {color:inherit;}
+@media (max-width:460px), (max-height:540px) {
+  .picnic-actions:has(:is(.seek,.share-snack):not([hidden])) {gap:6px;}
+  .picnic-actions:has(:is(.seek,.share-snack):not([hidden])) .icon {display:none;}
+  .picnic-actions:has(:is(.seek,.share-snack):not([hidden])) button {font-size:1.09rem;}
+}
+.picnic-room .little-line .line {margin:10px auto; min-height:48px;}
+.picnic-room .little-line .line span {max-width:100%;}
+.demo-board .picnic {max-width:min(300px,68svh);}
+.demo-board .picnic [data-pick] {outline:.95cqw solid #087767; outline-offset:.9cqw;}
+.demo-board .picnic [data-pick]:focus-visible {outline-color:#164ca2;}
+.demo-board .picnic .harvest:disabled {opacity:1;}
+.demo-board:has(.picnic) {padding:4px;background:none;}
+.demo-board > [role=img].sticker {width:min(34vw,122px);}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm) button.cabin:not(.hiding) .wood-door {animation:open-cabin .4s ease-out;}
+  body:not(.calm) .cabin.found [role=img],body:not(.calm) .basket-seat .unpack {animation:settle-in .45s ease-out;}
+}
+@keyframes open-cabin {from{transform:scaleX(1);}}
+@keyframes settle-in {0%{transform:translateY(-13%) scale(.78);}64%{transform:translateY(1%) scale(1.06);}}
+@media(max-width:365px), (max-height:720px) {
+  .picnic-room {margin:10px auto;}
+  .picnic-room .how-heading {margin-bottom:7px;}
+  .picnic-room .little-size button {min-height:46px;}
+  .picnic-room .little-line .line {font-size:1.12rem; margin:5px auto;}
+  .picnic-actions button {min-height:48px; margin-top:11px; font-size:1.12rem;}
+}
+@media(min-width:545px) and (max-height:540px) {
+  .picnic-room {
+    display:grid; max-width:940px; grid-template-columns:minmax(0,45fr) minmax(0,55fr); column-gap:14px;
+    align-items:center; align-content:center; margin:9px auto;
+  }
+  .picnic-room .picnic {grid-column:2; grid-row:1/5; max-width:calc(118svh - 96px);}
+  .picnic-room .how-heading {flex-wrap:nowrap; gap:5px; margin:0; justify-content:space-evenly;}
+  .picnic-room .how-heading h1 {font-size:clamp(1.1rem,3.4vw,1.65rem);}
+  .picnic-room .try-how {font-size:.94rem; padding-inline:6px; gap:2px;}
+  .picnic-room .little-size {gap:5px;}
+  .picnic-room .little-size button {min-width:60px; padding-inline:6px;}
+  .picnic-room .little-line .line {line-height:1.12; margin:0;}
+  .picnic-room .picnic-actions button {font-size:1rem; margin-top:0;}
+  .picnic-room .picnic-actions:has(:is(.seek,.share-snack):not([hidden])) button {font-size:.94rem; padding:0 2px;}
+}
+/* Explicit tracks keep image-only buttons visible in the centered demo. */
+.picnic .little-token {grid-template-columns:100%; gap:0;}
+@media(min-height:541px) {
+  .picnic-room .picnic {max-width:clamp(270px,118svh - 455px,570px);}
+}
+@media(min-height:541px) and (max-height:720px) {
+  .picnic-room .picnic {max-width:clamp(270px,118svh - 357px,530px);}
+}
+@media(min-width:545px) and (max-height:480px) {
+  #tutorial[open]:has(.demo-board .picnic) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:center;
+    width:min(95vw,670px); column-gap:12px; padding:11px;
+  }
+  #tutorial:has(.picnic) .demo-board {grid-column:2; grid-row:1/5;}
+  #tutorial:has(.picnic) :is(.demo-line,.demo-actions,.guide-head) {margin:0; gap:6px;}
+  #tutorial:has(.picnic) :is(.demo-line p,.demo-actions button) {font-size:1.05rem;}
+  #tutorial:has(.picnic) .demo-actions button {padding:0 6px;}
+  #tutorial:has(.picnic) h2 {font-size:1.28rem;}
+  #tutorial:has(.picnic) .demo-line {padding:6px;}
+}
+
+/* A shared blanket, sized from the scene rather than the screen. */
+.picnic-room :is(.little-size,.picnic)[hidden] {display:none;}
+.snack-board {background:linear-gradient(#a9e7ff,#fff6d8 65%);}
+.snack-pals,.snack-cloth {
+  display:flex; align-items:center; justify-content:center; position:absolute; gap:3%;
+}
+.snack-pals {width:98%; height:57%; top:1%;}
+.snack-board button {
+  min-height:0; min-width:0; margin:0; padding:0; border:0; background:none; box-shadow:none;
+  display:grid; place-items:center; position:relative; grid-template-columns:100%;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.snack-board .snack-pal {height:100%; width:43%; border-radius:45%; touch-action:none;}
+.snack-board .snack-pal:disabled {opacity:1; cursor:default;}
+.snack-board .snack-pal.receiving {background:#fff6b5cc; box-shadow:inset 0 0 0 1cqw #ffbe31;}
+.snack-pal:focus-visible,.snack-plate:focus-visible {outline:4px solid #174596; outline-offset:2px;}
+.snack-friend {display:block; height:100%; width:100%; position:absolute; pointer-events:none;}
+.snack-cloth {
+  bottom:4%; width:94%; height:38%; border-radius:5cqw; background-color:#fff6dd;
+  background-image:linear-gradient(#ff807353 50%,transparent 50%),linear-gradient(90deg,#ff807353 50%,transparent 50%);
+  background-size:8cqw 8cqw; box-shadow:0 1.3cqw #98713942,inset 0 0 0 .8cqw #fff5df;
+}
+.snack-board .snack-plate {
+  width:27%; aspect-ratio:1; touch-action:none; background:#fff; border-radius:50%;
+  border:.95cqw solid #fff; box-shadow:inset 0 0 0 1.15cqw #a7dbd9,0 1cqw #a463474f;
+}
+.snack-board .snack-plate [role=img] {width:86%; border-radius:50%;}
+.snack-plate .icon {
+  position:absolute; color:white; background:#13786a; width:43%; height:43%; right:3%; bottom:3%;
+  border-radius:50%; padding:6%; box-shadow:0 0 0 .6cqw white;
+}
+.snack-plate:not(.empty) .icon {visibility:hidden;}
+.snack-board .snack-plate.empty {background:#fff9e9; box-shadow:inset 0 0 0 .9cqw #efca9a,0 .7cqw #a463474f;}
+.snack-board .snack-plate.empty [role=img] {width:56%; opacity:.66; transform:translate(-11%,-11%);}
+.snack-board .snack-plate[aria-pressed=true] {
+  border-color:#ffd735; outline:1.1cqw solid #087767; transform:translateY(-9%);
+}
+.snack-board .snack-plate[aria-pressed=true]:focus-visible {outline-color:#174596;}
+.snack-board:has([aria-pressed=true]) .snack-pal {background:#fff7be94;}
+.snack-bite {
+  position:absolute; width:30%; aspect-ratio:1; pointer-events:none; top:51%; left:39%;
+  opacity:0; transform:scale(.5);
+}
+.snack-pal:nth-child(2) .snack-bite {left:31%;}
+.snack-toast {width:100%; aspect-ratio:1.18;}
+.snack-toast .snack-friend {height:88%;}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm) .snack-bite {animation:picnic-taste .56s ease-out;}
+  body:not(.calm) .snack-heart path {animation:picnic-heart .72s ease-out; transform-origin:center; transform-box:fill-box;}
+  body:not(.calm) .snack-pal:has(.snack-bite) .forest-head {animation:picnic-chew .72s ease-in-out;}
+  body:not(.calm) .snack-pal.receiving .snack-friend {transform:translateY(-3%);}
+}
+@keyframes picnic-taste {
+  0% {transform:translateY(116%); opacity:1;}
+  62% {transform:translateY(0); opacity:1;}
+  100% {opacity:0; transform:scale(.35);}
+}
+@keyframes picnic-heart {
+  0%,35% {opacity:0; transform:translateY(30px) scale(.5);}
+  78% {opacity:1; transform:translateY(-6px) scale(1.22);}
+}
+@keyframes picnic-chew {
+  0%,32%,61%,93% {transform:translateY(0);}
+  47%,78% {transform:translateY(6px);}
+}

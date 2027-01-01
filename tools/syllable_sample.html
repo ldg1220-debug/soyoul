@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소율이랑 · 낱말 소리 기차</title>
+<style>
+@@CSS@@
+@font-face{font-family:Jua;src:url('assets/Jua.woff2')}
+*{box-sizing:border-box}
+body{margin:0;color:#392f29;font:1.12rem/1.35 Jua,sans-serif;word-break:keep-all;background:linear-gradient(#d3f4ff,#fff6d7 50%,#fff9df);min-height:100svh}
+main{width:min(100%,515px);margin:auto;text-align:center;padding:14px}
+header,nav,.controls,button,.carriages,.choose{display:flex;align-items:center;justify-content:center;gap:8px}
+header{justify-content:space-between;color:#255661}
+header img{width:38px;vertical-align:middle;margin-right:6px}
+h1{font-size:clamp(1.75rem,7vw,2.15rem);font-weight:400;margin:14px auto}
+button,select{border:none;min-height:48px;min-width:48px;font:inherit;cursor:pointer;color:inherit;background:white;border-radius:17px;box-shadow:0 3px #65582b26;padding:6px}
+button:focus-visible,select:focus-visible{outline:4px solid #2b55a7;outline-offset:3px}
+button:hover{background:#f0fffb}
+.choose button{flex:1}
+button[aria-pressed=true]{background:#096b61;color:white}
+button.active{box-shadow:0 0 0 4px #c47708;background:#ffe195;color:#402d18}
+select{max-width:70%;flex:1;text-align:center}
+section{background:#fffdf8;border-radius:28px;padding:14px 7px 17px;margin:16px 0;box-shadow:0 5px #82511c1c}
+#art{display:grid;place-items:center;margin:0 auto 10px}
+#art>:is(.sticker,.abc-picture){display:block;width:clamp(98px,19svh,148px);aspect-ratio:1}
+#art .picture{display:block;width:min(88%,244px);aspect-ratio:3/2;border-radius:16px}
+.illustration{background:url('assets/folio-pond.webp') var(--left) var(--top) / var(--cols) var(--rows)}
+.pond{background:url('assets/pond.webp') var(--x) var(--y) / 200% 200%}
+.carriages button{padding:0;min-width:0;background:none;box-shadow:none}
+.carriages button span{padding:0;border-color:#56879a;color:#203d56}
+.carriages button.active span{border-color:#fd9e1f;background:#fff2bc}
+.controls{margin:16px auto 0;max-width:380px}
+.controls button{flex:1;background:#def5ef;color:#0c5956}
+.controls button.active{background:#ffe6a8;color:#674108}
+p{margin:12px auto 4px;font-size:1rem;color:#5e5148}
+#status{min-height:1.45em;color:#096b61;margin:9px 0 0}
+footer{margin-top:18px}
+footer button{display:inline-flex;font-size:1rem;padding:8px 12px}
+@media(max-height:640px){
+ main{padding-block:6px}
+ h1{font-size:1.54rem;margin:4px auto}
+ section{margin:10px auto;padding-block:8px}
+ #art .picture{width:154px}
+ footer{margin-top:12px}
+}
+</style>
+<main>
+<header><span><img alt="" src="assets/logo.svg">소율이랑</span><button id="slow" aria-pressed="false">천천히 듣기</button></header>
+<h1>낱말 소리 기차</h1>
+<div class="choose" role="group" aria-label="목소리 고르기">
+<button id="young" aria-pressed="true">새 목소리</button>
+<button id="old" aria-pressed="false">조정 전</button>
+</div>
+<section>
+<div id="art"></div>
+<div class="carriages" role="group" aria-label="한 글자씩 듣기"></div>
+<p>기차 칸을 누르면 그 글자만 들려요.</p>
+<div class="controls">
+<button id="parts">한 글자씩</button>
+<button id="whole">낱말로 듣기</button>
+</div>
+<div id="status" role="status"></div>
+</section>
+<nav aria-label="낱말 고르기">
+<button id="prev" aria-label="이전 낱말">◀</button>
+<select aria-label="낱말"></select>
+<button id="next" aria-label="다음 낱말">▶</button>
+</nav>
+<footer>
+<button id="guide">놀이 안내 듣기</button>
+<p>두 목소리는 같은 합성 음성에서 만들었어요.<br>작은 소리로 시작해 보세요.</p>
+<p>‘꽃잎’처럼 이어 읽을 때 소리가 달라지는 낱말도 있어요.</p>
+</footer>
+</main>
+<script>
+const [rows,guide,sounds]=@@DATA@@;
+const find=s=>document.querySelector(s);
+const list=find('select'),track=find('.carriages'),notice=find('#status');
+const audio=new Audio();
+let version=0,tempo=1,source=null,ticket=0;
+for(const [i,[word,sound]] of rows.entries()){
+  const label=sound.startsWith('pond-')?' (연못)':sound.startsWith('picture-theme-')?' (새 그림)':'';
+  list.add(new Option((i+1)+' · '+word+label,i));
+}
+function clear(){
+  ticket++;
+  audio.onended=audio.onerror=null;
+  audio.pause();
+  source=null;
+  document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));
+  notice.textContent='';
+}
+function show(i){
+  clear();
+  list.selectedIndex=(i+rows.length)%rows.length;
+  const [word,,picture]=rows[list.selectedIndex];
+  find('#art').innerHTML=picture;
+  track.replaceChildren();
+  for(const [n,c] of [...word].entries()){
+    const button=document.createElement('button');
+    button.innerHTML='<span>'+c+'</span>';
+    button.setAttribute('aria-label',(n+1)+'번째 글자 '+c+' 듣기');
+    button.onclick=()=>play(button,[n]);
+    track.append(button);
+  }
+}
+function play(button,queue){
+  const same=source===button;
+  clear();
+  if(same)return;
+  source=button;
+  const turn=ticket;
+  const [word,sound]=rows[list.selectedIndex];
+  function failed(){
+    if(turn!==ticket)return;
+    clear();
+    notice.textContent='재생하지 못했어요. 다시 눌러 보세요.';
+  }
+  function step(){
+    if(turn!==ticket)return;
+    if(!queue.length)return clear();
+    const n=queue.shift(),single=typeof n==='number';
+    const key=single?'syllable-'+word.charCodeAt(n):n==='guide'?'ask-load':sound;
+    const label=single?word[n]:n==='guide'?guide:word;
+    notice.textContent=label+' · 다시 누르면 멈춰요';
+    [...track.children].forEach((b,i)=>b.classList.toggle('active',i===n));
+    button.classList.add('active');
+    audio.onended=step;
+    audio.onerror=failed;
+    audio.src=sounds[key][version];
+    audio.playbackRate=tempo;
+    audio.play().catch(failed);
+  }
+  step();
+}
+list.onchange=()=>show(list.selectedIndex);
+find('#prev').onclick=()=>show(list.selectedIndex-1);
+find('#next').onclick=()=>show(list.selectedIndex+1);
+find('#whole').onclick=e=>play(e.currentTarget,['whole']);
+find('#parts').onclick=e=>play(e.currentTarget,[...track.children].map((b,i)=>i));
+find('#guide').onclick=e=>play(e.currentTarget,['guide']);
+find('#slow').onclick=e=>{
+  tempo=tempo===1?.8:1;
+  audio.playbackRate=tempo;
+  e.currentTarget.setAttribute('aria-pressed',String(tempo!==1));
+};
+document.querySelectorAll('.choose button').forEach((button,i)=>button.onclick=()=>{
+  if(version===i)return;
+  clear();
+  version=i;
+  document.querySelectorAll('.choose button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+});
+window.addEventListener('pagehide',clear);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
+show(rows.findIndex(r=>r[0]==='로켓'));
+</script>
+<!-- 한국어 합성 음성 Supertone Supertonic 3
+@@LICENSE@@
+-->
+</html>

@@ -1,0 +1,85 @@
+.rocket-room .playfield {
+  container-type:inline-size;
+  width:100%; max-width:min(100%,max(292px,72svh));
+  background:#163063;
+  touch-action:pinch-zoom;
+  -webkit-user-select:none; user-select:none;
+}
+.rocket-room .palette { display:flex; gap:9px; margin:8px auto 14px; }
+.rocket-room .palette .pill {
+  display:flex; flex:none; width:auto; aspect-ratio:auto;
+  min-height:48px; padding:4px 13px; font-size:clamp(1.04rem,2.42vw,1.22rem);
+  border:2px solid #c7e0db; gap:6px; line-height:1.13;
+}
+.rocket-room .palette .pill[aria-pressed=true] { background:#12685b; color:white; outline:none; }
+.rocket-room .palette .pill[aria-pressed=true] .icon { color:inherit; }
+.rocket-room .palette .pill:disabled { color:#686363; background:#f4f0ed; border-color:#ebdfce; box-shadow:none; }
+.rocket-room .palette .pill:disabled .icon { color:inherit; }
+.rocket-room .palette .icon { width:1.2em; height:1.2em; }
+.rocket-room .still-label,.calm .rocket-room .moving-label { display:none; }
+.calm .rocket-room .still-label { display:inline; }
+.sky-route,.space-art { width:100%; height:100%; position:absolute; inset:0; pointer-events:none; }
+.plain .space-art { display:none; }
+.sky-route { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.sky-suggested { stroke:white; stroke-width:.8; stroke-dasharray:1 2; opacity:.85; }
+.sky-drawing { stroke:#a9f8fc; stroke-width:.82; display:none; }
+.sky-drawing.drawing { display:block; }
+.sky-lit { stroke:#ffe18b; stroke-width:1.24; filter:drop-shadow(0 0 1px #e6803d); }
+.all-lit .sky-lit { stroke:#fff9bf; }
+.sky-star,.star-ship {
+  position:absolute; display:grid; place-items:center; transform:translate(-50%,-50%);
+  width:clamp(46px,16cqw,76px); aspect-ratio:1; border-radius:50%;
+}
+.sky-star { touch-action:none; color:white; }
+.sky-star:active { transform:translate(-50%,-50%); }
+.sky-star svg { width:85%; pointer-events:none; filter:drop-shadow(0 2px 1px #984132) drop-shadow(0 0 9px #ffd52e73); }
+.sky-star b { display:none; }
+.sky-star:disabled { opacity:1; pointer-events:none; }
+.sky-star:disabled svg { width:63%; filter:drop-shadow(0 0 5px #ffe484); }
+.sky-star.next-star { outline:3px solid white; background:#35c7d68c; box-shadow:0 0 18px #7ffee4; }
+.sky-numbers .sky-star:disabled svg { visibility:hidden; }
+.sky-numbers .sky-star:disabled b {
+  display:grid; place-items:center; position:absolute; color:#422827; font-size:clamp(1.15rem,6cqw,1.7rem);
+  width:74%; aspect-ratio:1; border-radius:50%; background:#ffdc71; border:2px solid white;
+}
+.star-ship {
+  width:clamp(52px,19cqw,96px); pointer-events:none; z-index:1;
+  filter:drop-shadow(0 3px 3px #0b092372);
+}
+.star-ship .sky-craft { width:100%; position:absolute; }
+.demo-board .sky-craft { width:82px; height:82px; transform:rotate(-28deg); filter:drop-shadow(0 2px 3px #23345166); }
+.star-ship .thrust { opacity:0; }
+.flying .star-ship .thrust { opacity:1; }
+.sky-numbers .star-ship { visibility:hidden; }
+@media(prefers-reduced-motion:no-preference) {
+  .sky-star:disabled svg { animation:star-pop .32s ease-out; }
+  .sky-star.next-star svg { animation:star-glow .8s ease-in-out 2; }
+  .flying .star-ship .thrust { transform-origin:-22px 0; animation:sky-jet .4s ease-in-out alternate infinite; }
+  .all-lit .sky-lit { animation:star-glow .72s ease-in-out 2; }
+}
+@keyframes star-pop { 50% { transform:scale(1.25); } }
+@keyframes star-glow { 50% { filter:drop-shadow(0 0 4px white); } }
+@keyframes sky-jet { to { transform:scaleX(.56); } }
+@media(max-width:510px) {
+  .rocket-room .palette { gap:6px; margin-bottom:12px; }
+  .rocket-room .palette .pill { padding-inline:7px; font-size:1rem; gap:4px; min-height:46px; }
+}
+@media(max-width:367px) {
+  .rocket-room .palette .pill { flex:1; padding-inline:2px; min-height:46px; font-size:1rem; }
+  .rocket-room .palette .pill .icon { display:none; }
+  .rocket-room .prompt { margin-block:7px 10px; }
+}
+@media(max-height:550px) and (min-width:720px) and (orientation:landscape) {
+  .play-room.rocket-room {
+    display:grid; grid-template-columns:minmax(0,1fr) 45%; align-items:center;
+    width:min(100%,900px); margin:4px auto; gap:4px 16px;
+  }
+  .rocket-room .playfield { grid-row:1/7; grid-column:2; max-width:88svh; align-self:center; }
+  .rocket-room .how-heading,.rocket-room .level-box,.rocket-room .prompt,
+  .rocket-room .palette,.rocket-room .play-message,.rocket-room .play-actions { grid-column:1; margin:0; }
+  .rocket-room .how-heading h1 { font-size:1.4rem; }
+  .rocket-room .palette { gap:6px; }
+  .rocket-room .palette .pill,.rocket-room .play-actions .pill { min-height:44px; font-size:1rem; padding:3px 7px; }
+  .rocket-room .palette .icon { display:none; }
+  .rocket-room .prompt,.rocket-room .play-message { font-size:1.08rem; }
+}

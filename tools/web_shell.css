@@ -1,0 +1,20 @@
+/* Keep the whole viewport responsive when the OS reserves one or more edges. */
+html {
+  --top-safe:env(safe-area-inset-top,0px);
+  --bottom-safe:env(safe-area-inset-bottom,0px);
+  --side-safe:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  padding:var(--top-safe) var(--side-safe) var(--bottom-safe);
+  scroll-padding-block:var(--top-safe) var(--bottom-safe);
+}
+html body dialog[open] {
+  max-width:calc(100vw - 2 * var(--side-safe) - 12px);
+  max-height:calc(100svh - 2 * max(var(--bottom-safe),var(--top-safe)) - 12px);
+  overflow:auto;
+}
+#offline .trip-download {
+  border-radius:16px; background:white; color:#085846; display:flex; align-items:center;
+  justify-content:center; text-align:center; min-height:50px; margin:8px 0; padding:8px 12px;
+}
+#play-recovery { text-align:center; }
+#play-recovery p { margin-block:14px; }
+#play-recovery .primary,.loading-game button { margin:12px auto; }

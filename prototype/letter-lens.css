@@ -1,0 +1,76 @@
+.game-letters .board {grid-template-columns:minmax(0,2fr) minmax(min-content,3fr);align-items:center;gap:10px;}
+.game-letters .board>:not(.objects,.focus-word) {grid-column:1/-1;}
+.game-letters .objects {justify-self:end;margin:0;padding:6px;}
+.game-letters .objects :is(.sticker,.abc-picture) {width:clamp(81px,min(24vw,16svh),136px);}
+.game-letters .focus-word {margin:0;padding:12px 10px; font-size:clamp(1.75rem,8.7vw,2.8rem);}
+.game-letters .focus-word mark {margin:0;padding:1px 4px;}
+.game-letters .explain {flex-wrap:wrap; white-space:normal;padding:8px 10px;gap:6px;}
+.game-letters .explain>span {font-size:clamp(1.3rem,5.8vw,1.7rem);}
+.jamo-lens {display:flex;align-items:center;justify-content:center;width:100%;gap:clamp(9px,3vw,24px);padding-bottom:9px;}
+.jamo-lens button {background:#fff;box-shadow:0 3px #12494c28; border:3px solid #b7dbcf;color:#294557;padding:2px;}
+.jamo-lens button[aria-pressed=true] {border-color:#037666;background:#fff2c1; color:#075b51;}
+.jamo-lens .glass {width:clamp(82px,24vw,125px);aspect-ratio:1; position:relative; border-radius:50%;border:6px solid #446687;padding:3px;}
+.jamo-lens .glass::after {content:""; position:absolute; width:23%;height:14%;right:-13%;bottom:-7%;background:#496482;border-radius:20px;transform:rotate(45deg);}
+.glass svg {width:100%;display:block;}
+.jamo-strokes {stroke:#7f90a3;}
+.jamo-strokes.lit {stroke:#047363;stroke-width:16;}
+.letter-parts {display:flex;justify-content:center;gap:clamp(4px,1.3vw,10px);}
+.letter-parts button {width:clamp(54px,16.6vw,84px);font-size:clamp(1.8rem,6.8vw,2.4rem);line-height:1.2;border-radius:14px;}
+.letter-parts small {display:block;font-size:clamp(.9rem,3.9vw,1.08rem);padding:3px 0;}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm) .jamo-lens .lit {animation:letter-focus .36s ease-out;transform-box:fill-box;transform-origin:center;}
+  @keyframes letter-focus {from{transform:scale(.88)}}
+}
+.sample-lens {width:90px; padding:4px; border-radius:50%; border:5px solid #446687; background:#fff;}
+.sample-lens svg {display:block;width:100%;}
+.demo-board:has(.sample-lens,.focus-word) .focus-word {margin:0; padding:8px; font-size:1.8rem;}
+@media (max-height:625px) {
+  .game-letters .how-heading {margin:0;}
+  .game-letters .prompt {margin:5px 0;font-size:1.08rem;}
+  .game-letters .board {gap:6px;}
+}
+@media (max-height:545px) and (min-width:545px) {
+  .game-letters.study {display:grid; align-items:start; column-gap:14px; width:min(100%,960px);
+    grid-template-columns:43% 1fr;grid-template-rows:auto auto auto 1fr;}
+  .game-letters > :not(.board) {grid-column:1;}
+  .game-letters .board {grid-column:2;grid-row:1/5;}
+  .game-letters .how-heading {gap:5px;}
+  .game-letters .how-heading h1 {font-size:1.3rem;}
+  .game-letters .how-heading .pill {font-size:1rem;padding:2px 5px;gap:3px;}
+  .game-letters .levels>span {display:none;}
+  .game-letters .level-box {margin-top:5px; padding:5px;}
+  .game-letters .level {font-size:1rem;gap:2px;padding:0;}
+  .game-letters .objects :is(.sticker,.abc-picture) {width:clamp(57px,17svh,85px);}
+  .game-letters .focus-word {font-size:1.85rem;padding:9px;}
+  .game-letters .answers.compact {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  .game-letters .answers.compact .answer-wrap {max-width:none;}
+  .game-letters .answers.compact .answer {min-height:47px;font-size:1.43rem;}
+  .game-letters .glass {width:80px;}
+  .game-letters .jamo-lens {gap:10px;}
+  .game-letters .letter-parts {gap:5px;}
+  .game-letters .letter-parts button {width:clamp(54px,9.5vw,72px);}
+  .game-letters .letter-parts small {font-size:.9rem;}
+  .game-letters .explain>span {font-size:1.27rem;}
+}
+
+.game-letters .syllable-strip,.demo-board .syllable-strip {display:flex;gap:3px;padding:6px;border-radius:18px;}
+.demo-board .syllable-strip .syllable-tap {min-width:44px;min-height:50px;border:none;padding:0;font-size:1.72rem;}
+.syllable-strip .syllable-tap {
+  display:grid;place-items:center;border-radius:12px;line-height:1.16;
+  width:max(44px,1.22em);height:max(50px,1.5em);background:transparent;box-shadow:inset 0 -3px #ccbfeb;
+}
+.syllable-strip .syllable-tap mark {margin:0;display:grid;place-items:center;width:100%;height:100%;padding:0;}
+.syllable-strip .syllable-tap.speaking,.game-letters .objects.speaking,.demo-image.speaking {
+  outline:3px solid #047062; outline-offset:0; box-shadow:inset 0 -6px #048572;
+}
+.syllable-strip .syllable-tap.speaking {background:#d4f6ee;color:#075b51;}
+.syllable-strip .syllable-tap.speaking mark {box-shadow:inset 0 -5px #047062;}
+.syllable-strip .syllable-tap:disabled {cursor:default;background:none;box-shadow:none;opacity:1;color:inherit;}
+.study-tools .sound-word,.demo-board .sound-word {margin:3px 0 0;background:#ddfaf1;color:#06594f;border-color:#8ecfb7;}
+.study-tools .sound-word:has(rect),.demo-board .sound-word:has(rect) {background:#04685c;color:white;}
+.sound-word:has(rect) .icon {color:white;}
+.muted .sound-word,.muted .demo-board .sound-word {display:none;}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm) .syllable-tap.speaking {animation:spell-bounce .36s ease-out;}
+  @keyframes spell-bounce {50%{transform:translateY(-5px);}}
+}

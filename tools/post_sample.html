@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff9df">
+<title>소율이랑 · 알파벳 우체국</title>
+<style>
+@@CSS@@
+:root {--meadow:url('assets/meadow.webp');}
+body {padding-bottom:14px;}
+header {max-width:740px;}
+#home,#sound {min-width:70px;}
+#rest {margin-left:auto; margin-right:9px;}
+#rest-panel {text-align:center;}
+#rest-panel .pill {margin:14px auto;min-width:175px;}
+#rest-panel .hint {font-size:1.13rem;line-height:1.5;color:var(--ink);margin:14px auto;}
+#rest-panel .primary {min-height:48px;}
+#rest-panel .pill[aria-pressed=true] {background:#d9f4ec;}
+#rest-panel[open] {max-height:94svh;}
+.break-head {display:flex;align-items:center;justify-content:space-between;}
+.break-head h2 {font-size:1.35rem;}
+.break-head .pill {min-width:0!important; margin:0!important;}
+.brand {font-size:1.38rem;}
+.trail {max-width:640px;margin:auto;}
+
+.trail {width:min(100%,580px);margin:auto;}
+.trail h1 {font-size:clamp(1.7rem,6vw,2.34rem);margin:clamp(8px,3svh,22px) auto;}
+.trail nav {display:grid;gap:12px;}
+.trail button[data-office] {display:flex;gap:15px;align-items:center;background:#fff;box-shadow:var(--shadow);
+  border-radius:22px;padding:7px;color:#44306d;text-align:left;font-size:clamp(1.24rem,5.8vw,1.9rem);}
+.trail .post-art {width:49%;height:auto;aspect-ratio:2.35;display:block;border-radius:17px;}
+.trail .stamp {padding:2px;display:grid;}
+.trail button small {display:block;font-size:1.1rem;color:#965437;}
+.trail button[data-office] .icon {margin-left:auto;margin-right:5px;width:1em;color:#007165;}
+.trail .line {margin:12px 0;font-size:1.17rem;}
+.trail .post-guide {text-align:center;}
+#tutorial .demo-line .listen {flex:none;}
+#tutorial[open] {max-height:95svh;}
+.notebook .art-tabs,.abc-board .trace-letter{display:none;}
+.trail .all-letters {margin:18px auto;background:#f3e9ff;color:#4c3482;}
+.trail .all-letters b {color:#694597;font-size:1.37em;font-weight:400;}
+@media(min-height:736px) {
+  .trail {padding-top:4svh;}
+  .trail nav {gap:clamp(13px,2.1svh,24px);}
+  .trail .line{margin:20px 0;}
+  .trail button[data-office]{padding:12px;}
+  .trail .all-letters{margin-top:24px;}
+}
+@media(max-width:365px) { .brand {font-size:1.1rem;} #rest {margin-right:5px;} }
+@media(max-height:475px) and (min-width:545px){
+  .trail nav {grid-template-columns:repeat(3,1fr);}
+  .trail button[data-office]{flex-direction:column;gap:5px;text-align:center;font-size:1.3rem;}
+  .trail .post-art{width:100%;}
+  .trail h1 {margin:6px auto;font-size:1.4rem;}
+  .trail .line{margin:5px auto;font-size:1rem;}
+  .trail button[data-office] .icon{display:none;}
+}
+</style>
+<header>
+ <div class="brand"><img alt="" src="assets/logo.svg">소율이랑</div>
+ <button id="home" class="pill" hidden>처음으로</button>
+ <button class="pill" id="rest" aria-haspopup="dialog">쉬기</button>
+ <button class="pill" id="sound" aria-pressed="true">소리 켜짐</button>
+</header>
+<main id="app"></main>
+<p id="notice" role="status"></p>
+<dialog id="rest-panel" aria-labelledby="break-title">
+ <div class="break-head"><h2 id="break-title">잠깐 쉬어 가요</h2><form method="dialog"><button class="pill" autofocus>닫기</button></form></div>
+ <p class="hint"></p>
+ <button class="pill slow" aria-pressed="false">천천히 말하기</button>
+ <button class="pill calm-play" aria-pressed="false">움직임 줄이기</button>
+ <form method="dialog"><button class="primary">돌아가기</button></form>
+</dialog>
+@@DIALOG@@
+<script>
+'use strict';
+const app=document.querySelector('#app'),sound=document.querySelector('#sound'),home=document.querySelector('#home');
+const notice=document.querySelector('#notice'),restPanel=document.querySelector('#rest-panel');
+const filters={age:0},tutorialLines={};
+let pauseReader,syncReaderEffects,syncReaderSound;
+const bindShoreLinks=()=>{},pauseArcade=()=>{};
+const restSample=Symbol(),shoreNoise=null,littleLines={},arcadeLines={},shoreLines={};
+function endTitlePreview(){}
+function followTitle(){}
+function followReply(){}
+function popSound(){}
+let soundOn=true,voiceRate=1,effectsOn=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+@@SCRIPT@@
+// Standalone samples do not mount the full menu's sticky headings.
+function releaseShelf(){}
+function setScreen(atHome){
+  document.querySelector('.brand').hidden=!atHome;
+  home.hidden=atHome;
+}
+function opened(title,idea){
+  restPanel.querySelector('.hint').textContent=idea;
+}
+function showHome(){
+  setScreen(true);
+  opened('','글자를 누르거나 편지 그림 위로 끌어다 놓아요.');
+  render(`<section class="trail"><h1 tabindex="-1">알파벳 우체국</h1>
+    ${lineRow('post-start',boardLines['post-start'],'prompt')}
+    <nav>${postTypes.map((label,i)=>`<button data-office="${i}">
+      <span class="post-art">${postScene(i)}${mailBox()}<span class="stamp">${letterImage([0,2,17][i])}</span></span>
+      <span><small>${['자두반','사과반','포도반'][i]}</small>${label}</span>${icon('next')}</button>`).join('')}</nav>
+    <button class="pill all-letters"><b lang="en">A–Z</b> 알파벳 소리판 ${icon('next')}</button></section>`);
+  app.querySelector('.all-letters').onclick=()=>{
+    setScreen(false);
+    filters.age=0;
+    render(`<section class="abc-board explore-board"><h1 tabindex="-1">알파벳 소리판</h1>
+      ${lineRow('abc-start',boardLines['abc-start'],'prompt')}<div class="board-work"></div></section>`);
+    quietPrompt(app.querySelector('.prompt span'),'글자와 그림을 살펴봐요.');
+    letterChart(app.querySelector('.board-work'),0);
+    speak(['abc-start']);
+  };
+  app.querySelectorAll('[data-office]').forEach((b,i)=>b.onclick=()=>{
+    filters.age=i;setScreen(false);openPost(i,showHome);
+  });
+}
+home.innerHTML=icon('home')+'처음으로';
+home.onclick=showHome;
+const pause=document.querySelector('#rest');
+pause.innerHTML=icon('pause')+'쉬기';
+pause.onclick=()=>{
+  stopAudio();
+  document.body.classList.add('resting');
+  restPanel.showModal();
+};
+restPanel.onclose=()=>document.body.classList.remove('resting');
+function updateSound(){
+  sound.innerHTML=icon(soundOn?'sound':'mute')+(soundOn?'소리 켜짐':'소리 꺼짐');
+  sound.setAttribute('aria-pressed',soundOn);
+  document.body.classList.toggle('muted',!soundOn);
+}
+sound.onclick=()=>{stopAudio();soundOn=!soundOn;updateSound();};
+const slow=restPanel.querySelector('.slow'),motion=restPanel.querySelector('.calm-play');
+slow.onclick=()=>{
+  voiceRate=voiceRate===1 ? .8 : 1;
+  slow.setAttribute('aria-pressed',voiceRate!==1);
+};
+function updateMotion(){
+  document.body.classList.toggle('calm',!effectsOn);
+  motion.setAttribute('aria-pressed',!effectsOn);
+}
+motion.onclick=()=>{effectsOn=!effectsOn;updateMotion()};
+updateMotion();
+updateSound();
+showHome();
+</script>
+<!-- 한국어 합성 음성 Supertone Supertonic 3
+@@OFL@@
+-->
+</html>

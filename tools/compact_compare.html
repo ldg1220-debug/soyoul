@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>소율이랑 · 목소리와 그림 비교</title>
+<style>
+@font-face{font-family:Jua;src:url('/*FONT*/')}
+*{box-sizing:border-box}body{background:#f6f5ec;color:#233f46;margin:0;font:17px/1.48 system-ui,sans-serif;word-break:keep-all}
+main{width:min(100%,680px);margin:auto;padding:20px clamp(12px,4vw,26px) 40px}
+header,nav,.line{display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1,h2,p{margin:0}h1,h2,button{font:normal 22px/1.32 Jua,system-ui}h1{font-size:clamp(21px,5vw,30px)}
+small,#step,footer{font-size:14px;color:#455f65}header{margin:8px 0 12px}
+button,select{min-height:50px;border-radius:14px;cursor:pointer;border:2px solid transparent;background:white;color:#164a4b;padding:8px 12px}
+button{font-size:19px}button:disabled{color:#677574;background:#edece7;cursor:default}
+button:focus-visible,select:focus-visible{outline:4px solid #975415;outline-offset:2px}
+nav{margin:14px 0}nav button{white-space:nowrap}select{font:inherit;width:100%;min-width:0}
+section{padding:clamp(14px,4vw,24px);border:1px solid #dce4da;border-radius:26px;background:white;box-shadow:0 5px 0 #e7e6dc}
+#step{font-weight:700;color:#2a675b;letter-spacing:.04em}h2{font-size:25px;margin:4px 0}
+#words{font:normal clamp(22px,4.4vw,27px)/1.5 Jua,sans-serif;margin:18px 0;text-align:center}
+#words.art{font:inherit;margin:6px 0}
+.line>*{flex:1}.pair button{background:#deefeb;color:#15494a;min-height:58px;font-size:20px}
+.pair button[aria-pressed=true],#save:enabled{background:#136459;color:#fff}
+#status{min-height:26px;font-size:15px;margin-top:8px;color:#275a58;text-align:center}
+#stop{background:#fcf0cc;min-height:42px;padding:6px 13px;font-size:17px}
+#frame{overflow:hidden;border-radius:12px;margin:10px auto 14px;width:100%;max-height:44vh;max-width:480px;position:relative}
+#frame img{position:absolute;max-width:none;pointer-events:none}
+fieldset{border:0;padding:0;margin:16px 0 0;border-top:1px solid #dae6df;min-width:0}
+legend{font-weight:650;font-size:16px;padding:0 8px 0 0}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#options button{background:#f3f6f4;font-size:17px;padding:5px}
+#options [aria-pressed=true]{border-color:#8c5402;color:#663f08;background:#ffefc9}
+footer{margin:20px 4px 0}footer .line{margin-bottom:10px}#save{flex:1.6}#save:disabled{border-color:#cbd6cf}
+@media(max-width:420px){body{font-size:16px}button,select{padding:6px 9px}nav,.line{gap:7px}#save{font-size:17px}}
+</style>
+<main>
+<small>소율이랑　/　보호자용 비교 자료　·　R05</small>
+<header><h1>목소리와 그림 비교</h1><button id="stop">소리 멈춤</button></header>
+<p>같은 내용을 두 가지 형식으로 담았어요. 낮은 음량에서 시작해 두 판의 차이를 확인해 주세요.</p>
+<nav aria-label="비교할 항목"><button id="prev">이전</button><select aria-label="항목"></select><button id="next">다음</button></nav>
+<section>
+<div id="step"></div>
+<h2 tabindex="-1"></h2>
+<p id="words"></p>
+<div id="frame" hidden></div>
+<div class="line pair"><button id="a"></button><button id="b"></button></div>
+<p id="status" role="status"></p>
+<fieldset><legend>비교한 느낌을 남겨 주세요</legend><div id="options"></div></fieldset>
+</section>
+<footer>
+<div class="line"><span id="count"></span><button id="save" disabled>결과 파일 받기</button></div>
+<p>선택한 항목만 텍스트로 받아요. 개인 정보나 음성을 수집하지 않아요. 창을 닫으면 선택 내용이 사라져요. 기기에서 열리지 않으면 기본판을 이용해 주세요.</p>
+</footer>
+</main>
+<script>
+const rows=/*PAIRS*/;
+const $=id=>document.getElementById(id);
+const menu=document.querySelector('select'),result=new Map(),names=['기본판','경량판'];
+let pos=0,media=null,token=0;
+rows.forEach((row,i)=>menu.add(new Option((i+1)+'. '+row.label,i)));
+function note(str){$('status').textContent=str}
+function highlight(n){
+  for(let i=0;i<2;i++)$(i?'b':'a').setAttribute('aria-pressed',i===n);
+}
+function stop(){
+  token++;
+  if(media){media.pause();media=null}
+  highlight(-1);
+  note('');
+}
+function compare(n){
+  const row=rows[pos];
+  stop();
+  const run=token;
+  highlight(n);
+  const fail=()=>{
+    if(token!==run)return;
+    stop();note(names[n]+(row.box?' 그림이 열리지 않아요.':' 소리를 들을 수 없어요.'));
+  };
+  if(row.box){
+    const img=new Image();
+    img.alt=row.label+' · '+names[n];
+    img.onload=()=>{
+      if(token!==run)return;
+      const [w,h,x,y]=row.box;
+      img.style.cssText='width:'+w*100+'%;height:'+h*100+'%;left:'+(-100*x)+'%;top:'+(-100*y)+'%';
+      $('frame').style.aspectRatio=(img.naturalWidth/w)/(img.naturalHeight/h);
+      $('frame').style.maxWidth='min(480px,'+44*(img.naturalWidth/w)/(img.naturalHeight/h)+'vh)';
+      $('frame').replaceChildren(img);
+      note(names[n]+' 그림을 보고 있어요.');
+    };
+    $('frame').replaceChildren();
+    img.onerror=fail;
+    img.src=row.src[n];
+  }else{
+    media=new Audio(row.src[n]);
+    media.onerror=fail;
+    media.onended=()=>{if(run===token){stop();note(names[n]+' 재생을 마쳤어요.')}};
+    note(names[n]+' 목소리를 듣고 있어요.');
+    media.play().catch(fail);
+  }
+}
+function refresh(){
+  $('count').textContent=rows.length+'개 중 '+result.size+'개 기록';
+  $('save').disabled=!result.size;
+  for(const b of $('options').children)b.setAttribute('aria-pressed',result.get(pos)===b.textContent);
+}
+function show(i){
+  stop();
+  const row=rows[i];
+  menu.value=pos=i;
+  $('prev').disabled=!i;$('next').disabled=i===rows.length-1;
+  $('step').textContent=(row.box?'그림':'목소리')+'　'+(i+1)+' / '+rows.length;
+  document.querySelector('h2').textContent=row.label;
+  $('words').textContent=row.text;
+  $('words').className=row.box?'art':'';
+  $('frame').hidden=!row.box;$('stop').hidden=!!row.box;
+  $('frame').replaceChildren();
+  $('options').replaceChildren();
+  for(const text of ['차이 거의 없음','기본판이 더 또렷함','경량판이 더 또렷함',row.box?'그림이 안 보임':'소리가 안 들림']){
+    const button=document.createElement('button');
+    button.textContent=text;
+    button.onclick=()=>{
+      if(result.get(i)===text)result.delete(i);
+      else result.set(i,text);
+      refresh();
+    };
+    $('options').append(button);
+  }
+  names.forEach((name,k)=>$(k?'b':'a').textContent=name+(row.box?' 보기':' 듣기'));
+  refresh();
+  if(row.box)compare(0);
+}
+$('a').onclick=()=>compare(0);
+$('b').onclick=()=>compare(1);
+$('stop').onclick=()=>{stop();note('소리를 멈췄어요.')};
+$('prev').onclick=()=>show(pos-1);
+$('next').onclick=()=>show(pos+1);
+menu.onchange=()=>show(Number(menu.value));
+$('save').onclick=()=>{
+  const lines=['소율이랑 R05 · 목소리와 그림 비교','확인한 항목만 기록했습니다.'];
+  rows.forEach((r,i)=>{if(result.has(i))lines.push((i+1)+'. '+r.label+' ('+r.id+')　'+result.get(i))});
+  const a=document.createElement('a');
+  a.download='soyoul-R05.txt';
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!rows[pos].box)stop()});
+show(0);
+</script>
+<!-- 합성 음성 Supertone Supertonic 3
+/*LICENSE*/
+-->
+</html>

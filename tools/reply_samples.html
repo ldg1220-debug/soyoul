@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소율이랑 · 나와 친구의 목소리</title>
+<style>
+@font-face{font-family:Jua;src:url("@@FONT@@") format("woff2");font-display:swap}
+@@SHEET@@
+*{box-sizing:border-box}
+body{margin:0;background:#fff8e3;color:#392e29;font:1.15rem/1.35 Jua,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(92vw,790px);text-align:center;margin:auto;padding:clamp(14px,3svh,48px) 0}
+header,.chooser,.buttons,nav,.brand,.play{display:flex;justify-content:center;gap:8px;align-items:center}
+header{justify-content:space-between;color:#075e51;font-size:1.1rem}
+.brand{font-size:1.32rem}
+img{width:40px;height:40px}
+h1{font-size:clamp(1.5rem,6.5vw,2.1rem);margin:.36em 0 .55em;font-weight:400;line-height:1.25}
+button{cursor:pointer;touch-action:manipulation;appearance:none;font:inherit;color:inherit;border:0;min-height:46px;padding:5px 9px;border-radius:15px;background:white}
+button:focus-visible{outline:4px solid #1147be;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.chooser{background:#efe7d2;margin:auto;width:min(100%,360px);border-radius:21px;padding:4px;gap:2px}
+.chooser button{flex:1;background:none;font-size:1.07rem}
+.chooser button[aria-pressed=true]{background:#fff;color:#075e51;box-shadow:0 2px 5px #80621a33}
+.chooser button[aria-pressed=true]::before{content:"✓ ";font-family:sans-serif}
+#topic{margin:1.1em 0 .4em;font-size:1rem;color:#8b4b17}
+h2{margin:0;font-weight:400;font-size:clamp(1.26rem,5.1vw,1.6rem)}
+.buttons{margin:14px 0 18px;align-items:stretch;gap:clamp(8px,2.5vw,20px)}
+.card{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1;min-width:0;border:3px solid white;box-shadow:0 4px #7753221f;padding:5px 5px 14px;border-radius:22px;font-size:clamp(1.12rem,4.8vw,1.4rem)}
+.card.active{border-color:var(--ink);background:var(--fill)}
+.card:first-child{--ink:#066a57;--fill:#e4f8ee}
+.card:last-child{--ink:#874017;--fill:#ffedc4}
+.card .reply-frame{border-radius:15px;width:100%}
+.role{display:flex;gap:8px;align-items:center;padding:4px 13px;border-radius:20px;font-size:1rem;background:var(--fill);color:var(--ink)}
+.active .role{background:var(--ink);color:white}
+svg{width:21px;height:21px;flex-shrink:0;fill:currentColor}
+.line{padding:0 2px}
+.play{width:min(100%,390px);margin:auto;background:#087767;color:white;min-height:56px;box-shadow:0 4px #04574b;font-size:1.32rem}
+.play.stop{background:#854116;box-shadow:0 4px #6a320e}
+nav{margin:20px auto 12px;justify-content:space-between;width:min(100%,450px)}
+nav button{border:1px solid #d1c2a4;min-width:32%;font-size:1.05rem}
+#count{font-variant-numeric:tabular-nums}
+p{margin:5px 0;font-size:1rem;color:#685343}
+#note{color:#9a211e}
+footer{border-top:1px solid #dfd3b8;margin:14px auto 0;padding-top:8px;max-width:620px}
+@media (max-height:790px){main{padding:8px 0}.buttons{margin:8px 0 12px}.card{gap:5px;padding-bottom:7px}nav{margin:12px auto 6px}#topic{margin:9px 0 2px}h1{margin:6px 0}.play{min-height:48px}}
+@media (max-height:500px) and (orientation:landscape){
+main{display:grid;grid-template-columns:55% 1fr;gap:6px 16px;align-items:center;width:94vw;padding:6px 0}
+header{grid-area:1/1}h1{font-size:1.2rem;margin:0;grid-area:1/2}.chooser{grid-area:2/2}.chooser button{font-size:1rem;padding:3px}
+.buttons{grid-column:1;grid-row:2/6;margin:0;gap:8px}.card{font-size:1rem}.card .reply-frame{max-width:44svh}
+#situation,.play,nav{grid-column:2}#topic{margin:0}h2{font-size:1.15rem}nav{margin:3px 0}nav button{font-size:1rem;padding-inline:5px}
+#note,footer{grid-column:1/-1}}
+</style>
+<main>
+<header><span class="brand"><img src="@@ICON@@" alt="">소율이랑</span>가족과 함께</header>
+<h1>나와 친구의 목소리</h1>
+<div class="chooser" role="group" aria-label="목소리 고르기">
+<button aria-pressed="true">어린 목소리</button><button aria-pressed="false">조정 전</button>
+</div>
+<div id="situation" aria-live="polite"><div id="topic"></div><h2></h2></div>
+<div class="buttons"></div>
+<button class="play"></button>
+<nav aria-label="대화 넘기기"><button id="back">‹ 앞 대화</button><span id="count"></span><button id="next">다음 대화 ›</button></nav>
+<p role="status" id="note"></p>
+<footer>
+<p>그림을 누르면 한 사람의 목소리만 들려요.</p>
+<p>아이와 말이나 몸짓으로 주고받아 보세요. 둘 다 괜찮아요.</p>
+<p>두 버전 모두 합성 음성이에요. 녹음하거나 저장하지 않아요.</p>
+</footer>
+</main>
+<script>
+const rows=@@DATA@@;
+const el=s=>document.querySelector(s), versions=[...document.querySelectorAll('.chooser button')];
+const player=new Audio(), play=el('.play'), board=el('.buttons');
+const sound='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M16 9q3 3 0 6m3-9q6 6 0 12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
+let step=0,version=0,turn=0;
+function stop(){
+  turn++;
+  player.onended=player.onerror=null;
+  player.pause();
+  play.classList.remove('stop');
+  play.innerHTML=sound+'둘이 함께 듣기';
+  board.querySelector('.active')?.classList.remove('active');
+  el('#note').textContent='';
+}
+function listen(i,both=false){
+  if(!both && board.children[i].classList.contains('active'))return stop();
+  stop();
+  const token=turn;
+  board.children[i].classList.add('active');
+  play.classList.add('stop');
+  play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>멈추기';
+  player.src=rows[step].audio[version][i];
+  function error(){
+    if(turn!==token)return;
+    stop(); el('#note').textContent='소리가 나지 않으면 브라우저에서 파일을 열어 보세요.';
+  }
+  player.onerror=error;
+  player.onended=()=>{if(turn===token)both?listen(1):stop()};
+  player.play().catch(error);
+}
+function show(n){
+  stop();
+  step=n;
+  const row=rows[n];
+  el('#topic').textContent=row.title;
+  el('h2').textContent=row.question;
+  el('#count').textContent=(step+1)+' / '+rows.length;
+  el('#back').disabled=step===0;
+  el('#next').textContent=step===rows.length-1?'처음 대화':'다음 대화 ›';
+  board.replaceChildren();
+  row.lines.forEach((line,i)=>{
+    const card=document.createElement('button'),role=i?'친구':'나';
+    card.className='card';
+    card.innerHTML=`<span class="reply-frame frame-${row.frames[i][0]}" aria-hidden="true"></span>
+      <span class="role">${sound}${role}</span><span class="line"></span>`;
+    card.querySelector('.line').textContent=line;
+    card.setAttribute('aria-label',role+' 듣기. '+line);
+    card.setAttribute('aria-description',row.frames[i][1]);
+    card.onclick=()=>listen(i);
+    board.append(card);
+  });
+}
+versions.forEach((b,i)=>b.onclick=()=>{
+  stop();version=i;
+  versions.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+});
+play.onclick=()=>play.classList.contains('stop')?stop():listen(0,true);
+el('#next').onclick=()=>show((step+1)%rows.length);
+el('#back').onclick=()=>show(Math.max(0,step-1));
+document.onvisibilitychange=()=>{if(document.hidden)stop()};
+window.onpagehide=stop;
+document.onkeydown=e=>{if(e.key==='Escape')stop()};
+show(0);
+</script>
+<!--
+한국어 합성 음성 Supertone Supertonic 3
+@@LICENSE@@
+-->
+</html>

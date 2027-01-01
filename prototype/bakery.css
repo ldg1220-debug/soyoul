@@ -1,0 +1,179 @@
+.cake-room.play-room { margin:10px auto; }
+.cake-room .prompt { margin:9px auto 11px; font-size:clamp(1.03rem,2vw,1.3rem); }
+.cake-room .playfield {
+  width:min(100%,max(296px,50svh)); max-width:none; min-height:296px; aspect-ratio:1;
+  background-color:#ffdfb9; border-radius:38px; border-width:5px;
+}
+.cake-room [data-taste="0"] { background-color:#ffbebb; }
+.cake-room [data-taste="2"] { background-color:#393460; }
+.cake-room [data-taste] {
+  background-image:linear-gradient(90deg,#ffffff26 50%,transparent 50%),
+    linear-gradient(#ffffff26 50%,transparent 50%); background-size:30px 30px;
+}
+.plain .cake-room [data-taste] { background-image:none; }
+.sponge,.topping-spaces { position:absolute; }
+.sponge { inset:0; width:100%; height:100%; pointer-events:none; }
+.topping-spaces {
+  inset:9% 8% 30%; display:grid;
+  grid-template-columns:repeat(var(--columns), minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows), minmax(0,1fr));
+}
+.cake-room .topping-spaces { inset:8.6% 8% 29%; }
+.topping-spaces button,.topping-spaces span {
+  display:grid; place-items:center; position:relative; padding:0; width:100%; height:100%; min-width:0; min-height:0;
+}
+.topping-spaces button { color:#976344; border-radius:30%; }
+.topping-spaces button,.cake-room .palette button { touch-action:none; user-select:none; -webkit-touch-callout:none; }
+.topping-spaces button:not(:empty),.cake-room .palette button { cursor:grab; }
+.topping-spaces button:empty::before {
+  content:"+"; width:70%; max-width:56px; aspect-ratio:1; max-height:82%;
+  display:grid; place-items:center; border:2px dashed #b0876399; border-radius:50%;
+  background:#fffbeb88; font-size:clamp(1.22rem,4.7vw,1.55rem); line-height:1;
+}
+[data-taste="2"] .topping-spaces button:empty::before { color:#ffefc0; border-color:#f7d392; background:#40253742; }
+.topping { display:block; width:100%; height:100%; pointer-events:none; filter:drop-shadow(0 2px 1px #82482140); }
+.topping-spaces .topping { position:absolute; width:96%; height:98%; }
+.cake-room .palette {
+  display:flex; flex-wrap:nowrap; width:100%; max-width:478px; margin:11px auto;
+  gap:clamp(4px,1.2vw,10px); align-items:center;
+}
+.cake-room .palette button { width:clamp(44px,13.2vw,70px); padding:0; border-radius:16px; flex:none; }
+.cake-room .palette button[aria-pressed=true] { background:#fff0a4; border-color:#fff4c4; outline:3px solid #097367; }
+.demo-board .topping { width:52px; height:52px; margin:auto; }
+.cake-tools,.ticket,.ticket-item,.cake-list,.party-actions,.party-head { display:flex; align-items:center; justify-content:center; }
+.cake-tools { gap:9px; flex-wrap:wrap; }
+.cake-tools .pill { padding:1px 11px; gap:6px; font-size:1.1rem; line-height:1.1; }
+.cake-tools .chef { width:46px; height:39px; }
+.cake-tools .cake-candle { width:24px; height:39px; }
+.cake-tools .light-cake:disabled { background:#f4f0ed; color:#635d56; box-shadow:none; }
+.cake-tools .request-cake[aria-expanded=true] { background:#ffdd9a; border-color:#edb776; }
+.ticket { margin-top:10px; gap:11px; }
+.ticket[hidden] { display:none; }
+.cake-list { gap:6px; color:#784927; flex-wrap:wrap; }
+.ticket-item { background:#fffdf1; padding:2px 7px; gap:3px; border-radius:11px; border:1px solid #ead3a4; }
+.ticket-item.served { background:#d1f5cc; border-color:#74b686; color:#075c51; }
+.ticket-item .topping { width:36px; height:36px; }
+.ticket .new-ticket { font-size:1.01rem; padding:0 10px; flex-shrink:0; }
+.ticket-end { color:#086450; }
+.cake-party { width:min(96%,490px); padding:15px; background:#fff9e7; }
+.party-head { justify-content:space-between; gap:6px; }
+.party-head h2 { font-size:clamp(1.35rem,5vw,1.7rem); margin:0; }
+.party-table {
+  position:relative; isolation:isolate; margin:10px auto; border-radius:22px; overflow:hidden;
+  aspect-ratio:1.18; max-width:56svh; background:linear-gradient(#7cd6dc,#fffcdb 52%,#f7be83 52%,#df9162);
+}
+.plain .party-table { background:#fff2d8; }
+.party-friends { position:absolute; top:2%; width:100%; left:0; }
+.party-cake { position:absolute; width:75%; left:12.5%; height:56%; bottom:1%; }
+.party-cake .topping { width:100%; height:116%; top:-12%; }
+.party-table .cake-candle { position:absolute; height:42%; left:50%; transform:translateX(-50%); bottom:28%; filter:drop-shadow(0 2px 3px #a2534d33); }
+.cake-party.wished .flame { visibility:hidden; }
+.party-actions { gap:10px; flex-wrap:wrap; }
+.party-actions button { padding:7px 15px; font-size:1.17rem; border-radius:16px; min-height:48px; }
+.sprinkles { display:none; }
+.wished .sprinkles { display:block; }
+.sprinkles i { position:absolute; width:2.1%; height:3.8%; transform:rotate(var(--tilt)); border-radius:3px; background:#ef535f; }
+.sprinkles i:nth-child(3n) { background:#ffcb34; }
+.sprinkles i:nth-child(3n+1) { background:#6c70c2; }
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.calm) .cake-room .topping-spaces svg { animation:frost .34s ease-out; }
+  body:not(.calm) .party-table .flame { animation:flicker 1s 5 ease-in-out alternate; transform-origin:32px 48px; }
+  body:not(.calm) .sprinkles i { animation:party-fall 1.4s var(--delay) backwards; }
+  body:not(.calm) .wished .party-friends .waving { animation:cheer .55s 2 ease-in-out; }
+}
+@keyframes cheer { 50% { transform:rotate(-14deg); } }
+@keyframes party-fall { from { translate:0 -160px; rotate:190deg; } }
+@keyframes frost { 0% { scale:.74; } 55% { scale:1.08; } }
+@keyframes flicker { to { transform:scale(.92,1.07) rotate(-5deg); } }
+@media(max-width:525px) {
+  .cake-tools .pill { padding-inline:8px; font-size:1rem; min-height:46px; }
+  .cake-tools .chef { width:38px; }
+  .ticket-item { flex-direction:column; gap:0; padding:2px 5px; }
+  .ticket-item .topping { width:30px; height:30px; }
+  .ticket-end { flex-basis:100%; }
+  .ticket .new-ticket { flex-direction:column; font-size:.94rem; gap:1px; min-height:53px; }
+}
+@media(max-height:555px) and (min-width:703px) and (orientation:landscape) {
+  .cake-room.play-room {
+    display:grid; grid-template-columns:minmax(0,1fr) 43%; max-width:906px; width:100%;
+    column-gap:14px; row-gap:5px; margin:4px auto; align-items:center;
+  }
+  .cake-room .how-heading,.cake-room .level-box,.cake-room .palette,.cake-tools,
+  .cake-room .play-message,.cake-room .play-actions,.cake-room .prompt { grid-column:1; margin:0; }
+  .cake-room .playfield { grid-area:1/2/8/3; width:100%; max-width:max(296px,80svh); }
+  .cake-room .how-heading h1 { font-size:1.35rem; }
+  .cake-room .palette button { width:clamp(44px,6vw,56px); }
+  .cake-room .palette { gap:6px; }
+  .cake-room .pill { padding:0 6px; font-size:1rem; min-height:44px; }
+  .cake-room .prompt { margin:0; }
+  .cake-tools,.ticket { gap:5px; }
+  .ticket-item { padding:1px 3px; }
+  .ticket-item .topping { width:26px; height:26px; }
+  .party-table { max-width:54svh; }
+  .cake-party { padding:9px; }
+}
+.ticket-item { position:relative; padding-bottom:14px; }
+.ticket-item .portion { position:absolute; display:flex; gap:2px; bottom:4px; }
+.portion i { width:7px; height:7px; border:1px solid #8d5932; border-radius:50%; background:#fff; }
+.portion i.filled { background:#087162; border-color:#06594d; }
+.party-table .cake-candle { height:34%; bottom:47%; }
+.party-head .listen { margin-left:auto; }
+.party-actions button { margin-top:0; flex:1; width:auto; }
+@media(max-width:370px) {
+  .party-head h2 { font-size:1.19rem; }
+  .party-head .pill { padding-inline:8px; }
+  .party-actions button { padding-inline:4px; }
+}
+@media(max-height:495px) and (orientation:landscape) {
+  .cake-party[open] {
+    display:grid; grid-template-columns:1.1fr 1fr; width:min(96%,704px);
+    align-items:center; column-gap:12px; padding:10px;
+  }
+  .party-head { justify-content:flex-end; flex-wrap:wrap; }
+  .party-head h2 { flex-basis:100%; font-size:1.3rem; }
+  .party-head .listen { margin:0; }
+  .party-table { width:100%; max-width:90svh; grid-area:1/1/3/2; }
+  .party-actions { flex-direction:column; gap:15px; }
+  .party-actions button { width:95%; }
+}
+
+@media(max-width:435px){
+  .cake-tools {gap:6px;}
+  .cake-tools .pill {padding:2px 7px;min-height:44px;gap:3px;font-size:1rem;}
+  .cake-tools .chef {width:27px;}
+  .cake-tools .cake-candle {width:16px;}
+}
+@media(max-width:374px){
+  .cake-tools .pill {padding-inline:5px;font-size:.96rem;}
+  .cake-tools .move-piece .icon {display:none;}
+}
+/* On short phones all six pieces stay beside the destination. A child
+   need not scroll while carrying a piece to the opposite edge. */
+@media(max-height:555px) and (min-width:550px) and (orientation:landscape) {
+  .bloom-room.play-room,.cake-room.play-room {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(296px,46%);
+    width:100%;max-width:916px;margin:5px auto;align-items:center;gap:6px 12px;
+  }
+  :is(.bloom-room,.cake-room).play-room :is(.how-heading,.level-box,.prompt,.play-message,.play-actions) {
+    grid-column:1 / -1;margin:0 auto;
+  }
+  :is(.bloom-room,.cake-room).play-room .playfield {
+    grid-area:4/2/6/3;width:100%;max-width:clamp(296px,87svh,410px);margin:auto;
+  }
+  :is(.bloom-room,.cake-room).play-room .palette{
+    grid-area:4/1;align-self:end;width:100%;flex-wrap:wrap;gap:7px;margin:0 auto;max-width:185px;
+  }
+  :is(.bloom-room,.cake-room).play-room .palette button {width:clamp(44px,6.4vw,56px);flex:none;}
+  :is(.bloom-room,.cake-room).play-room :is(.garden-wish,.cake-tools,.garden-walk) {
+    grid-area:5/1;align-self:start;margin:6px auto 0;gap:6px;
+  }
+  :is(.bloom-room,.cake-room).play-room .pill {padding:2px 7px;font-size:1rem;min-height:44px;gap:4px;}
+  .bloom-room .garden-wish>span:not(:empty) {gap:4px;}
+  .garden-wish .ask-garden svg {width:26px;}
+  .cake-tools .chef {width:28px;}
+  .cake-room.play-room .ticket {grid-column:1 / -1; margin:0;flex-wrap:wrap;}
+  .cake-room.play-room .ticket-item .topping {width:28px;height:28px;}
+  .cake-room.play-room .ticket-item {font-size:1rem;gap:4px;}
+  .bloom-room.play-room .garden-walk {grid-row:4 / 6;align-self:center;}
+  .bloom-room.play-room .garden-walk .pill {min-width:114px;}
+}

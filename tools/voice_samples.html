@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>목소리 비교 · 소율이랑</title>
+<!-- Jua
+@@LICENSE@@
+-->
+<style>
+@font-face{font-family:Jua;src:url(@@FONT@@)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff9e9;color:#224239;font:18px/1.38 Jua,sans-serif;word-break:keep-all}
+main{max-width:940px;margin:auto;padding:20px 20px 50px}
+header{display:flex;align-items:center;gap:7px;font-size:22px;color:#126b5b}
+header img{width:35px}
+.banner{position:relative;background:#ffedbb;border-radius:28px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;margin:16px auto 12px}
+.banner div{padding:16px 4px 16px 28px;z-index:1}
+h1,h2,p{margin:0;font-weight:normal}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.2}
+p{margin-top:6px;color:#475944}
+.banner svg{width:38%;max-height:180px;flex:none;mask-image:linear-gradient(to right,transparent,black 22%);object-fit:cover}
+nav,article{display:flex;gap:12px;align-items:center}
+.speed{display:flex;gap:9px;align-items:center}
+.speed>span{flex:none;color:#275177}
+.rates{display:flex;gap:4px;flex:1;background:#e2efed;padding:4px;border-radius:18px}
+.rates label{flex:1;display:flex;cursor:pointer;position:relative}
+.rates input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.rates span{display:flex;justify-content:center;align-items:center;min-height:44px;width:100%;color:#185949;border-radius:15px}
+.rates input:checked+span{background:#116a5a;color:white;box-shadow:0 2px #0d5144}
+.rates input:checked+span::before{content:'✓';margin-right:4px}
+.rates input:focus-visible+span{outline:3px solid #8248b2;outline-offset:2px}
+.tools{position:sticky;top:0;z-index:2;padding-top:8px;background:#fff9e9}
+@media(max-width:375px){.speed{font-size:16px;gap:4px}}
+@media(max-height:600px){.tools{position:static}}
+nav{padding:10px 0 14px;background:#fff9e9;justify-content:space-between}
+output{font-size:17px;line-height:1.22;color:#12584d;padding-right:6px;text-align:right}
+button{position:relative;border:none;min-height:48px;border-radius:18px;cursor:pointer;font:inherit;color:#35483f;background:#f0eee5;padding:9px 13px;touch-action:manipulation}
+button:focus-visible{outline:4px solid #8248b2;outline-offset:3px}
+button:active{transform:translateY(2px)}
+button::before{display:inline-block;content:'';border:7px solid transparent;border-left:10px solid currentColor;border-right-width:0;margin-right:7px;vertical-align:-1px}
+button[aria-pressed=true]::before{width:12px;height:12px;border:none;background:currentColor;border-radius:2px}
+button.new{background:#d6f3e9;color:#005e4d}
+#all{background:#006c5b;color:white;flex:none;padding-inline:20px}
+#all[aria-pressed=true],button[aria-pressed=true]{background:#ffd057;color:#503a16}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{background:white;border-radius:24px;padding:16px 19px 18px;box-shadow:0 3px 0 #eee7d4;flex-direction:column;align-items:stretch;border:2px solid transparent}
+article.playing{border-color:#06806c}
+h2{color:#296c5e;font-size:17px}
+b{font-weight:normal;display:inline-grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#fff0c5;color:#80441d;margin-right:8px}
+blockquote{font-size:23px;line-height:1.33;margin:0;flex:1;overflow-wrap:anywhere}
+article:last-child blockquote{font-size:19px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+footer{color:#536253;font:15px/1.6 system-ui,sans-serif;margin:24px 0 0;text-align:center}
+@media(max-width:680px){
+main{padding:10px 12px 32px}
+section{grid-template-columns:1fr;gap:12px}
+.banner{margin:9px auto 0;border-radius:22px}
+.banner div{padding:12px 4px 12px 15px}
+.banner svg{width:41%;align-self:stretch;max-height:none}
+.banner p{font-size:16px}
+header{font-size:19px}header img{width:27px}
+article{padding:13px 15px;gap:8px}
+blockquote{font-size:21px}
+#all{padding-inline:13px;font-size:17px}
+output{font-size:15px}
+.actions button{padding-inline:5px}
+}
+@media(max-width:375px){.banner svg{width:35%}.banner p{font-size:15px}h1{font-size:24px}#all{font-size:16px}}
+@media(max-height:450px){nav{position:static}}
+</style>
+<main>
+<header><img src="@@LOGO@@" alt="">소율이랑</header>
+<div class="banner"><div><h1>목소리 비교</h1><p>같은 말을 두 목소리로<br>번갈아 들어 보세요.</p></div>@@FRIENDS@@</div>
+<div class="tools">
+<div class="speed"><span id="tempo">말 속도</span>
+  <div class="rates" role="radiogroup" aria-labelledby="tempo">
+    <label><input type="radio" name="speed" value="0.8"><span>천천히</span></label>
+    <label><input type="radio" name="speed" value="1" checked><span>보통</span></label>
+    <label><input type="radio" name="speed" value="1.15"><span>빠르게</span></label>
+  </div>
+</div>
+<nav aria-label="연속 재생"><button id="all" aria-pressed="false">새 목소리 모아 듣기</button>
+<output aria-live="polite">12개 장면</output></nav></div>
+<section aria-label="목소리 고르기"></section>
+<footer>앱에 들어 있는 합성 음성입니다. 재생 중인 버튼을 다시 누르면 멈춰요.</footer>
+</main>
+<audio preload="none"></audio>
+<script>
+const samples=@@SAMPLES@@;
+const player=document.querySelector('audio'),statusBox=document.querySelector('output');
+const all=document.querySelector('#all'),list=document.querySelector('section');
+const voices=['이전 목소리','새 목소리'];
+list.innerHTML=samples.map(([who,line],i)=>`<article><h2><b>${i+1}</b>${who}</h2>
+  <blockquote>${line}</blockquote><div class="actions">${voices.map((v,n)=>
+    `<button class="${n?'new':'old'}" aria-label="${who} ${v}" aria-pressed="false">${v}</button>`).join('')}</div></article>`).join('');
+document.querySelector('.rates').onchange=event=>{
+  const factor=Number(event.target.value);
+  player.defaultPlaybackRate=factor;
+  player.playbackRate=factor;
+};
+let current=null,seq=0;
+function stop(message='12개 장면'){
+  ++seq;
+  player.onended=player.onerror=null;
+  player.pause();
+  current=null;
+  for (const b of document.querySelectorAll('[aria-pressed=true]')) b.setAttribute('aria-pressed','false');
+  for (const a of list.querySelectorAll('.playing')) a.classList.remove('playing');
+  all.textContent='새 목소리 모아 듣기';
+  statusBox.textContent=message;
+}
+function play(i,n,series=false){
+  stop();
+  const ticket=seq,card=list.children[i];
+  current={i,n,series};
+  card.classList.add('playing');
+  card.querySelectorAll('button')[n].setAttribute('aria-pressed','true');
+  if(series){
+    all.setAttribute('aria-pressed','true');
+    all.textContent='모아 듣기 멈춤';
+  }
+  statusBox.textContent=`${i+1} / ${samples.length} · ${samples[i][0]}`;
+  player.src=samples[i][2+n];
+  player.onended=()=>{
+    if(seq!==ticket)return;
+    if(series && i+1<samples.length)play(i+1,1,true);
+    else stop('다 들었어요');
+  };
+  player.onerror=()=>{if(ticket===seq)stop('다시 눌러 주세요')};
+  player.play().catch(player.onerror);
+}
+all.onclick=()=>current?.series?stop():play(0,1,true);
+Array.from(list.children).forEach((card,i)=>card.querySelectorAll('button').forEach((b,n)=>{
+  b.onclick=()=>current?.i===i&&current.n===n?stop():play(i,n);
+}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',()=>stop());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+</script>
+</html>

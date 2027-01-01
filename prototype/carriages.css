@@ -1,0 +1,93 @@
+/* Rounded carriage windows, axles and a stationary rail. */
+.carriages {
+  --rail:#385872; --coach:#26818d; --rim:#115465; --seat:clamp(54px,15.8vw,83px);
+  position:relative; isolation:isolate; padding:7px 0 17px; gap:clamp(8px,2.6vw,17px);
+  width:100%; max-width:475px; margin:0 auto; line-height:1.1;
+}
+.carriages::before {
+  content:""; position:absolute; bottom:0; left:2%; width:96%; height:10px;
+  background:repeating-linear-gradient(90deg,transparent 0 7px,#b48252 7px 18px,transparent 18px 25px);
+  border-block:3px solid var(--rail); z-index:-1; border-radius:4px;
+}
+.carriages span {
+  position:relative; display:grid; place-items:center; width:var(--seat); height:var(--seat);
+  min-width:0; font-size:clamp(1.95rem,9vw,2.6rem); background:#fffdf4; color:#51495f;
+  border:5px solid #9fb7c9; border-radius:14px; box-shadow:0 4px 0 #698499;
+}
+.carriages span::after,.carriages span::before {
+  content:""; position:absolute; bottom:-17px; width:16px; height:16px; border-radius:50%;
+  background:radial-gradient(circle,#fff9e3 0 18%,#e5794b 21% 44%,var(--rail) 47% 100%);
+}
+.carriages span::before {left:0;}
+.carriages span::after {right:0;}
+.carriages span.ready {border-color:#ffa729; background:#fff2bc; box-shadow:0 4px #a25c15; color:#723a00;}
+.carriages span.filled {border:5px solid var(--coach); color:#074e4b; background:#d5f8ea; box-shadow:0 4px var(--rim);}
+.carriages span.over-letter {outline:4px solid #007568; outline-offset:2px;}
+.lifted-letter:not([hidden]) {
+  display:grid; place-items:center; position:fixed; transform:translate(-50%,-112%);
+  width:63px; height:62px; border-radius:16px; background:#fff5b9; color:#573511;
+  border:3px solid #cc7714; box-shadow:0 4px 0 #9e5619,0 7px 18px #5038214d;
+  font-size:2.05rem; z-index:22; pointer-events:none;
+}
+.study .answers.train {
+  display:flex; flex-wrap:nowrap; align-items:stretch; gap:clamp(5px,1.7vw,12px);
+  width:min(100%,495px);
+}
+.study .answers.train .answer-wrap {
+  flex-direction:column; padding:0 0 4px; min-width:0; max-width:100px; border-radius:17px;
+}
+.study .answers.train .answer {
+  width:100%; display:grid; place-items:center; min-height:clamp(52px,7.3svh,72px);
+  font-size:clamp(1.88rem,7.7vw,2.36rem); padding:3px; border-radius:16px;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:grab;
+}
+.study .answers.train .answer:disabled {cursor:default;}
+.train .answer.lifted {opacity:.38;}
+.study .answers.train .listen {width:44px; height:44px; background:#fff; margin:1px 0 0;}
+.study .answers.train .speaking .listen {background:#086a5f;}
+.game-train .objects {padding:7px 13px;}
+.game-train .objects :is(.sticker,.abc-picture) {width:clamp(74px,13svh,132px);}
+.game-train .how-heading {margin-bottom:7px;}
+.game-train .prompt {font-size:clamp(1.08rem,4.5vw,1.38rem); margin-block:9px;}
+.game-train .study-ride {margin-bottom:5px;}
+.game-train .board {gap:8px;}
+.game-train .board:has(.filled) .objects {box-shadow:0 3px 0 #79c7b1;}
+.game-train .level-box {margin-top:6px;}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm) .carriages span.filled {animation:load-coach .24s ease-out;}
+  @keyframes load-coach {from {transform:translateY(-6px);}65% {transform:translateY(2px);}}
+}
+.demo-board:has(.carriages) [data-pick] {
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  font-size:1.8rem; cursor:grab;
+}
+@media (max-height:710px), (max-height:800px) and (min-width:951px) {
+  .game-train .board {grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px;}
+  .game-train .board > :not(.objects,.carriages) {grid-column:1/-1;}
+  .game-train .objects {padding:5px;}
+  .game-train .objects :is(.sticker,.abc-picture) {width:clamp(55px,17vw,95px);}
+  .game-train .carriages {--seat:clamp(44px,14vw,76px);gap:clamp(6px,1.7vw,12px);}
+  .game-train .carriages span {font-size:clamp(1.65rem,7.8vw,2.45rem);padding:0;}
+}
+@media (max-height:620px) and (min-width:550px) {
+  .game-train.study {
+    width:min(100%,960px); display:grid; column-gap:14px; grid-template-columns:43% minmax(0,1fr);
+    align-items:start; grid-template-rows:auto auto auto auto 1fr;
+  }
+  .game-train > :not(.board) {grid-column:1;}
+  .game-train .board {grid-column:2; grid-row:1/6; gap:5px;}
+  .game-train .how-heading {gap:6px; margin:0;}
+  .game-train .how-heading h1 {font-size:1.35rem;}
+  .game-train .how-heading .pill {font-size:.97rem; padding:2px 7px;gap:3px;}
+  .game-train .level-box {padding:4px 5px 7px;}
+  .game-train .levels {gap:3px;}
+  .game-train .levels > span {display:none;}
+  .game-train .level {padding:0; font-size:1rem; gap:3px;}
+  .game-train .mission {margin-top:6px; font-size:.99rem;}
+  .game-train .prompt {margin:7px 0;font-size:1rem; line-height:1.2; gap:4px;}
+  .game-train .study-ride {margin:0 auto;}
+  .game-train .objects :is(.sticker,.abc-picture) {width:clamp(52px,9.3vw,84px);}
+  .game-train .carriages {--seat:clamp(44px,7.85vw,76px);gap:6px;}
+  .game-train .carriages span {font-size:clamp(1.63rem,4.6vw,2.35rem);}
+  .game-train .answers.train {gap:6px;}
+}

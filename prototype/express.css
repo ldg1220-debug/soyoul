@@ -1,0 +1,247 @@
+.express-entry {
+  display:flex; width:min(100%,840px); align-items:center; gap:10px;
+  margin:14px auto 0; padding:8px 5%; border:4px solid white;
+  background:#ffe2dc; color:#833146; box-shadow:var(--shadow); border-radius:24px;
+  text-align:left; font-size:clamp(1.32rem,4.4vw,1.9rem);
+}
+.express-entry small {display:block; font-size:.76em;}
+.express-entry .forest-cue {width:2.1em; height:auto;}
+.express-entry .icon {margin-left:auto;}
+#express {
+  color:var(--ink); width:min(94vw,560px); max-height:94svh; padding:0 16px 20px;
+  text-align:center; border-radius:24px; background:#fffbef;
+}
+#express .guide-head {position:sticky; top:0; background:inherit; padding:12px 0; z-index:1;}
+#express h2 {font-size:clamp(1.5rem,5vw,2rem); color:#833146;}
+.express-body p {display:flex; align-items:center; justify-content:center; gap:10px; font-size:1.2rem; margin:0 auto 14px;}
+.express-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
+.express-grid button {
+  display:grid; place-items:center; gap:4px; min-height:100px; font-size:clamp(1.2rem,4.2vw,1.54rem);
+  background:white; border:2px solid #b1dcd1; border-radius:20px; box-shadow:0 3px #c2ded1;
+  padding:6px; scroll-margin-block:82px 16px;
+}
+.express-grid .forest-cue {width:clamp(56px,9svh,86px); height:auto;}
+.express-grid button:hover {background:#edfff9;}
+.more-messages {margin:20px auto 0;}
+.big-message {
+  display:grid; justify-items:center; gap:8px; font-size:clamp(2rem,8vw,3.6rem);
+  background:white; border-radius:26px; padding:6px 12px 20px; border:3px solid #97cebe;
+}
+.big-message .forest-cue {width:min(90%,32svh,206px); height:auto;}
+.express-controls {display:flex; justify-content:center; gap:12px; margin:20px auto 4px;}
+.express-controls button {min-width:0; font-size:clamp(1.08rem,4vw,1.6rem); min-height:58px; width:48%; margin:0; gap:.3em; padding:0 4px;}
+@media(max-height:440px) and (orientation:landscape) {
+  .express-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+  .big-message {display:flex; align-items:center; justify-content:center; font-size:2rem; padding:6px;}
+  .big-message .forest-cue {width:21svh;}
+}
+
+.pond-actions .end-talk {margin:14px auto 0;}
+.pond-actions .choice .forest-cue {width:42px; height:42px;}
+.practice .choice span {min-width:0;}
+.practice .exercise {align-items:center;}
+.practice .watch-talk, .practice .next-talk {min-height:60px; gap:10px;}
+.practice .talk-actions .pill {min-height:46px;}
+.talk-review .read {margin:12px auto;}
+.practice h1 small {font-size:.65em; color:#0b6e63;}
+.picture.talk-picture {isolation:isolate; aspect-ratio:360/210;}
+.picture.talk-picture::before {content:none;}
+/* Each child can study either turn, including when narration is muted. */
+.picture.reply-pair {aspect-ratio:3/2;}
+.reply-frame {
+  display:block; position:relative; overflow:hidden; aspect-ratio:3/2;
+}
+.reply-frame::before {
+  content:""; position:absolute; inset:-1%;
+  background:url("assets/talk-refusal.webp") 0 0/200% 200% no-repeat;
+}
+:is(.frame-join,.frame-run,.frame-rest,.frame-bye)::before {background-image:url("assets/talk-playground.webp");}
+:is(.frame-shake,.frame-invite,.frame-run,.frame-bye)::before {background-position-x:100%;}
+:is(.frame-nod,.frame-invite,.frame-rest,.frame-bye)::before {background-position-y:100%;}
+.scene .reply-pair .reply-frame {width:100%; height:100%;}
+.scene:not([data-speaker="friend"]) .reply-pair .reply-frame:last-child,
+.scene[data-speaker="friend"] .reply-pair .reply-frame:first-child {display:none;}
+.reply-pick {
+  border:2px solid #c4d5cd; background:white; color:#254a47; border-radius:13px;
+  display:grid; justify-items:stretch; gap:2px; padding:2px 2px 4px;
+  width:clamp(56px,7vw,82px); min-height:48px; font-size:1rem; line-height:1.1;
+}
+.reply-pick .reply-frame {border-radius:9px;}
+.reply-pick[aria-pressed="true"] {background:#006657; color:white; border-color:#006657;}
+.reply-pick[data-role="friend"][aria-pressed="true"] {background:#834811; border-color:#834811;}
+.reply-pick + .line {min-width:0;}
+.demo-board .picture.reply-pair {
+  display:grid; grid-template-columns:1fr 1fr; width:min(100%,462px); gap:6px;
+  background:none; aspect-ratio:auto;
+}
+.demo-board .reply-pair .reply-frame {border-radius:12px;}
+.talk-picture>svg {display:block; width:100%; height:100%; object-fit:contain;}
+.talk-sign {
+  position:absolute; left:4%; top:7%; width:24%; aspect-ratio:1; border-radius:50%;
+  background:white; display:grid; place-items:center; box-shadow:0 3px 0 #70493433;
+}
+.talk-sign .forest-cue, .demo-board .talk-sign .forest-cue {width:87%; height:auto;}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.calm) .practice .talk-sign {animation:show-sign .42s ease-out;}
+  body:not(.calm) .practice .reply-pair .reply-frame {animation:turn-reply .18s ease-out;}
+  body:not(.calm) .practice .pencil-slide {animation:pencil-slide .84s ease-out;}
+  body:not(.calm) .practice .kick-left {animation:pass-ball 1s ease-out; --from:148px;}
+  body:not(.calm) .practice .kick-right {animation:pass-ball 1s ease-out; --from:-148px;}
+  @keyframes show-sign {from {transform:scale(.7);} 70% {transform:scale(1.05);}}
+  @keyframes turn-reply {from {opacity:.66;}}
+  @keyframes pencil-slide {from {transform:translate(79px,-34px);}}
+  @keyframes pass-ball {
+    from {transform:translateX(var(--from)) rotate(-180deg);}
+    48% {transform:translate(calc(.5 * var(--from)),-45px) rotate(-90deg);}
+  }
+}
+
+/* Keep a direct way to speak outside the scripted responses. Other activities
+   have the same cards in the pause sheet. */
+#quick-message { display:none; background:#ffe7e6; color:#852c46; border-color:#f3b5b4; }
+#quick-message svg { width:30px; height:30px; }
+body:has(.practice,.forest,.pond-dialogue,.little-choice) #quick-message { display:flex; }
+body:has(#express[open]) #app *, body:has(#express[open]) #app *::before,
+body:has(#express[open]) #app *::after { animation-play-state:paused !important; }
+@media(max-width:720px){
+  #quick-message span span { display:none; }
+  header .tools #quick-message { padding-inline:7px; gap:2px; }
+}
+@media(max-width:374px){
+  header #quick-message { width:46px; padding:0; }
+  #quick-message span { display:none; }
+}
+@media(max-width:478px){
+  body:has(.practice,.forest,.pond-dialogue,.little-choice) .tools #sound { width:46px; font-size:0; padding:0; gap:0; }
+  body:has(.practice,.forest,.pond-dialogue,.little-choice) #sound .icon { width:23px; height:23px; }
+}
+
+/* The question, every answer and a way to stop belong together. */
+@media (max-height:820px) and (orientation:portrait), (max-height:555px) and (orientation:landscape) {
+  body:has(.practice,.pond-dialogue) { padding-bottom:6px; }
+  body:has(.practice,.pond-dialogue) header { padding-top:5px; }
+  .practice, .pond-dialogue { padding-top:0; margin:7px auto 0; }
+  .practice .exercise { gap:8px; margin-top:7px; }
+  :is(.practice,.pond-dialogue) .how-heading { margin:0 0 6px; gap:6px; }
+  :is(.practice,.pond-dialogue) .how-heading h1 { font-size:clamp(1.27rem,6.4vw,1.68rem); margin:0; }
+  :is(.practice,.pond-dialogue) .try-how { font-size:1rem; padding-inline:8px; }
+  :is(.practice,.pond-dialogue) .option { margin-top:8px; min-height:54px; }
+  :is(.practice,.pond-dialogue) .choice { padding:4px 7px; line-height:1.2; gap:6px; }
+  :is(.practice,.pond-dialogue) .choice svg { width:36px; height:36px; }
+  :is(.practice,.pond-dialogue) .listen { height:44px; width:44px; }
+  :is(.practice,.pond-dialogue) .option .listen { margin:2px 6px 2px 0; }
+  .practice .exchange { gap:5px; margin:5px 0 0; }
+  .practice .exchange .line { padding:0 5px 0 9px; }
+  .practice .talk-actions { gap:6px; margin-top:11px; }
+  .practice .talk-actions .pill { min-height:44px; padding-inline:7px; }
+  .practice .talk-review .read { margin:5px auto; min-height:44px; }
+  .practice :is(.watch-talk,.next-talk) { min-height:48px; margin-top:7px; }
+  .pond-dialogue .pond-scene .picture { width:min(100%,33svh); margin:auto; }
+  .pond-bubble { padding:4px 3px 0; gap:7px; }
+  .pond-bubble .line,.pond-actions .choice { font-size:1.15rem; line-height:1.26; }
+  .pond-actions h2 { font-size:1.15rem; margin:8px auto 0; }
+  .pond-actions .leave-pond, .pond-actions .end-talk { margin:10px auto 0; }
+  .pond-actions .home-idea { padding:5px 10px 10px; font-size:1.05rem; line-height:1.35; }
+  .pond-actions .home-idea h2 { margin:0; }
+  .pond-dialogue.young .choice svg { width:42px; height:42px; }
+}
+@media(max-height:700px) and (orientation:portrait) {
+  .practice .picture { width:min(100%,26svh); }
+  .practice .choice,.pond-actions .choice { font-size:1.1rem; }
+  .pond-dialogue .pond-scene .picture { width:min(100%,27svh); }
+  .pond-dialogue .pond-bubble .line { font-size:1.08rem; }
+  .pond-actions .choice svg { width:30px; height:30px; }
+}
+@media(max-height:620px) and (orientation:portrait) {
+  .practice .picture { width:min(100%,21svh); }
+  .practice .choice { font-size:1.05rem; padding:3px 4px; }
+  .practice .option { min-height:50px; margin-top:7px; }
+  .practice .question { font-size:1.05rem; }
+  .practice .exchange .line { font-size:1rem; }
+  .pond-dialogue .pond-scene .picture { width:min(100%,23svh); }
+  .pond-actions .choice { font-size:1.05rem; padding:3px 5px; }
+  .pond-actions .option { margin-top:7px; min-height:51px; }
+}
+@media (min-width:500px) and (max-height:555px) and (orientation:landscape) {
+  .pond-dialogue, .practice {
+    display:grid; grid-template-columns:minmax(0,.93fr) minmax(0,1.16fr);
+    grid-template-areas:'heading right' 'left right'; align-items:center;
+    gap:6px 15px; max-width:1000px; margin-top:5px;
+  }
+  .practice:has(.reward) { grid-template-areas:'left heading' 'left right'; }
+  .practice .exercise,.pond-dialogue .pond-turn { display:contents; }
+  :is(.practice,.pond-dialogue) :is(.how-heading,h1) { grid-area:heading; align-self:end; margin:0; }
+  :is(.practice,.pond-dialogue) :is(.how-heading h1,h1) { font-size:clamp(1.1rem,3vw,1.5rem); align-self:center; }
+  :is(.practice,.pond-dialogue) .try-how { min-height:44px; }
+  .practice .scene,.pond-dialogue .pond-scene { grid-area:left; width:100%; align-self:start; padding:4px; }
+  .practice .actions,.pond-actions { grid-area:right; }
+  .practice .scene .picture { width:min(100%,42svh); }
+  .pond-dialogue .pond-scene .picture { width:min(100%,51svh); }
+  .pond-dialogue .pond-actions>h2 { margin:0; }
+  .practice .talk-actions { justify-content:center; }
+  .practice .talk-actions .pill { font-size:1.03rem; }
+  :is(.practice,.pond-dialogue) .choice { font-size:1.08rem; }
+  .practice .exchange .line { font-size:1.04rem; line-height:1.2; }
+  .practice .talk-review .question { font-size:1.15rem; }
+  .practice .talk-actions:has(.prev-talk) .icon { display:none; }
+  .pond-actions .home-idea { margin:7px auto; }
+}
+@media (min-width:500px) and (max-height:375px) {
+  .pond-dialogue, .practice { gap:4px 10px; }
+  :is(.practice,.pond-dialogue) .try-how { padding-inline:5px; font-size:1rem; }
+  :is(.practice,.pond-dialogue) .try-how .icon { display:none; }
+  :is(.practice,.pond-dialogue) .how-heading h1 { font-size:1.09rem; }
+  .practice .scene .picture { width:min(100%,33svh); }
+  .practice .exchange { margin-top:4px; gap:4px; }
+  .practice .exchange .line { padding:0 2px 0 6px; gap:3px; font-size:1rem; }
+  .practice .option, .pond-actions .option { margin-top:7px; min-height:50px; }
+  .practice .choice, .pond-actions .choice { padding:2px 4px; gap:5px; font-size:1.02rem; }
+  .practice .question,.pond-bubble .line { font-size:1.07rem; line-height:1.24; }
+  .pond-dialogue .pond-scene .picture { width:min(100%,45svh); }
+  .pond-dialogue .pond-actions>h2 { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .practice .talk-actions .pill { font-size:1rem; }
+  .practice .talk-actions .pill .icon { display:none; }
+  .practice .talk-actions { gap:5px; }
+}
+
+@media (max-height:820px) and (orientation:portrait), (max-height:555px) and (orientation:landscape) {
+  .practice .reply-pick {width:48px; font-size:.94rem; padding:1px 2px 2px; gap:1px;}
+}
+
+/* Cards can be shown silently, alone or in the order chosen by the child. */
+#express { overscroll-behavior:contain; }
+.message-status:not(:empty) {
+  margin:12px auto 0; border-radius:14px; background:#ffefc4; padding:8px; font-size:1rem;
+}
+#express .message-strip { display:flex; gap:5px; align-items:stretch; }
+.message-strip:focus,.first-message:focus { outline:none; }
+.message-strip>.icon { align-self:center; color:#0a685b; width:20px; }
+.message-strip .big-message { flex:1; min-width:0; line-height:1.28; align-content:center; }
+.message-strip .big-message.speaking { border-color:#087767; box-shadow:inset 0 0 0 2px #087767; background:#eafff4; }
+.message-strip.paired .big-message { padding:10px 5px 15px; font-size:clamp(1.32rem,5vw,2rem); border-radius:20px; }
+.message-strip.paired .forest-cue { width:min(90%,24svh,142px); }
+.message-tools,.first-message { display:flex; align-items:center; justify-content:center; gap:10px; }
+.message-tools { margin-top:17px; }
+.message-tools .pill { font-size:1.12rem; min-height:48px; padding-inline:12px; gap:5px; }
+.add-message { color:#783249; background:#ffe5de; border-color:#eeb3b3; }
+.add-message .icon { color:inherit; }
+.first-message { background:#fde7df; border-radius:16px; padding:5px 7px; gap:6px; line-height:1.2; color:#773147; }
+.first-message .forest-cue { width:42px; height:42px; }
+.first-message span { font-size:1.16rem; }
+.first-message .pill { flex:none; margin-left:auto; font-size:1rem; padding:3px 9px; min-height:44px; }
+.express-body .pick-second { margin:9px 0; font-size:1.1rem; }
+.express-grid button:disabled { background:#ffe9e2; border-color:#c58387; box-shadow:none; color:#773147; cursor:default; }
+@media(max-width:375px) {
+  #express { padding-inline:10px; }
+  .message-tools .pill { font-size:1rem; padding-inline:7px; }
+  .message-strip.paired .big-message { font-size:1.28rem; }
+}
+@media(max-height:460px) and (orientation:landscape) {
+  #express { padding-bottom:10px; }
+  #express .guide-head { padding:5px 0; }
+  .message-strip.paired .big-message { gap:5px; font-size:1.15rem; padding:6px; }
+  .message-strip.paired .forest-cue { width:18svh; flex:none; }
+  #express .express-controls,.message-tools { margin-top:10px; }
+  #express .express-controls button, .message-tools .pill { min-height:46px; }
+  .express-body .pick-second { margin:4px auto; }
+}

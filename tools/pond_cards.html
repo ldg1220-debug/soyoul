@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>소율이랑 · 연못 놀이터에서 집으로</title>
+<link rel="stylesheet" href="../prototype/style.css">
+<link rel="stylesheet" href="../prototype/play.css">
+<link rel="stylesheet" href="../prototype/activities.css">
+<style>
+  @page { size:A4; margin:0; }
+  html { background:#e2edea; }
+  body { margin:0; padding:0; background:none; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  body::before,body::after { content:none; }
+  .sheet { width:210mm; height:296mm; margin:auto; padding:13mm 15mm 11mm; position:relative;
+    background:white; break-after:page; font-size:14pt; color:#183a41; }
+  .sheet:last-of-type { break-after:auto; }
+  .top,footer { display:flex; align-items:center; justify-content:space-between; color:#28685d; font-size:12pt; }
+  .top img { width:10mm; margin-right:2mm; vertical-align:middle; }
+  .top span:last-child { background:#e1f6eb; padding:2mm 4mm; border-radius:15mm; }
+  .title { font-size:30pt; line-height:1.12; margin:6mm 0 3mm; }
+  .lead { line-height:1.4; font-size:14pt; margin:0 0 5mm; }
+  .cuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4mm; }
+  article { display:grid; border:1.5px dashed #88a5a5; padding:3mm; text-align:center; border-radius:3mm; }
+  article .picture { width:100%; aspect-ratio:1.55; border-radius:3mm; }
+  .who-says { display:inline-flex; gap:2mm; align-items:center; justify-content:center; margin-top:3mm; font-size:16pt; }
+  .who-says span { font-size:11pt; background:#d9f2e5; border-radius:9mm; color:#166357; padding:1mm 2mm; }
+  article:first-child .who-says span { background:#fff0ae; color:#784915; }
+  .adult { margin-top:6mm; padding:4mm 5mm; border-radius:4mm; background:#fff7d9; line-height:1.45; font-size:13pt; }
+  .adult b { font-size:15pt; font-weight:400; color:#8b491c; }
+  .adult p { color:#383125; margin-top:1mm; }
+  footer { position:absolute; bottom:11mm; left:15mm; right:15mm; border-top:1px solid #b7d4cf; padding-top:2.8mm; }
+  .lake { height:86mm; width:100%; display:grid; grid-template-columns:repeat(3,1fr); place-items:center;
+    padding:3mm 2mm; background:url('../prototype/assets/lilies.webp') center / 100% 100%; border-radius:6mm; }
+  .lake i { display:block; width:40mm; height:31mm; border:2px dashed #327d87; border-radius:50%; background:#ffffff85; }
+  .boats { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:6mm; gap:3mm; }
+  .boats article { padding:1mm; place-items:center; }
+  .boats svg { width:37mm; }
+  .math { background:#eaf6ff; }
+  .math b { color:#205688; }
+  @media print { html { background:white; } }
+  @media screen { .sheet { margin-block:6mm; box-shadow:0 3px 15px #0001; } }
+</style>
+<body>
+<section class="sheet">
+  <div class="top"><span><img src="../prototype/assets/logo.svg" alt="">소율이랑　·　연못 놀이터</span><span>친구와 대화하기</span></div>
+  <div class="title">거북아, 같이 놀까?</div>
+  <p class="lead">한 사람은 오리가 되어 물어봐요. 거북이는 어떻게 하고 싶을까요?<br>
+    그림을 짚거나 몸짓으로 보여 줘도 좋아요. 다른 대답도 괜찮아요.</p>
+  <div class="cuts" id="talk"></div>
+  <div class="adult"><b>함께하는 어른께</b>
+    <p>먼저 오리와 대답 그림 한두 장만 보여 주세요. 아이가 고개를 저으면 “그래, 쉬자.” 하고 놀이를 마쳐요. 기다려 달라고 하면 아이가 먼저 신호를 보낼 때까지 기다려 주세요.</p>
+    <p>한 번 더 하고 싶을 때만 역할을 바꿔요. 이번에는 오리가 어떻게 대답할까요?</p>
+  </div>
+  <footer><span>우리만의 수영장　·　그대로 보거나 어른이 점선을 따라 오려 주세요.</span><span>1 / 2</span></footer>
+</section>
+<section class="sheet">
+  <div class="top"><span><img src="../prototype/assets/logo.svg" alt="">소율이랑　·　연못 놀이터</span><span>모양과 수 세기</span></div>
+  <div class="title">종이배가 몇 척일까?</div>
+  <p class="lead">좋아하는 배를 골라 물결 위에 한 척씩 놓아요. 별 무늬 배는 어디에 있나요?<br>
+    오리지 않고 손가락으로 배와 물결을 번갈아 짚어도 좋아요.</p>
+  <div class="lake" aria-label="물결 여섯 개"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="cuts boats" id="boats"></div>
+  <div class="adult math"><b>한 가지씩 골라 해 봐요</b>
+    <p>두 척을 띄워요. 두 척을 더 띄우면 모두 몇 척일까요?</p>
+    <p>여섯 척 중 하트 무늬 배가 모두 떠났어요. 남은 배를 하나씩 짚어 볼까요?</p>
+    <p>오리와 거북이가 세 척씩 나눠 가져요. 어떤 배를 갖고 싶은지 서로 물어봐요.</p>
+  </div>
+  <footer><span>우리만의 수영장　·　어른이 배 카드만 오려 주세요. 어린아이는 함께 놀아요.</span><span>2 / 2</span></footer>
+</section>
+<script src="../prototype/stories.js"></script>
+<script src="../prototype/courses.js"></script>
+<script src="../prototype/catalog.js"></script>
+<script src="../prototype/library.js"></script>
+<script src="../prototype/editions.js"></script>
+<script src="../prototype/pond.js"></script>
+<script>
+  const rows = [[3,'오리','같이 놀까?'], [6,'거북이','조금만 기다려 줘.'],
+    [11,'거북이','지금은 쉴래.'], [9,'거북이','여기서 놀자!']];
+  document.querySelector('#talk').innerHTML = rows.map(([page,who,text])=>
+    `<article>${pondPicture(page)}<div class="who-says"><span>${who}</span>${text}</div></article>`).join('');
+  document.querySelector('#boats').innerHTML = [0,1,2,3,4,0].map(i=>
+    `<article aria-label="${papers[i][0]}">${paperBoat(i)}</article>`).join('');
+</script>
+</body>
+</html>

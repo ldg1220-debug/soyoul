@@ -1,0 +1,153 @@
+/* Illustrated shortcuts share the cover art with the reader. */
+.shore-link {
+  display:flex; align-items:center; width:min(100%,840px); min-width:0;
+  background:#efe7ff; border-radius:22px; border:5px solid white; box-shadow:var(--shadow);
+  margin:16px auto 0; text-align:left; color:#493887; gap:clamp(8px,2.2vw,24px);
+  padding-right:14px; overflow:hidden;
+}
+.shore-link.draw-link { background:#fff1ca; color:#783f10; }
+.shore-link .picture { width:34%; max-width:202px; aspect-ratio:1.84; border-radius:16px; flex:none; }
+.shore-link>span+span { display:grid; gap:3px; font-size:clamp(1.17rem,3.3vw,1.95rem); }
+.shore-link small { font-size:max(.95rem,.64em); }
+.shore-link .icon { margin-left:auto; width:30px; height:30px; background:white; border-radius:50%; padding:5px; }
+.shore-pair { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.shore-pair .shore-link { gap:8px; padding-right:6px; }
+.shore-pair .picture { width:34%; aspect-ratio:1; }
+.shore-pair .shore-link>span+span { font-size:1.19rem; }
+.shore-pair small { font-size:.92rem; }
+.shore-pair .icon { display:none; }
+.enter-journey { margin:14px auto 0; background:#f2ebff; color:#493887; border-color:#d6ccf6; }
+.enter-journey .icon { color:inherit; }
+@media(max-width:550px) {
+  .shore-pair .shore-link { flex-direction:column; padding:0 0 9px; text-align:center; border-radius:18px; }
+  .shore-pair .picture { width:100%; aspect-ratio:1.95; }
+  .shore-pair .shore-link>span+span { font-size:1.05rem; }
+  .shore-pair .shore-link small { font-size:.9rem; }
+  .shore-link .picture { aspect-ratio:1.45; }
+}
+@media(max-width:359px) {
+  .shore-link { padding-right:6px; }
+  .shore-link>span+span { font-size:1.04rem; }
+}
+.journey, .sketch-room { max-width:570px; margin:clamp(16px,3svh,38px) auto; }
+.journey h1, .sketch-room h1 { font-size:clamp(1.7rem,4.9vw,2.5rem); }
+.explore-panel, .trail-go:not(.primary), .sketch-frame {
+  padding:7px; background:white; box-shadow:var(--shadow); border-radius:24px;
+}
+.spot-map { position:relative; }
+.spot-map .picture { aspect-ratio:1.5; width:100%; border-radius:18px; }
+.spot {
+  position:absolute; translate:-50% -50%; width:clamp(54px,14vw,78px); aspect-ratio:1;
+  display:grid; place-items:center; border-radius:50%;
+}
+.spot span {
+  display:grid; place-items:center; width:clamp(28px,6vw,36px); height:auto; aspect-ratio:1;
+  background:#075f59dc; color:#fff; font:bold 20px/1 sans-serif; border-radius:50%;
+  border:3px solid white; box-shadow:0 0 0 5px #ffffff73, 0 2px 8px #16392d55;
+}
+.spot[aria-pressed=true] span { background:#ffdb65; color:#392d0d; }
+@media(prefers-reduced-motion:no-preference) {
+  .spot[aria-pressed=true] span { animation:drop-ring .48s ease-out; }
+  @keyframes drop-ring { from { box-shadow:0 0 0 3px white; } to { box-shadow:0 0 0 17px #ffffff00; } }
+}
+.tiny .spot { width:64px; }
+.tiny .spot span { width:36px; }
+.found-word {
+  border-radius:15px; min-height:48px; gap:9px; display:flex; align-items:center; justify-content:center;
+  font-size:clamp(1.03rem,3.9vw,1.25rem); padding:6px 5px 0; color:#075e59;
+}
+.found-word strong { background:#e0f6ec; padding:5px 10px; border-radius:13px; flex:none; font-weight:400; }
+.trail-progress { display:flex; gap:7px; justify-content:center; margin:17px auto 10px; }
+.trail-progress i { width:26px; height:6px; background:#dfd5b9; border-radius:9px; }
+.trail-progress .seen { background:#097867; }
+.scene-line { font-size:clamp(1.33rem,4vw,1.72rem); margin:0 auto 12px; }
+.scene-line .listen { flex:none; background:white; }
+.fork { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.fork>div { min-width:0; display:flex; flex-direction:column; }
+.fork .trail-go {
+  display:flex; flex:1; flex-direction:column; align-items:center; gap:8px;
+  font-size:clamp(1.15rem,4vw,1.48rem); padding-bottom:12px;
+}
+.fork .picture { width:100%; border-radius:16px; aspect-ratio:1.65; }
+.fork .listen { background:white; box-shadow:0 3px #c6b77f40; margin:10px auto 0; }
+.journey .primary { min-height:56px; margin:10px auto 0; font-size:1.25rem; border-radius:17px; }
+.journey-nav, .art-tabs, .sketch-pager, .sketch-levels, .sketch-caption, .crayons, .sketch-note {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.journey-nav { margin-top:18px; flex-wrap:wrap; }
+.trail-end>div { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.trail-end .picture { width:100%; aspect-ratio:1.25; border-radius:12px; border:3px solid #fff; }
+.sketch-room { max-width:500px; }
+.art-tabs { margin:0 auto 12px; gap:7px; }
+.art-tabs .pill, .sketch-levels .pill { flex:1; min-width:0; padding:4px; font-size:1.18rem; }
+.art-tabs [aria-pressed=true] { background:var(--teal); color:white; border-color:var(--teal); }
+.sketch-levels [aria-pressed=true] { background:#ffdc74; color:#4a3105; border-color:#dda934; }
+.sketch-main { min-width:0; }
+.sketch-pager { margin-bottom:12px; }
+.sketch-pager button { padding:0; min-width:48px; }
+.sketch-prev .icon { transform:rotate(180deg); }
+.sketch-select { font-family:inherit; font-size:1.38rem; text-align:center; color:var(--ink); cursor:pointer; min-width:138px; max-width:58%; }
+.sketch-select:focus-visible, .sketch-pad:focus-visible { outline:4px solid #164ca2; outline-offset:3px; }
+.sketch-frame { width:min(100%,max(276px,46svh)); margin:auto; }
+.sketch-pad {
+  width:100%; aspect-ratio:1; border-radius:18px; position:relative; cursor:crosshair;
+  background:#fffef7; touch-action:none; user-select:none; -webkit-user-select:none;
+  -webkit-touch-callout:none; outline:2px dashed #e4d6af; outline-offset:-2px;
+}
+.sketch-sheet { width:100%; height:100%; display:block; pointer-events:none; }
+.blank .pen-head,.blank .sketch-sheet>path:first-child { display:none; }
+.sketch-caption { min-height:42px; color:#635437; margin:6px auto; font-size:1.08rem; }
+.sketch-caption span { color:#076257; background:#dcf6ed; border-radius:18px; padding:5px 10px; }
+.sketch-caption.complete { color:#076257; font-size:1.28rem; }
+.sketch-tools { display:grid; grid-template-columns:minmax(0,1fr); gap:13px; align-self:center; min-width:0; }
+.sketch-note { background:#fff; border-radius:20px; padding:6px; text-align:left; }
+.sketch-note .picture { border-radius:14px; width:25%; aspect-ratio:1.2; flex:none; }
+.sketch-note .draw-line { margin:0; flex:1; font-size:clamp(1.1rem,3.5vw,1.35rem); justify-content:space-between; }
+.draw-line .listen { flex:none; }
+.crayons { justify-content:space-evenly; gap:2px; }
+.crayons button { min-width:44px; border-radius:50%; width:clamp(44px,12.5vw,57px); height:clamp(44px,12.5vw,57px); padding:3px; border:3px solid transparent; }
+.crayons button::after {
+  content:''; width:100%; height:100%; border-radius:50%; display:grid; place-items:center;
+  border:3px solid white; box-sizing:border-box; background:var(--crayon); box-shadow:0 3px #5f501728;
+}
+.crayons [aria-pressed=true] { border-color:var(--ink); }
+.crayons [aria-pressed=true]::after { content:'✓'; color:white; font:bold 20px/1 sans-serif; text-shadow:0 1px 2px #413b25; }
+.sketch-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.sketch-actions .pill { padding:3px 6px; min-height:50px; border-radius:16px; font-size:1.13rem; }
+.sketch-actions button:disabled { color:#746854; background:#f7f0db; cursor:default; }
+.sketch-actions .tap-stroke:enabled { background:#d6f6e8; color:#055c4b; border-color:#8ccfb5; }
+.sketch-tools .primary { min-height:52px; margin:0; font-size:1.2rem; border-radius:18px; }
+.sketch-tools small { font-size:1rem; color:#635437; }
+@media(min-width:740px), (orientation:landscape) and (min-width:660px) {
+  .journey, .sketch-room { max-width:1080px; }
+  .journey-layout, .sketch-layout {
+    display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(18px,4vw,46px);
+    align-items:center;
+  }
+  .trail-progress { margin-top:0; }
+  .sketch-room { max-width:930px; }
+  .art-tabs { width:min(100%,550px); margin-bottom:18px; }
+  .sketch-frame { width:min(100%,max(290px,55svh)); }
+}
+@media(max-width:389px) {
+  .journey h1, .sketch-room h1 { font-size:1.38rem; }
+  .journey .try-how,.sketch-room .try-how { font-size:.95rem; }
+  .fork { gap:9px; }
+  .fork .trail-go { font-size:1.04rem; padding:5px 5px 9px; border-radius:20px; }
+  .sketch-actions .pill, .sketch-levels .pill { font-size:1.03rem; }
+  .sketch-caption { font-size:1rem; gap:4px; }
+}
+.sketch-pad { overflow:hidden; }
+.stamps button::after { display:none; }
+.stamps button { padding:0; }
+.print-mark { position:absolute; width:18%; translate:-50% -50%; pointer-events:none; }
+.print-mark .sticker, .stamps .sticker { width:100%; }
+@media(max-width:739px) and (orientation:portrait) {
+  .sketch-tools { gap:10px; }
+  .sketch-actions { display:contents; }
+  .sketch-tools { grid-template-columns:1fr 1fr; }
+  .sketch-tools>:not(.sketch-actions) { grid-column:1/-1; }
+  .tap-stroke,.hint-stroke { order:-1; }
+  .sketch-frame { width:min(96%,max(246px,40svh)); }
+  .sketch-caption { min-height:34px; }
+}

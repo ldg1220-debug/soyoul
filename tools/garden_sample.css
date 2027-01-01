@@ -1,0 +1,25 @@
+[hidden]{display:none!important}
+.garden-menu {max-width:510px;margin:4svh auto 0;}
+.garden-menu h1 {font-size:clamp(1.55rem,5vw,2rem);}
+.garden-menu .levels {margin:15px auto 20px;padding:7px;border-radius:21px;background:white;box-shadow:var(--shadow);}
+.garden-menu nav {display:grid;gap:14px;}
+[data-kit] {background:#fff;display:flex;align-items:center;gap:10px;padding:9px;border-radius:22px;
+  font-size:clamp(1.1rem,4vw,1.55rem);text-align:left;box-shadow:var(--shadow);}
+[data-kit] .icon {margin-left:auto;color:#146557;flex:none;}
+[data-kit] small {display:block;margin-top:6px;font-size:clamp(.93rem,3vw,1.12rem);color:#645675;}
+.kit-art {position:relative;flex:none;width:42%;aspect-ratio:1.38;border-radius:16px;overflow:hidden;
+  background:#ffe2ad;display:flex;justify-content:center;align-items:center;}
+.kit-art .sponge {width:78%;left:11%;}
+.kit-art .topping {position:relative;width:20%;height:auto;top:-11%;}
+[data-kit=bloom] .kit-art {background:#e5f8b5 url('assets/garden.webp') center/cover;}
+.kit-art .flower-art {position:relative;width:31%;height:auto;top:9%;}
+.kit-art .garden-sky svg {height:41%;}
+.demo-bloom{background:#d8f4aa;}
+@media(max-height:435px){
+  .garden-menu{margin-top:4px;}
+  .garden-menu h1{font-size:1.22rem;}
+  .garden-menu nav{grid-template-columns:1fr 1fr;}
+  .garden-menu .levels{margin:7px auto 12px;}
+  [data-kit]{font-size:1.12rem;gap:6px;}
+  [data-kit] small{font-size:.9rem;}
+}

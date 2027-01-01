@@ -1,0 +1,191 @@
+/* A pause keeps the child's current page and all their choices in place. */
+#rest { background:#e6f6eb; border-color:#b0dbc8; color:#085b4e; }
+#rest-panel::backdrop { background:#18373a99; backdrop-filter:blur(6px); }
+.resting #app *, .resting #app *::before, .resting #app *::after {
+  animation-play-state:paused !important;
+}
+.calm #app *, .calm #app *::before, .calm #app *::after {
+  animation:none !important; transition:none !important;
+}
+@media(max-width:420px) {
+  body:not(.browsing) .tools { gap:5px; }
+  body:not(.browsing) header .pill { padding-inline:8px; font-size:1rem; }
+}
+@media(max-width:355px) {
+  body:not(.browsing) header .pill { padding-inline:5px; font-size:.91rem; gap:3px; }
+}
+
+/* The portal always uses the same characters as the illustrated story. */
+.pond-entry, .pond-book, .pond-tile, .pond-scene, .pond-study .board>.picture {
+  border:6px solid #fff; border-radius:25px; box-shadow:var(--shadow); overflow:hidden;
+}
+.pond-entry {
+  display:flex; align-items:center; width:min(100%,840px); margin:14px auto 0;
+  position:relative; background:#d7f7ea; text-align:left; color:#104f48;
+}
+.pond-entry .picture {
+  width:38%; min-width:112px; aspect-ratio:1.55; margin-left:auto; border-radius:0;
+  mask-image:linear-gradient(to right,transparent,#000 20%);
+}
+.pond-entry .pond-title {
+  display:grid; gap:4px; font-size:clamp(1.36rem,4.6vw,2.15rem); position:absolute; left:6%;
+}
+.pond-title small { color:#126e65; font-size:.64em; }
+.pond-entry .entry-go {
+  position:absolute; left:49%; width:clamp(30px,6vw,44px); aspect-ratio:1;
+  background:#077563; color:white; border-radius:50%; display:grid; place-items:center;
+}
+.pond-entry:hover .entry-go { background:#094c43; }
+.pond-hub, .pond-dialogue { width:min(100%,720px); margin:clamp(14px,3vh,28px) auto; }
+.pond-hub h1,.pond-dialogue h1 { font-size:clamp(2rem,4vw,2.7rem); margin:0 0 16px; }
+.pond-book {
+  display:flex; gap:5%; width:100%; background:white; align-items:center;
+  font-size:clamp(1.3rem,3.2vw,2rem); padding:0 4% 0 0; text-align:left;
+}
+.pond-book .picture { width:32%; aspect-ratio:1.65; border-radius:18px; }
+.pond-book small { display:flex; align-items:center; gap:6px; color:#5c45a0; font-size:.7em; margin-bottom:4px; }
+.pond-book>.icon { margin-left:auto; color:#6356aa; }
+.pond-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px auto; }
+.pond-tile { position:relative; background:white; display:flex; flex-direction:column; }
+.pond-tile .picture,.boat-cover { width:100%; aspect-ratio:1.55; border-radius:18px; }
+.pond-label { padding:10px 3px 5px; display:grid; text-align:left; font-size:clamp(1.25rem,3vw,1.78rem); }
+.pond-label small { font-size:.72em; color:#08695d; }
+.pond-tile:first-child .pond-label small { color:#a43453; }
+.pond-tile:last-child .pond-label small { color:#215897; }
+.pond-hub .read { margin:10px auto; }
+.pond-hub .read .icon { color:inherit; }
+.pond-dialogue { max-width:506px; font-size:clamp(1.22rem,3.7vw,1.48rem); }
+.pond-scene { background:white; }
+.pond-scene .picture { border-radius:18px; width:100%; aspect-ratio:1.5; }
+.pond-bubble { display:flex; align-items:center; gap:12px; padding:6px 6px 0; text-align:left; }
+.pond-bubble b { border-radius:15px; padding:6px 10px; font-weight:400; font-size:.85em; background:#ffeeaf; flex:none; }
+.pond-bubble .line { flex:1; justify-content:space-between; margin:0; font-size:1em; }
+.pond-bubble.my-line { margin-top:12px; border-radius:20px; padding:8px 12px; background:#e1f5eb; }
+.my-line b { background:#bde8db; }
+.pond-actions h2 { font-size:1.06em; margin:18px auto 8px; }
+.pond-actions .option, .pond-dialogue .primary, .pond-dialogue .secondary {
+  min-height:60px; margin-top:10px; border-radius:20px;
+}
+.pond-actions .choice { display:flex; align-items:center; text-align:left; gap:12px; padding:9px 12px; }
+.pond-actions .choice svg { width:30px; flex:none; color:#06786c; }
+.pond-actions .option:nth-child(3) svg { color:#77489f; }
+.pond-actions .option:nth-child(4) svg { color:#1175af; }
+.pond-actions .listen { margin:4px 6px; width:46px; height:46px; }
+.pond-actions .leave-pond { margin:20px auto 0; }
+.home-idea { background:white; padding:16px; text-align:left; font-size:.89em; border-radius:20px; line-height:1.44; margin:12px 0; }
+.home-idea h2 { color:#076b5c; margin:0 0 4px; }
+.pond-study .board>.picture { width:min(100%,34svh,310px); aspect-ratio:1.5; margin:auto; }
+.pond-study .prompt { margin-block:11px; }
+.pond-study .board { gap:9px; }
+.pond-study .goal-label { font-size:1.03rem; }
+.pond-study .answers .answer { font-size:clamp(1.24rem,4.8vw,1.6rem); }
+.pond-study .train .answer { font-size:1.8rem; }
+
+/* Origami boats on a still pond. Only the paper hulls and ripples move. */
+.boats-room .playfield, .boat-cover { background:#95e2df url('assets/lilies.webp') center/100% 100% no-repeat; }
+.boat-cover { display:flex; align-items:center; justify-content:center; gap:3%; }
+.boat-cover .paper-boat { width:42%; transform:rotate(-7deg); }
+.boat-cover .paper-boat + .paper-boat { width:33%; transform:translateY(18%) rotate(6deg); }
+.boats-room .playfield { aspect-ratio:1.18; max-width:min(100%,56svh); min-width:min(100%,275px); }
+.boats-room .palette { gap:clamp(7px,2.3vw,16px); }
+.boats-room .palette button { width:clamp(46px,14vw,66px); }
+.paper-boat { width:100%; pointer-events:none; display:block; }
+.mooring { position:absolute; transform:translate(-50%,-50%); width:26%; height:28%; border-radius:30px; }
+.mooring:active { transform:translate(-50%,-49%); }
+.ripple {
+  display:grid; place-items:center; width:62%; aspect-ratio:1.38; margin:auto; color:#146775;
+  border-radius:50%; background:#e5fffdc9; outline:2px solid #ffffffbf; outline-offset:5px;
+  border:2px solid #fff; font-size:clamp(1.6rem,5vw,2.3rem);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .mooring .paper-boat { animation:float-boat 3.2s ease-in-out var(--offset) infinite alternate; }
+  .mooring[data-paper]::after {
+    content:''; position:absolute; inset:67% 10% 5%; border:2px solid white; border-radius:50%;
+    opacity:0; animation:launch-boat .85s ease-out;
+  }
+  @keyframes float-boat {
+    from { transform:translate(-5%,-3%) rotate(-4deg); }
+    to { transform:translate(5%,5%) rotate(4deg); }
+  }
+  @keyframes launch-boat { from { opacity:1; transform:scale(.6); } to {opacity:0; transform:scale(1.4); } }
+}
+@media (min-width:760px), (orientation:landscape) and (min-width:660px) {
+  .pond-dialogue { width:min(100%,1020px); max-width:none; }
+  .pond-turn { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:4%; }
+  .pond-actions h2 { margin-top:0; }
+  .pond-label { display:flex; align-items:center; gap:12px; }
+  .pond-label small { padding:4px 9px; border-radius:20px; background:#edf6f7; }
+  .pond-hub { max-width:min(720px,max(440px,91vh)); }
+  .pond-book .picture { max-width:168px; }
+  .pond-entry .picture { width:31%; }
+  .pond-entry .entry-go { left:60%; }
+}
+@media (max-width:520px) {
+  .pond-grid { gap:13px 10px; margin:14px auto; }
+  .pond-entry, .pond-book, .pond-tile, .pond-scene, .pond-study .board>.picture { border-radius:20px; border-width:5px; }
+  .pond-entry .picture { width:42%; aspect-ratio:1.6; }
+  .pond-entry .pond-title { left:4%; }
+  .pond-book .picture,.pond-tile .picture,.boat-cover { border-radius:14px; }
+  .pond-book { font-size:1.2rem; gap:4%; }
+  .pond-entry .entry-go { left:47%; }
+  .pond-label { padding-block:5px 1px; font-size:1.2rem; }
+  .pond-actions .choice { gap:8px; padding:8px; }
+  .pond-actions .choice svg { width:24px; }
+}
+
+.pond-scene .my-line { margin-top:6px; padding:4px 6px; border-radius:16px; }
+.home-idea h2 { display:flex; align-items:center; justify-content:space-between; }
+.home-idea .listen { margin:0; }
+.pond-dialogue.young .choice { min-height:72px; }
+.pond-dialogue.young .choice svg { width:42px; }
+.pond-dialogue.young .option .listen { width:64px; height:64px; }
+@media(max-width:355px) {
+  .pond-entry .pond-title { font-size:1.2rem; }
+  .pond-dialogue.young .choice { font-size:1.12rem; }
+}
+
+#family { background:#eef8ef; border-radius:16px; padding:0 14px; margin:15px auto; }
+#family summary { cursor:pointer; color:#075d50; padding:13px 0; }
+#family[open] { padding-bottom:14px; }
+#family small { display:block; line-height:1.45; margin:12px 0; }
+#family ul { margin:6px 0 12px; padding-left:1.25em; }
+#family li + li { margin-top:0; }
+#family .suggestion { color:var(--ink); }
+#family .pill, .guide-settings { font-size:1.05rem; }
+.guide-settings { margin:10px 0; }
+#family [hidden], #rest-panel [hidden] { display:none; }
+/* Keep the older age theme even when choosing a simpler level. */
+body.older {
+  --ink:#1c3743; --shadow:0 3px 0 #1b466412,0 8px 20px #164e7212;
+  background:linear-gradient(150deg,#ddf0f9,#f6f9ff 46%,#e0f1ee);
+}
+body.older::before, body.older::after {
+  background:radial-gradient(#3d879e33 2px, transparent 2px) center/20px 20px;
+  mask-image:linear-gradient(to right,black,transparent 21%,transparent 79%,black);
+  height:min(35vw,280px);
+}
+.older .pond-entry { background:#d1ede8; }
+.older .card, .older .pond-entry, .older .pond-tile, .older .pond-book { border-radius:17px; }
+.older .library .card .picture, .older .pond-tile .picture, .older .boat-cover { border-radius:12px; }
+.older .age-tabs [role=tab][aria-selected=true] { background:#21587a; }
+body.plain { background:#e9f1ec; }
+body.plain::before, body.plain::after { content:none; }
+.guide-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.guide-head .pill { padding-inline:13px; font-size:1rem; }
+#order-settings { margin:15px auto; padding:0 14px; background:#fff1d6; border-radius:16px; }
+#order-settings[open] { padding-bottom:14px; }
+#order-settings summary { cursor:pointer; color:#71430e; padding:13px 0; }
+#order-settings p { margin:0 0 10px; font-size:1.06rem; color:var(--ink); }
+#order-status { color:#71430e; font-size:1.06rem; }
+#remember-order { margin-top:8px; min-height:48px; font-size:1.06rem; }
+#offline { padding:0 14px; background:#edf3fb; border-radius:16px; font-size:1.08rem; }
+#offline[open] { padding-bottom:12px; }
+#offline summary { color:#164e72; font-size:1.17rem; cursor:pointer; padding:13px 0; }
+#offline p { color:#273a49; }
+#offline .pill { padding:5px 13px; font-size:1.03rem; margin-top:8px; min-height:48px; }
+#offline progress { width:100%; accent-color:#13756c; }
+#offline .offline-message { margin-top:8px; color:#055f54; }
+@media(max-width:355px) {
+  .guide-head h2 { font-size:1.4rem; }
+  dialog[aria-labelledby=guide-title] { padding:18px; }
+}

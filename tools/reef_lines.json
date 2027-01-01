@@ -1,0 +1,11 @@
+[
+  {"id":"reef-crown","text":"조개를 톡! 왕관을 꾸며 볼까?","sid":0},
+  {"id":"reef-pairs","text":"같은 친구 둘을 찾아볼까?","sid":0},
+  {"id":"reef-chart","text":"지도에 나온 모양을 차례로 눌러 봐.","sid":0},
+  {"id":"reef-crowned","text":"우와, 왕관이 반짝반짝해!","sid":0},
+  {"id":"reef-together","text":"짝꿍을 모두 만났어!","sid":0},
+  {"id":"reef-treasure","text":"보물 상자가 열렸어!","sid":0},
+  {"id":"reef-look","text":"조개 속을 살짝 볼까?","sid":0},
+  {"id":"reef-light","text":"빛나는 곳을 눌러 봐.","sid":0},
+  {"id":"reef-back","text":"방울 놀이로 돌아왔어.","sid":0}
+]

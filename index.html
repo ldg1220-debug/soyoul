@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9e7">
+  <title>소율이랑 · 친구와 함께하는 놀이</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="prototype/assets/icon-192.png">
+  <link rel="icon" href="prototype/assets/logo.svg">
+  <link rel="preload" href="prototype/assets/Jua.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="prototype/style.css">
+  <script defer src="prototype/stories.js"></script>
+  <link rel="stylesheet" href="prototype/play.css">
+  <script defer src="prototype/review.js"></script>
+  <script defer src="prototype/courses.js"></script>
+  <script defer src="prototype/advanced.js"></script>
+  <script defer src="prototype/boards.js"></script>
+  <script defer src="prototype/piece-input.js"></script>
+  <script defer src="prototype/post.js"></script>
+  <script defer src="prototype/grouping.js"></script>
+  <script defer src="prototype/freight.js"></script>
+  <script defer src="prototype/catalog.js"></script>
+  <script defer src="prototype/story-lessons.js"></script>
+  <link rel="stylesheet" href="prototype/story-lessons.css">
+  <link rel="stylesheet" href="prototype/activities.css">
+  <script defer src="prototype/library.js"></script>
+  <script defer src="prototype/editions.js"></script>
+  <script defer src="prototype/playground.js"></script>
+  <script defer src="prototype/games.js"></script>
+  <script defer src="prototype/bookmarks.js"></script>
+  <script defer src="prototype/reading-cues.js"></script>
+  <script defer src="prototype/read-along.js"></script>
+  <script defer src="prototype/reader.js"></script>
+  <link rel="stylesheet" href="prototype/levels.css">
+  <script defer src="prototype/pond.js"></script>
+  <script defer src="prototype/levels.js"></script>
+  <link rel="stylesheet" href="prototype/study.css">
+  <script defer src="prototype/carriages.js"></script>
+  <script defer src="prototype/word-art.js"></script>
+  <script defer src="prototype/letter-lens.js"></script>
+  <script defer src="prototype/study.js"></script>
+  <script defer src="prototype/order.js"></script>
+  <script defer src="prototype/option-lines.js"></script>
+  <script defer src="prototype/math-pictures.js"></script>
+  <script defer src="prototype/wallet.js"></script>
+  <link rel="stylesheet" href="prototype/math-pictures.css">
+  <link rel="stylesheet" href="prototype/wallet.css">
+  <script defer src="prototype/sequence.js"></script>
+  <link rel="stylesheet" href="prototype/little.css">
+  <script defer src="prototype/little.js"></script>
+  <script defer src="prototype/picnic.js"></script>
+  <link rel="stylesheet" href="prototype/pond.css">
+  <link rel="stylesheet" href="prototype/guides.css">
+  <script defer src="prototype/classrooms.js"></script>
+  <script defer src="prototype/tutorial-lines.js"></script>
+  <script defer src="prototype/tutorial.js"></script>
+  <link rel="stylesheet" href="prototype/shore.css">
+  <script defer src="prototype/shore.js"></script>
+  <script defer src="prototype/star-trace.js"></script>
+  <script defer src="prototype/sketch.js"></script>
+  <script defer src="prototype/stroke-guide.js"></script>
+  <script defer src="prototype/handwriting.js"></script>
+  <script defer src="prototype/notebook.js"></script>
+  <script defer src="prototype/rides.js"></script>
+  <link rel="stylesheet" href="prototype/sky.css">
+  <script defer src="prototype/sky.js"></script>
+  <link rel="stylesheet" href="prototype/ocean.css">
+  <link rel="stylesheet" href="prototype/reef.css">
+  <script defer src="prototype/ocean-art.js"></script>
+  <script defer src="prototype/ocean.js"></script>
+  <script defer src="prototype/reef.js"></script>
+  <link rel="stylesheet" href="prototype/mosaic.css">
+  <script defer src="prototype/mosaic.js"></script>
+  <link rel="stylesheet" href="prototype/arcade.css">
+  <link rel="stylesheet" href="prototype/boards.css">
+  <link rel="stylesheet" href="prototype/post.css">
+  <link rel="stylesheet" href="prototype/grouping.css">
+  <link rel="stylesheet" href="prototype/freight.css">
+  <script defer src="prototype/garden.js"></script>
+  <link rel="stylesheet" href="prototype/bakery.css">
+  <script defer src="prototype/bakery.js"></script>
+  <script defer src="prototype/arcade.js"></script>
+  <link rel="stylesheet" href="prototype/forest.css">
+  <script defer src="prototype/forest-lines.js"></script>
+  <script defer src="prototype/forest-art.js"></script>
+  <script defer src="prototype/forest.js"></script>
+  <link rel="stylesheet" href="prototype/juice.css">
+  <script defer src="prototype/juice.js"></script>
+  <link rel="stylesheet" href="prototype/express.css">
+  <link rel="stylesheet" href="prototype/notebook.css">
+  <script defer src="prototype/express.js"></script>
+  <script defer src="prototype/talk.js"></script>
+  <link rel="stylesheet" href="prototype/bookmarks.css">
+  <link rel="stylesheet" href="prototype/read-along.css">
+  <link rel="stylesheet" href="prototype/rest.css">
+  <link rel="stylesheet" href="prototype/chooser.css">
+  <link rel="stylesheet" href="prototype/carriages.css">
+  <link rel="stylesheet" href="prototype/word-art.css">
+  <link rel="stylesheet" href="prototype/letter-lens.css">
+  <link rel="stylesheet" href="prototype/picnic.css">
+  <script defer src="prototype/chooser.js"></script>
+  <script defer src="prototype/app.js"></script>
+  <script defer src="prototype/offline.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="prototype/assets/logo.svg" alt="" width="64" height="54">소율이랑</div>
+    <button id="home" class="pill" hidden>처음으로</button>
+    <div class="tools">
+      <button class="pill" id="album" aria-haspopup="dialog" aria-label="내 스티커"></button>
+      <button class="pill" id="quick-message" aria-label="내 마음 카드" aria-haspopup="dialog" aria-controls="express">내 마음 카드</button>
+      <button class="pill" id="rest" aria-haspopup="dialog" hidden>쉬기</button>
+      <button class="pill" id="sound" aria-label="소리" aria-pressed="true">소리 켜짐</button>
+      <button class="pill" id="help" aria-haspopup="dialog" aria-label="도움말">도움말</button>
+    </div>
+  </header>
+  <main id="app">
+    <noscript>이야기 연습을 하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  </main>
+  <p role="status" id="notice"></p>
+  <dialog aria-labelledby="guide-title">
+    <div class="guide-head">
+      <h2 id="guide-title">이렇게 해 봐요</h2>
+      <form method="dialog"><button class="pill" autofocus>닫기</button></form>
+    </div>
+    <div class="guide-body">
+      <div class="settings-links">
+        <button class="pill guide-settings">소리와 화면 설정</button>
+        <button class="pill edit-classes" aria-haspopup="dialog">반 이름 바꾸기</button>
+      </div>
+      <div class="save-note" role="status"></div>
+      <h3>함께하는 어른께</h3>
+      <details id="class-guide">
+        <summary>보호자용 · 반 고르는 법</summary>
+        <p>오늘 하고 싶은 활동으로 골라 주세요. 반은 언제든 바꿀 수 있어요.</p>
+        <div class="class-examples"></div>
+        <p>반마다 추천 활동과 말의 길이가 달라요. 같은 반에서도 난이도에 따라 문제와 보기 수, 놀이 목표가 달라져요. 모은 별은 그대로 남아요.</p>
+      </details>
+      <details id="family">
+        <summary>이번 놀이 요약</summary>
+        <div role="status">
+          <p class="recent-heading"></p>
+          <ul></ul>
+          <p class="suggestion"></p>
+        </div>
+        <small>읽던 동화의 위치와 요약은 이 창에서만 보여요. 반을 바꾸거나 새로고침하거나 요약을 지우면 함께 사라져요.</small>
+        <button type="button" class="pill clear-recent">이번 요약 지우기</button>
+      </details>
+      <details id="order-settings">
+        <summary>보호자용 · 문제 순서 기억</summary>
+        <p>켠 뒤 새로 시작한 판부터 기억해요. 활동을 바꿔도 방금 본 한글 그림과 영어 낱말은 되도록 나중에 내요. 중간에 그만둬도 한 판씩 넘어가요.</p>
+        <p>교과와 구구단 판의 단별 연습, 알파벳 우체국, 연못 문제, 그림 짝 찾기, 장면 찾기, 한마디 고르기, 말 조각 맞추기에 적용해요. 직접 고른 동화와 복습은 순서를 바꾸지 않아요.</p>
+        <p>이 브라우저를 쓰는 모두가 순서를 공유해요. 활동마다 문제 번호와 나올 순서만 남겨요. 아이의 이름과 답은 저장하지 않아요.</p>
+        <div role="status" id="order-status"></div>
+        <button type="button" class="pill" id="remember-order" aria-describedby="order-status">순서 기억 켜기</button>
+      </details>
+      <details id="offline">
+        <summary>오프라인 사용</summary>
+        <p class="offline-note"></p>
+        <div class="offline-message" role="status"></div>
+        <progress hidden aria-label="놀이 저장 진행률"></progress>
+        <button type="button" class="pill save-pack" hidden>이 기기에 저장</button>
+        <button type="button" class="pill cancel-pack" hidden>저장 취소</button>
+        <button type="button" class="pill remove-pack" hidden>오프라인 저장본 지우기</button>
+        <div class="ask-remove" hidden>
+          <p>다음에는 인터넷이 필요해요. 별과 스티커는 그대로 남아요.</p>
+          <button type="button" class="pill keep-pack">그대로 두기</button>
+          <button type="button" class="pill confirm-remove">저장본만 지우기</button>
+        </div>
+      </details>
+      <details class="guide-topic privacy">
+        <summary>이 기기에 남는 기록</summary>
+        <p>같은 브라우저를 쓰면 반 이름과 별, 스티커가 함께 보여요. 반 이름에는 실명 대신 별명을 써 주세요.</p>
+        <p>별을 받은 활동과 단계, 스티커 번호, 직접 바꾼 반 이름을 저장해요. ‘문제 순서 기억’을 켜면 활동별 출제 순서도 남아요. 저장된 순서는 그 설정에서 지울 수 있어요.</p>
+        <p>사이트 데이터를 모두 지우면 모은 별과 스티커, 바꾼 이름과 오프라인 저장본도 함께 사라져요.</p>
+      </details>
+      <h3>메뉴별 사용법</h3>
+      <details class="guide-topic">
+        <summary>시작하기와 쉬기</summary>
+        <ul>
+          <li>과일을 눌러 반을 골라요. <span data-room="cherry"></span>에서는 어른과 함께 그림을 짚거나 바라봐도 괜찮아요. ‘여기까지’로 언제든 멈춰요.</li>
+          <li>‘두 개씩 보기’를 누르면 그림이 두 개씩 나와요. 그림 아래 스피커는 제목만 읽어 줘요. ‘연습’으로 해 보고, 그림을 누르면 시작해요. ‘한꺼번에 보기’로 목록을 다시 펼쳐요.</li>
+          <li>‘찾기’에서 그림을 고르면 그 자리로 가요. ‘아래로’를 누르면 다른 그림도 볼 수 있어요. 고른 그림을 한 번 더 누르면 시작해요.</li>
+          <li>‘따라 해 보기’에서 먼저 연습해요. 닫으면 하던 곳으로 돌아와요.</li>
+          <li>위쪽의 ‘쉬기’에서 목소리, 효과음, 움직임과 배경을 따로 바꿔요. 소리 버튼 하나로 모든 소리를 끄거나 켜요.</li>
+          <li>목소리가 나올 때 ‘쉬기’를 누르면 ‘이어서 듣기’로 멈춘 부분부터 들을 수 있어요. ‘돌아가기’로 닫으면 소리가 나지 않아요.</li>
+          <li>‘말 속도’를 고르고 ‘미리 듣기’로 확인해요. 동화를 읽는 중에는 ‘읽기 속도’로 책의 빠르기만 바꿔요. 속도는 이 창에서만 기억해요.</li>
+          <li>난이도가 보이면 쉬움, 보통, 도전 중에서 골라요. 목표를 채우면 별을 받아요. 위쪽 별을 누르면 모은 별과 스티커가 보여요.</li>
+        </ul>
+      </details>
+      <details class="guide-topic" data-topic="fun">
+        <summary>놀이</summary>
+        <ul>
+          <li>꽃을 풀밭으로 끌거나 꽃과 자리를 차례로 눌러요. 심은 꽃끼리 끌어 자리를 바꿔요. ‘나비의 부탁’에 나온 꽃을 심으면 나비가 찾아와요.</li>
+          <li>‘별빛 우주여행’에서 별을 누르거나 서로 이어요. ‘길 안내’로 다음 별을 볼 수 있어요. ‘다시 날기’로 내가 만든 길을 따라가요. 움직임을 끄면 숫자로 순서를 봐요.</li>
+          <li>‘별섬 탐험대’에서 오른쪽으로 걸어 등대를 밝혀요. 공중에서 한 번 더 점프할 수 있어요. ‘자동 걷기’와 ‘점프 도움’도 켜 보세요.</li>
+          <li>‘벽돌 깨기’에서는 별 벽돌과 떨어지는 보석을 노려요. ‘받기 도움’을 켜면 막대가 공을 따라가요.</li>
+          <li>‘연못 놀이터’에서 오리와 거북이 역할을 바꿔 보고 종이배, 낱말, 간식으로 놀아요.</li>
+        </ul>
+      </details>
+      <details class="guide-topic" data-topic="tale">
+        <summary>동화</summary>
+        <ul>
+          <li>그림책 12장이나 짧게 4장으로 읽어요. ‘그림책’에서는 다른 반의 추천 동화도 만나요.</li>
+          <li>두 장 이상 읽다가 나오면 책장 위에 ‘이어 읽기’가 생겨요. 처음부터 보려면 책 표지를 눌러요. ‘이어 읽기’에는 이번 놀이 요약에 남아 있는 동화 중 마지막으로 위치를 표시한 한 편만 나와요.</li>
+          <li>‘이전’과 ‘다음’ 사이의 그림 목차를 눌러요. 보고 싶은 그림을 누르면 그 장으로 가요. ‘닫기’로 돌아오면 연속 재생은 멈춘 채로 기다려요.</li>
+          <li>읽고 있는 글에 노란 밑줄이 생겨요. 본문 옆 ‘크게’를 누르면 넓은 칸에 글이 보여요. 한 칸을 눌러 듣고 한 번 더 눌러 멈춰요. 소리를 끄면 손으로 글을 짚을 수 있어요.</li>
+          <li>‘크게’와 그림 목차를 닫아도 바로 소리가 나지 않아요. 듣던 곳에서 계속하려면 재생 버튼을 눌러요.</li>
+          <li>‘연속 재생’으로 이어 봐요. ‘보통 속도’를 눌러 읽는 빠르기를 바꿔요. 움직임이 불편하면 ‘효과 켜짐’을 눌러 꺼요.</li>
+          <li>‘오리랑 어디 갈까?’에서는 동그라미를 눌러 낱말을 찾고 다음 그림을 골라요. 바로 넘어가도 돼요. 읽던 책에서 시작했다면 ‘돌아가기’로 같은 장을 다시 봐요.</li>
+          <li>다 읽고 순서 놀이를 해 봐요. 먼저 일어난 일부터 그림을 눌러요.</li>
+        </ul>
+      </details>
+      <details class="guide-topic" data-topic="chat">
+        <summary>대화</summary>
+        <ul>
+          <li>대화 중에는 위쪽 하트로, 다른 활동 중에는 ‘쉬기’에서 내 마음 카드를 열어요. 한 장만 보여 줘도 돼요. ‘한 장 더’로 두 장을 나란히 고를 수 있어요. ‘말하기’를 눌렀을 때만 차례로 읽어요. 카드를 닫으면 고른 내용은 사라져요.</li>
+          <li>먼저 보이는 그림 수는 반마다 달라요. ‘카드 더 보기’로 모두 만날 수 있어요. 보호자는 아이가 고른 말을 존중하고 기다려 주세요.</li>
+          <li>‘숲속 친구 극장’에서 토리의 마음을 말이나 몸짓으로 전해요. 친구 보리가 어떻게 답하는지 살펴봐요.</li>
+          <li>‘다르게 해 보기’로 다른 대답을 골라요. ‘이야기 잇기’가 나와도 ‘여기까지’로 마쳐도 돼요.</li>
+          <li>하고 싶은 이야기를 골라요. 스피커를 누르면 한 번 더 들을 수 있어요.</li>
+          <li>마음에 드는 말을 골라요. 말 대신 손짓이나 표정으로 답해도 괜찮아요.</li>
+          <li>친구와 대화를 마치면 ‘내 대화 다시 보기’로 주고받은 말을 살펴봐요. ‘이 대답 바꾸기’를 누르면 그 장면부터 새로 골라요.</li>
+        </ul>
+      </details>
+      <details class="guide-topic" data-topic="learn">
+        <summary>배움과 따라 쓰기</summary>
+        <ul>
+          <li>과목을 고르거나 그림 중심과 짧은 말로 연습해요. 구구단 판과 알파벳 판은 점수 없이 눌러 봐요.</li>
+          <li>장면이나 짧은 말을 고를 때 ‘그림 힌트’를 눌러 봐요. 답을 찾은 뒤 ‘동화 한 장’을 누르면 그 장면을 읽고 문제로 돌아올 수 있어요.</li>
+          <li>‘수학 → 가게 놀이’에서 그림에 붙은 가격을 보고 놀이 돈을 눌러요. 거스름돈은 물건값에서 시작해 낸 돈까지 모아요. 돈 문제에서는 ‘놀이 지갑’을 열어 볼 수 있어요.</li>
+          <li>헷갈릴 때는 힌트를 누르거나 풀이를 들어요. 틀려도 다시 고를 수 있어요. ‘다른 문제 풀기’로 새로 풀거나 ‘다시 볼 문제’로 복습해요.</li>
+          <li>‘그림 낱말 쓰기’에서 글자를 하나씩 눌러 써요. 같은 글자가 두 번 나와도 칸마다 따로 써요. 다 쓰면 ‘내 낱말’에서 모아 봐요.</li>
+          <li>‘크게 쓰기’로 종이를 키워요. 중간에 펜을 뗐다면 초록 화살표 자리부터 이어 써요. 실수로 지운 선은 ‘되살리기’로 돌려놓을 수 있어요.</li>
+          <li>글자판에서 ‘따라 쓰기’를 눌러 손가락이나 펜으로 써요. ‘펜만’을 켜면 쓰는 칸에서 손을 대도 그려지지 않아요.</li>
+          <li>‘연못 그림판’에서 자유롭게 그리거나 선을 따라가요. 끌기 어려우면 시작점이나 ‘한 획 그리기’를 눌러요. 나가면 그린 내용이 사라져요.</li>
+          <li>한글·수학·영어를 마치면 ‘함께하는 어른께’에서 활동 요약과 집에서 할 놀이를 볼 수 있어요.</li>
+        </ul>
+      </details>
+    </div>
+  </dialog>
+  <p role="status" id="save-notice"></p>
+  <dialog id="class-settings" aria-labelledby="class-title">
+    <form autocomplete="off" novalidate>
+      <div class="guide-head">
+        <h2 id="class-title">반 이름 설정</h2>
+        <button class="pill cancel" type="button" autofocus>닫기</button>
+      </div>
+      <p>과일 그림은 그대로 두고 이름만 바꿔요.</p>
+      <p id="name-help">실명 대신 별명을 써 주세요. 한글이나 영문으로 띄어쓰기 포함 6글자까지 쓸 수 있어요.</p>
+      <div class="name-list"></div>
+      <div class="name-status" role="status"></div>
+      <div class="save-actions">
+        <button class="pill defaults" type="button">기본 이름으로</button>
+        <button class="primary save" type="submit">저장</button>
+      </div>
+      <small>같은 브라우저에서 함께 써요. 기본 이름으로 저장하면 바꾼 이름을 지워요.</small>
+    </form>
+  </dialog>
+  <dialog id="tutorial" aria-labelledby="how-title">
+    <div class="guide-head">
+      <h2 id="how-title">따라 해 보기</h2>
+      <button class="pill close-how" autofocus>닫기</button>
+    </div>
+    <div class="demo-topic"></div>
+    <div class="demo-line">
+      <p role="status" tabindex="-1"></p>
+      <button class="listen" aria-label="한 번 더 듣기" data-listen="한 번 더 듣기"></button>
+    </div>
+    <div class="demo-board"></div>
+    <div class="demo-actions"></div>
+  </dialog>
+  <dialog id="express" aria-labelledby="express-title">
+    <div class="guide-head">
+      <h2 id="express-title">내 마음 카드</h2>
+      <button class="pill close-express" autofocus>닫기</button>
+    </div>
+    <div class="express-body"></div>
+  </dialog>
+  <dialog id="rest-panel" aria-labelledby="rest-title">
+    <h2 id="rest-title">잠깐 쉬어 가요</h2>
+    <p>하던 곳에서 다시 할 수 있어요.</p>
+    <div class="rest-choices">
+      <button class="pill rest-continue" type="button" hidden>이어서 듣기</button>
+      <button class="pill rest-express" aria-haspopup="dialog">내 마음 카드</button>
+    </div>
+    <div class="rest-settings">
+      <button class="pill rest-sound" type="button"></button>
+      <button class="pill rest-taps" type="button"></button>
+      <button class="pill rest-motion" type="button"></button>
+      <button class="pill rest-background" type="button"></button>
+    </div>
+    <div class="rest-pace">
+      <label for="rest-rate">말 속도</label>
+      <select class="pill" id="rest-rate">
+        <option value="0.8">천천히</option>
+        <option value="1">보통</option>
+        <option value="1.15">빠르게</option>
+      </select>
+      <button class="pill read rest-sample" type="button" data-listen="목소리 미리 듣기" data-label="미리 듣기" aria-label="목소리 미리 듣기">미리 듣기</button>
+    </div>
+    <form method="dialog">
+      <button class="primary" value="resume" autofocus>돌아가기</button>
+      <button class="secondary" value="end">여기서 마치기</button>
+    </form>
+  </dialog>
+  <dialog id="collection" aria-labelledby="collection-title">
+    <h2 id="collection-title">내 보물함</h2>
+    <div class="album-switch" role="group" aria-label="보물함 종류">
+      <button type="button" data-view="stars">내 별</button>
+      <button type="button" data-view="stickers">스티커</button>
+    </div>
+    <div class="stars-panel"></div>
+    <div class="stickers-panel" hidden>
+      <div class="book"></div>
+      <p></p>
+    </div>
+    <form method="dialog"><button class="primary">닫기</button></form>
+  </dialog>
+  <dialog id="change-level" aria-labelledby="change-title" aria-describedby="change-note">
+    <h2 id="change-title">난이도를 바꿀까요?</h2>
+    <p id="change-note">지금 하던 놀이는 처음부터 다시 시작해요. 받은 별은 그대로 남아요.</p>
+    <form method="dialog">
+      <button class="secondary" value="stay" autofocus>그대로 할래요</button>
+      <button class="primary" value="change"></button>
+    </form>
+  </dialog>
+</body>
+</html>

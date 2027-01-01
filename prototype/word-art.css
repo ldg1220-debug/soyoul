@@ -1,0 +1,18 @@
+.sticker.word-picture {background:none;display:block;clip-path:none}
+.word-picture svg {display:block;width:100%;height:100%;overflow:visible}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.calm) :is(.objects,#art) .word-picture .word-spark {
+    animation:glint-shift 1.55s ease-in-out 2;
+  }
+  body:not(.calm) :is(.objects,#art) .word-picture .word-float {animation:craft-lift 2s ease-in-out 2}
+  body:not(.calm) :is(.objects,#art) .word-picture .word-steam {animation:warm-air 1.9s ease-out 2}
+  body:not(.calm) :is(.objects,#art) .word-picture .word-needle {transform-origin:80px 85px;animation:north 1.9s ease-in-out 2}
+  body:not(.calm) :is(.objects,#art) .word-picture .word-rotor {transform-origin:92px 34px;animation:rotate-blade .65s ease-in-out 5}
+  body:not(.calm) :is(.objects,#art) .word-picture .word-jet {transform-origin:0 40px;animation:jet-burn .5s ease-in-out 6}
+  @keyframes glint-shift {50%{transform:translateY(-3px);opacity:.45}}
+  @keyframes craft-lift {50%{transform:translateY(-6px)}}
+  @keyframes warm-air {70%{transform:translateY(-9px);opacity:.25}}
+  @keyframes north {33%{transform:rotate(-30deg)} 68%{transform:rotate(8deg)}}
+  @keyframes rotate-blade {50%{transform:scaleX(.17)}}
+  @keyframes jet-burn {50%{transform:scaleY(.63)}}
+}

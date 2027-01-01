@@ -1,0 +1,71 @@
+/* The rest sheet keeps the quiet exit available even on a short screen. */
+#rest-panel {
+  width:min(94vw,440px); max-width:none; max-height:95svh; padding:20px;
+  text-align:center; color:var(--ink); background:#fffdf6; border:3px solid white; border-radius:28px;
+  box-shadow:0 12px 50px #0b303744; overscroll-behavior:contain;
+}
+#rest-panel[open] {display:grid; gap:13px;}
+#rest-panel h2 {color:#065d55; font-size:1.8rem; display:flex; align-items:center; gap:.3em; line-height:1.12; justify-content:center;}
+#rest-panel h2 .forest-cue {width:1.32em; height:1.32em;}
+#rest-panel p {font-size:1.05rem; line-height:1.2; margin:-7px 0 0; color:#465964;}
+#rest-panel button,#rest-rate {
+  min-height:50px; margin:0; padding:6px; gap:6px; border-radius:17px;
+  font-size:1.12rem; line-height:1.17;
+}
+#rest-panel .rest-choices, #rest-panel form {display:flex; gap:10px; margin:0;}
+#rest-panel .rest-choices button,#rest-panel form button {flex:1;}
+#rest-panel .rest-choices button {border-width:2px;}
+#rest-panel .rest-settings {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+#rest-panel .rest-express {color:#873047; background:#ffebe5; border-color:#f9cabc;}
+#rest-panel .rest-express .forest-cue {width:1.6em; height:1.6em;}
+#rest-panel .rest-continue {color:#4e357b; background:#efe8ff; border-color:#cbb6f6;}
+#rest-panel .icon {width:1.22em; height:1.22em; color:inherit;}
+#rest-panel .rest-settings button {
+  border-width:2px; background:#fff; color:#635858; border-color:#ddd5ce;
+  padding:7px 4px; gap:9px; text-align:left;
+}
+#rest-panel .rest-settings .icon {width:1.6em;height:1.6em;}
+#rest-panel .rest-settings span {min-width:4.5em;}
+#rest-panel .rest-settings b {display:block; font-size:.9em; font-weight:400; color:#715c56;}
+#rest-panel .rest-settings [aria-pressed=true] {background:#e4f8ed; border-color:#93d1b7; color:#075842;}
+#rest-panel .rest-settings [aria-pressed=true] b {color:#107058;}
+.rest-pace {
+  display:flex; gap:8px; align-items:center; justify-content:center; border-radius:20px;
+  background:#eaf3fd; color:#275177; padding:7px 10px; font-size:1.05rem;
+}
+#rest-panel .rest-pace button,#rest-rate {
+  min-height:46px; min-width:0; font-size:1.04rem; flex:1; color:inherit; background:white; border-color:#bdd5ed;
+}
+#rest-rate {font-family:inherit; padding-inline:6px 0; min-width:80px;}
+#rest-rate:focus-visible {outline:4px solid #164ca2; outline-offset:3px;}
+#rest-panel .rest-sample:has(rect) {background:#275177; color:white;}
+#rest-panel .primary {padding-block:10px; font-size:1.27rem;}
+#rest-panel .secondary {font-size:1.03rem; border-color:#c6d8d6; background:white; color:#455764; box-shadow:0 3px #d2dfdc;}
+@media(max-width:405px),(max-height:590px) {
+  #rest-panel {padding:14px 10px 16px;}
+  #rest-panel[open] {gap:10px;}
+  #rest-panel h2 {font-size:1.55rem;}
+  #rest-panel p {font-size:.96rem; margin:-4px 0 0;}
+  #rest-panel .rest-choices,#rest-panel .rest-settings,#rest-panel form {gap:7px;}
+  #rest-panel button,#rest-panel .secondary {min-height:46px; font-size:1rem; padding:3px; gap:3px;}
+  #rest-panel .primary {font-size:1.09rem; padding:5px;}
+  #rest-panel .rest-settings button {padding:5px 3px;gap:5px;}
+  #rest-panel .rest-pace {padding:5px; gap:4px; font-size:.94rem;}
+  #rest-panel .rest-pace button,#rest-panel #rest-rate {font-size:.97rem; min-height:44px;}
+}
+@media(min-width:545px) and (max-height:490px) {
+  #rest-panel {width:min(96vw,815px); padding:12px 15px 16px;}
+  #rest-panel[open] {grid-template-columns:1fr 1fr; gap:9px 15px;}
+  #rest-panel h2 {font-size:1.4rem; grid-column:1/-1;}
+  #rest-panel p {grid-column:1/-1; margin-top:-5px;}
+  #rest-panel .rest-settings {grid-column:2; grid-row:3/5;}
+  #rest-panel .rest-choices {grid-column:1;grid-row:3;}
+  #rest-panel .rest-pace {grid-column:1;grid-row:4;}
+  #rest-panel .rest-settings button {gap:2px;}
+  #rest-panel .rest-choices button {font-size:.95rem;}
+  #rest-panel form {grid-column:1/-1; justify-content:center;}
+  #rest-panel form button {max-width:275px;}
+  #rest-panel .rest-pace button {font-size:.93rem;}
+  #rest-panel .rest-pace {padding:4px;gap:3px;}
+  #rest-panel .rest-pace .icon {width:1em;}
+}

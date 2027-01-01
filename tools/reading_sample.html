@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소율이랑 · @@TITLE@@</title>
+<link rel="icon" href="@@LOGO@@">
+<style>
+@@CSS@@
+body{padding-bottom:16px}
+header{max-width:940px;margin:auto;gap:6px}
+header .pill {min-height:44px;padding:6px 12px;font-size:1.06rem}
+#brand {display:flex;align-items:center;gap:6px;font-size:1.25rem;color:var(--teal)}
+#brand img{width:35px}
+header [hidden]{display:none!important}
+#sound{margin-left:auto}
+.sample-shelf {max-width:960px;margin:clamp(17px,5vh,54px) auto 20px}
+.sample-shelf h1{font-size:clamp(1.75rem,6vw,2.65rem);text-align:center}
+.sample-shelf p {text-align:center;margin:10px auto 19px;color:#544361;font-size:clamp(1rem,3.2vw,1.3rem)}
+.shelf-list {display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.shelf-list button {background:white;border-radius:24px;padding:9px 9px 16px;box-shadow:var(--shadow);text-align:left}
+.shelf-list .picture {width:100%;aspect-ratio:1.5;border-radius:18px}
+.shelf-label {display:block;font-size:clamp(1.26rem,2.6vw,1.7rem);padding:13px 7px 0}
+.shelf-label small{font-size:.95rem;color:var(--teal);display:block;margin-bottom:5px}
+.shelf-label .icon {width:.95em;height:.95em;vertical-align:middle;color:var(--teal)}
+.shelf-finish {max-width:440px;margin:25px auto}
+.shelf-finish .picture {width:100%;aspect-ratio:1.5;margin-top:18px}
+.shelf-finish button {margin:14px auto 0;width:100%;min-height:52px}
+.reader h1 {text-align:center}
+@media(max-width:639px) and (orientation:portrait){
+  .shelf-list {grid-template-columns:1fr;gap:13px}
+  .shelf-list button {display:flex;align-items:center;padding:8px}
+  .shelf-list .picture{width:45%;flex:none}
+  .shelf-label {padding:4px 3px 4px 10px;font-size:clamp(1.12rem,5vw,1.52rem)}
+}
+@media(max-height:460px){
+  .sample-shelf {margin:8px auto 0}
+  .sample-shelf h1{font-size:1.35rem}
+  .sample-shelf p{font-size:1.05rem;margin:4px auto 9px}
+  .shelf-list{gap:8px}
+  .shelf-list button{padding:6px 6px 10px}
+  .shelf-list .picture{max-width:48svh;margin:auto}
+  .shelf-label{padding:7px 2px 0;text-align:center;font-size:1.11rem}
+  .shelf-label small{display:none}
+}
+</style></head>
+<body>
+<header>
+  <div id="brand"><img src="@@LOGO@@" alt="">소율이랑</div>
+  <button id="home" class="pill" hidden></button>
+  <button id="pause" class="pill" hidden></button>
+  <button id="sound" class="pill"></button>
+</header>
+<main id="app"></main>
+<p id="notice" role="status"></p>
+@@DIALOG@@
+<script>
+const app=document.querySelector('#app'),notice=document.querySelector('#notice'),home=document.querySelector('#home');
+const pause=document.querySelector('#pause'),sound=document.querySelector('#sound');
+const book={},filters={mode:'tale'},bookIdea='',recent=[],sharedSheets={};
+const restSample={},restPanel={open:false},tutorial={open:false};
+const endTitlePreview=()=>{},followTitle=()=>{},followReply=()=>{},opened=()=>{};
+let shoreNoise=null,voiceRate=1,soundOn=true;
+function attachTutorial(){
+  const h1=app.querySelector('h1'),bar=document.createElement('div');
+  bar.className='how-heading';
+  h1.before(bar);
+  bar.append(h1);
+}
+// Standalone samples do not mount the full menu's sticky headings.
+function releaseShelf(){}
+function setScreen(isShelf){
+  document.querySelector('#brand').hidden=!isShelf;
+  home.hidden=pause.hidden=isShelf;
+}
+function setEffects(enabled){
+  effectsOn=enabled;
+  document.body.classList.toggle('calm',!enabled);
+  syncReaderEffects();
+}
+function suspend(){
+  pauseReader();
+  stopAudio();
+}
+function update(){
+  sound.innerHTML=icon(soundOn?'sound':'mute')+(soundOn?'소리 켜짐':'소리 꺼짐');
+  sound.setAttribute('aria-pressed',soundOn);
+  document.body.classList.toggle('muted',!soundOn);
+}
+function showHome(){
+  setScreen(true);
+  render(`<section class="sample-shelf"><h1 tabindex="-1">@@TITLE@@</h1>
+    <p>@@HINT@@</p>
+    <div class="shelf-list">${classics.map((s,i)=>`<button data-story="${s.id}">${artwork(s,0,true)}
+      <span class="shelf-label"><small>${s.origin}</small>${s.title}${icon('next')}</span></button>`).join('')}</div></section>`);
+  app.querySelectorAll('[data-story]').forEach((el,i)=>el.onclick=()=>{
+    const story=classics[i];
+    if(typeof playSequence==='function')startActivity({...sequenceGame,story,expanded:true},story.age,0);
+    else readBook(story.age,story);
+  });
+}
+@@SCRIPT@@
+home.innerHTML=icon('home')+'책장';
+pause.innerHTML=icon('pause')+'멈춤';
+home.onclick=showHome;
+pause.onclick=suspend;
+sound.onclick=()=>{stopAudio();soundOn=!soundOn;update();syncReaderSound();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
+window.addEventListener('pagehide',suspend);
+motionPreference.addEventListener('change',e=>{if(e.matches)setEffects(false);});
+update();setEffects(effectsOn);showHome();
+</script>
+<!-- 한국어 합성 음성 Supertone Supertonic 3
+@@OFL@@ -->
+</body></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff9e5">
+<title>소율이랑 · 가게 놀이</title>
+<style>
+@@CSS@@
+body {background:#fff8e7;color:#264148;padding:0 12px 15px;}
+header,main {width:min(100%,475px);margin:auto;}
+header {padding:13px 0 15px;}
+header strong {display:flex;align-items:center;gap:6px;font-weight:400;font-size:1.32rem;color:#006c5a;}
+header img {width:39px;}
+#sound {font-size:1rem;min-height:45px;padding:0 13px;}
+main {text-align:center;}
+h1 {display:flex;gap:10px;align-items:center;justify-content:center;color:#773920;font-size:clamp(2rem,8vw,2.7rem);}
+h1 .purse {width:1.7em;}
+.intro {background:#ffeabf;overflow:hidden;border-radius:27px;padding-bottom:16px;color:#6a401f;font-size:1.13rem;}
+.intro::before {display:block;content:'';height:21px;background:repeating-linear-gradient(90deg,#f49573 0 8.33%,#fffcf4 8.33% 16.66%);border-radius:0 0 10px 10px;margin-bottom:14px;box-shadow:0 4px #b4572217;}
+.intro p {margin-top:6px;}
+nav {display:grid;gap:12px;margin-top:14px;}
+nav button {display:grid;align-items:center;text-align:left;grid-template-columns:24% 1fr auto;gap:11px;background:#ffe8d6;color:#883122;
+ border-radius:24px;border:4px solid white;box-shadow:0 4px 0 #57301515;padding:11px;min-height:91px;}
+nav button:nth-child(2) {background:#d5f6e9;color:#05584b;}
+nav button:nth-child(3) {background:#eae6ff;color:#483a88;}
+nav button span {font-size:clamp(1.28rem,5.8vw,1.58rem);}
+nav button small {display:block;margin-top:3px;font-size:1rem;line-height:1.25;}
+nav button .icon {border-radius:50%;background:white;width:33px;height:33px;padding:7px;}
+nav :is(.abc-picture,.sticker) {display:block;aspect-ratio:1;width:100%;max-width:84px;border-radius:18px;}
+footer {font-size:1rem;color:#695845;margin-top:20px;}
+.listen {border-radius:50%;width:48px;height:48px;background:#e6f8f0;justify-content:center;color:#086356;font-size:1.3rem;}
+@media(max-width:355px),(max-height:620px) {
+  nav {gap:9px;} nav button {padding:6px;gap:7px;} nav button .icon {width:27px;height:27px;}
+  nav button small {font-size:.94rem;} .intro {padding-bottom:9px;}
+  .intro::before {margin-bottom:5px;height:16px;} .intro p {margin:0;}
+}
+</style>
+<header><strong><img src="@@LOGO@@" alt="">소율이랑</strong><button id="sound" class="pill" aria-pressed="true">소리 켜짐</button></header>
+<main>
+  <div class="intro"><h1>가게 놀이</h1><p>어떤 놀이를 해 볼까요?</p></div>
+  <nav aria-label="가게 놀이 고르기"></nav>
+  <footer>놀이 돈으로 연습해요. 실제 결제는 없어요.</footer>
+</main>
+<script>
+@@SCRIPT@@
+const player=new Audio(),sound=document.querySelector('#sound');
+let current=null,token=0;
+function stopAudio(){
+  ++token;
+  player.onended=null;
+  player.pause();
+  if(current){
+    current.innerHTML=icon('sound');
+    current.setAttribute('aria-label',current.dataset.listen);
+    current=null;
+  }
+}
+function speak(lines,control){
+  const toggle=control && control===current;
+  stopAudio();
+  if(toggle || document.body.classList.contains('muted'))return;
+  const mine=token;
+  if(control){
+    current=control;
+    control.innerHTML=icon('stop');
+    control.setAttribute('aria-label','멈추기');
+  }
+  let index=0;
+  function next(){
+    if(token!==mine)return;
+    if(index===lines.length)return stopAudio();
+    player.src=clips[lines[index++]];
+    player.onended=next;
+    player.play().catch(()=>{if(token===mine)stopAudio()});
+  }
+  next();
+}
+sound.onclick=()=>{
+  stopAudio();
+  const muted=document.body.classList.toggle('muted');
+  sound.setAttribute('aria-pressed',!muted);
+  sound.innerHTML=icon(muted?'mute':'sound')+(muted?'소리 꺼짐':'소리 켜짐');
+};
+sound.innerHTML=icon('sound')+'소리 켜짐';
+window.addEventListener('pagehide',stopAudio);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()});
+document.querySelector('h1').insertAdjacentHTML('afterbegin',purseArt());
+const descriptions=['동전 두 종류로 모아요','지폐와 동전을 섞어 봐요','얼마를 돌려줄까요?'];
+const nav=document.querySelector('nav');
+nav.innerHTML=stalls.map((s,i)=>`<button aria-haspopup="dialog">${studyImage([0,13,20][i])}
+  <span>${s.name}<small>${descriptions[i]}</small></span>${icon('next')}</button>`).join('');
+[...nav.children].forEach((b,i)=>b.onclick=()=>openWallet(b,i));
+</script>
+<!-- 한국어와 영어 합성 음성 Supertone Supertonic 3
+@@OFL@@
+-->
+</html>

@@ -1,0 +1,146 @@
+/* Return to the actual page, using its art instead of the cover. */
+.book-return {
+  display:flex; align-items:center; gap:5px; max-width:610px; margin:16px auto;
+  background:#fff; border:2px solid #baa7e8; box-shadow:var(--shadow);
+  border-radius:22px; padding-right:10px; color:#44306c;
+}
+.resume-book {
+  display:flex; flex:1; min-width:0; align-items:center; text-align:left;
+  gap:clamp(9px,2vw,18px); padding:7px; border-radius:20px;
+}
+.return-scene { position:relative; width:36%; max-width:144px; flex:none; }
+.return-scene .picture { aspect-ratio:1.5; border-radius:14px; width:100%; }
+.return-scene svg {width:18%; max-width:22px; position:absolute; top:-1px; left:12%;}
+.return-copy {font-size:clamp(1.15rem,3.8vw,1.52rem); line-height:1.2;}
+.return-copy small {display:flex; align-items:center; gap:4px; color:#00685b; margin-bottom:3px;}
+.return-copy small svg {width:.84em;}
+.ribbon-progress {display:block; margin-top:4px; font-size:.9rem; color:#5b5173;}
+.book-return .listen,.chapter-hint .listen {background:#efe7ff; color:#564187; flex:none;}
+/* Use the same atlas coordinates as the printed page. */
+.chapter-button {
+  display:flex; align-items:center; justify-content:center; gap:8px; color:#4f3d81;
+  background:#efe9ff; border-radius:22px; padding:6px 16px; min-height:46px;
+  box-shadow:0 2px 0 #8267b134; border:1px solid #c5b5ee;
+}
+.chapter-button .icon {width:1em; height:1em;}
+.chapter-label {display:flex; align-items:center; gap:4px; white-space:nowrap;}
+.practice-pages {display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;}
+.demo-board .practice-pages button[data-pick] {padding:3px; min-width:0; gap:3px;}
+.chapters {
+  width:min(94vw,840px); max-height:92svh; overflow:hidden; padding:16px;
+  background:#fffdf7; color:var(--ink);
+}
+.chapters[open] {display:flex; flex-direction:column; gap:8px;}
+.chapters .guide-head {margin:0; display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none;}
+.chapters h2 {font-size:1.6rem; color:#4f3985;}
+.chapter-hint {display:flex; gap:10px; align-items:center; justify-content:space-between; flex:none;}
+.chapter-hint p {margin:0; font-size:1.1rem; text-align:left; line-height:1.26;}
+.chapter-sheets {
+  position:relative; display:grid; gap:10px; padding:8px; grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-rows:max-content; align-content:start; overflow:auto; overscroll-behavior:contain; min-height:0; scroll-padding:9px;
+}
+.chapter-sheets:has(button:last-child:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,640px); margin:auto;}
+.chapter-sheets button {position:relative; background:white; border:3px solid white; border-radius:17px; box-shadow:0 0 0 1px #d7ccba,0 3px 4px #49321c1e; min-width:0; min-height:48px;}
+.chapter-sheets .picture {aspect-ratio:1.5; width:100%; border-radius:13px;}
+.chapter-sheets button>span:last-child {
+  position:absolute; display:flex; align-items:center; gap:4px; min-width:29px; justify-content:center;
+  left:3px; bottom:3px; border-radius:13px; color:#31264a; background:#fffcf3;
+  font-size:1.05rem; line-height:1.45; padding:0 7px;
+}
+.chapter-sheets [aria-current] {border-color:#6750a4; box-shadow:0 0 0 2px #6750a4;}
+.chapter-sheets [aria-current]>span:last-child {background:#56418c;color:white;}
+@media(max-width:620px){
+  .chapters {padding:12px; border-radius:22px;}
+  .chapters .chapter-sheets {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .chapter-sheets button>span:last-child {font-size:.95rem; min-width:24px; padding:0 5px;}
+}
+@media(max-width:375px){
+  .chapter-sheets [aria-current]>span:last-child {gap:2px;padding-inline:4px;}
+  .chapter-sheets [aria-current] .icon {width:1em;}
+  .book-return {padding-right:6px;}
+  .return-copy {font-size:1.04rem;}
+  .chapter-button {gap:4px; min-height:44px; font-size:1.1rem; padding-inline:8px;}
+  .reader .back {min-width:60px;}
+  .reader .forward {padding-inline:10px;}
+}
+@media(max-height:450px){
+  .chapters {padding:8px 14px;}
+  .chapters[open] {display:grid; grid-template: auto minmax(0,1fr)/auto minmax(0,1fr); gap:6px 16px;}
+  .chapters .guide-head {flex-direction:row-reverse;}
+  .chapters .chapter-sheets {grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  .chapter-sheets:has(button:last-child:nth-child(12)) {width:min(100%,calc(200svh - 200px));margin:auto;}
+  .chapter-hint p {font-size:.95rem;}
+}
+.reader .movie-tools,.reader nav {align-items:stretch;}
+.reader .narration {line-height:1.43; min-height:5.4em;}
+@media(max-width:550px),(max-width:850px) and (max-height:550px) {
+  .reader nav .chapter-button {flex-direction:column; gap:0; padding-block:3px; line-height:1.04;}
+  .chapter-label {font-size:.9rem;}
+}
+@media(max-width:550px) {
+  .reader .narration {min-height:calc(5.72em + 16px);}
+}
+@media(min-width:551px) and (max-width:759px) and (min-height:761px) and (max-height:880px) {
+  .reader .picture {max-width:53svh;}
+}
+.reader .narration .listen {flex-shrink:0;}
+.reader .resume-game {margin:12px auto;}
+/* Short screens put playback next to page navigation. Keep all text
+   accessible when users enlarge the system font. */
+@media(max-height:720px) and (max-width:550px) {
+  .reader {margin-top:6px;}
+  .reader .how-heading {margin:0;flex-wrap:nowrap;gap:6px;}
+  .reader .how-heading h1 {font-size:1.18rem;}
+  .reader .how-heading button {flex:none;}
+  .reader .edition {margin-top:5px;padding:2px;}
+  .reader .page {margin:7px auto 8px; padding:7px;}
+  .reader .picture {width:min(100%, 42svh);}
+  .reader .narration {font-size:1.05rem; line-height:1.35; padding:6px 2px 0;min-height:calc(5.4em + 6px);}
+  .reader .movie-tools {margin-top:7px;gap:5px;}
+  .reader .movie-tools .pill {padding-inline:7px;}
+}
+@media(max-width:400px) and (min-height:721px) {
+  .reader .narration {min-height:calc(7.15em + 16px);}
+}
+@media(max-width:400px) and (max-height:720px) {
+  .reader .picture {width:min(100%,calc(75svh - 204px));}
+  .reader .narration {min-height:calc(6.75em + 6px);}
+}
+@media(min-width:551px) and (max-height:760px), (min-width:759px) and (max-height:840px) {
+  .reader {
+    width:100%; max-width:1024px; margin:6px auto;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center; gap:7px 12px;
+  }
+  .reader .how-heading {margin:0; flex-wrap:nowrap; gap:6px; justify-content:flex-start;}
+  .reader .how-heading .try-how {flex:none; padding-inline:8px; font-size:1rem;}
+  .reader .how-heading h1 {font-size:clamp(1.05rem,2.9vw,1.45rem);}
+  .reader .edition {width:100%; max-width:324px; margin:0 auto; padding:2px;}
+  .reader .edition button {font-size:1rem; padding:0 4px;}
+  .reader .page {
+    grid-column:1/-1;display:flex; align-items:center; gap:10px; padding:7px;
+    width:100%; margin:0; border-radius:20px; min-height:min(46svh,32vw);
+  }
+  .reader .picture {flex:none; margin:0; width:min(44%,calc(150svh - 316px)); min-width:29%;border-radius:15px;}
+  .reader .narration {padding:0 4px; flex:1; min-height:0; line-height:1.35; font-size:clamp(1rem,2.5vw,1.3rem);}
+  .reader nav,.reader .movie-tools {margin:0; gap:5px; flex-wrap:nowrap; justify-content:center;}
+  .reader nav button,.reader .movie-tools .pill {
+    min-width:0; min-height:44px; padding:3px clamp(5px,1.2vw,15px);
+    font-size:clamp(1rem,2.05vw,1.15rem);gap:3px;flex:auto;
+  }
+  .reader .enter-journey,.reader .resume-game {margin:0 auto;grid-column:1/-1;}
+}
+@media(min-width:671px) and (min-height:541px) and (max-height:760px), (min-width:759px) and (min-height:761px) and (max-height:840px) {
+  .reader {margin-top:clamp(10px,3svh,28px);gap:14px 18px;}
+  .reader .picture {width:52%;}
+  .reader .page {padding:12px; gap:15px;}
+  .reader .narration {font-size:clamp(1.1rem,2.35vw,1.55rem);line-height:1.45;}
+  .reader .how-heading h1 {font-size:clamp(1.18rem,3vw,1.85rem);}
+  .reader nav button,.reader .movie-tools .pill {min-height:48px;}
+  .reader nav .chapter-button {gap:8px;}
+}
+@media(min-width:551px) and (max-width:670px) and (max-height:760px) {
+  .reader .movie-tools .pill,.reader nav button {padding-inline:5px;gap:2px;font-size:.96rem;}
+  .reader .pace {padding-right:1px!important;}
+  .reader nav .chapter-button {flex-direction:column; padding-block:2px; gap:0; line-height:1.02;}
+}

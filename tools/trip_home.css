@@ -1,0 +1,23 @@
+.trip {width:min(100%,664px);margin:auto;text-align:center;}
+.trip h1 {color:#15594e;font-size:clamp(1.45rem,6.4vw,2.4rem);margin:5svh auto 3svh;}
+.trip nav {display:grid;gap:clamp(10px,3vw,22px);grid-template-columns:repeat(2,minmax(0,1fr));}
+.trip button {background:white;border-radius:22px;padding:7px;box-shadow:0 5px 0 #71472f26,var(--shadow);
+  display:grid;align-content:start;gap:9px;font-size:clamp(1rem,4.64vw,1.75rem);color:#63351e;line-height:1.2;}
+.trip button>span:first-child {width:100%;height:clamp(95px,30vw,22svh);border-radius:17px;overflow:hidden;}
+.trip button>span:last-child {padding-bottom:5px;}
+.trip .juice-cover {align-items:end;justify-content:center;}
+.trip .juice-guest {height:85%;max-width:65%;margin-right:-10%;margin-bottom:-3%;}
+.trip .juice-cup {height:68%;max-width:49%;}
+.trip .post-art {display:block;}
+.trip .stamp {padding:2px;display:grid;}
+.trip .little-cover {margin:0;}
+.trip .trip-post {color:#493979;}
+.trip .trip-peek {color:#105851;}
+.trip .trip-fruit {color:#8b413d;}
+@media(max-height:460px) and (min-width:540px){
+ .trip {width:min(100%,920px);}
+ .trip h1 {margin:3svh auto;}
+ .trip nav {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+ .trip button {font-size:clamp(1rem,3vw,1.35rem);}
+ .trip button>span:first-child {height:30svh;}
+}

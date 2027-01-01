@@ -1,0 +1,46 @@
+@page {size:A4; margin:0;}
+html, body {padding:0; background:white; color:#23423e; margin:0; print-color-adjust:exact;}
+body::before, body::after {content:none;}
+.sheet {
+  width:210mm; height:296mm; padding:10mm 13mm; margin:0 auto;
+  display:flex; flex-direction:column; gap:3mm; break-after:page; text-align:left;
+}
+.sheet:last-child {break-after:auto;}
+.sheet h1,.sheet h2,.sheet p {font:inherit; text-align:left; margin:0; padding:0;}
+.sheet h1 {font-size:27pt; line-height:1.1; color:#0c5d51;}
+.sheet p {font-size:13pt;}
+.banner,footer,.topic a {display:flex; justify-content:space-between; align-items:center;}
+.banner,footer {font-size:12pt; color:#397169;}
+.banner span:first-child::before {
+  content:''; display:inline-block; margin-right:14mm; width:4mm; height:4mm;
+  border-radius:50%; background:#ffb841; box-shadow:5mm 0 #fa8986,10mm 0 #63beac;
+}
+footer {border-top:1px solid #c5dad3; padding-top:3mm; margin-top:auto;}
+.sheet a {color:inherit; text-decoration:none;}
+.topic {padding:2mm 5mm; border-radius:4mm; background:#f1f8f5;}
+.topic h2 {font-size:15pt; color:#126b61; margin-bottom:1mm;}
+.topic a {font-size:12.8pt; line-height:1.32;}
+.topic b {font-weight:400; color:#825827;}
+.sheet article,.sheet aside {
+  height:69mm; display:flex; align-items:center; justify-content:center; gap:5mm; border-bottom:1px dashed #9dbbb6;
+  flex-shrink:0; break-inside:avoid;
+}
+.sheet aside {border-radius:5mm; padding-top:6mm; align-items:flex-start; border:1px solid #b1cec7;}
+.sample {width:39mm; display:grid; justify-items:center; gap:1mm; font-size:15.5pt;}
+.sample h2 {white-space:nowrap;}
+.sample small {font-size:12pt; color:#7b5524;}
+.sample :is(.sticker,.abc-picture) {display:block; width:28mm; height:28mm;}
+.paper {display:grid; grid-template-columns:minmax(0,1fr); width:139mm; gap:4mm;}
+.practice-line {display:flex; justify-content:start; align-items:flex-start; min-width:0;}
+.practice-line svg {
+  aspect-ratio:1; width:28mm; min-width:0; flex-shrink:1; border:1px solid #89aaa4; border-radius:2mm;
+}
+.practice-line svg+svg {margin-left:1mm;}
+.topics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm;margin-top:3mm;}
+.topic {padding:4mm;}
+.topic:nth-child(2) {background:#fff6e2;}
+.topic:nth-child(3) {background:#f0f5ff;}
+.topic:nth-child(4) {background:#fbf2fc;}
+.topic a {min-height:9.9mm;font-size:12pt;line-height:1.25;gap:1.8mm;}
+.topic b {white-space:nowrap;font-size:11pt;}
+.topic a+a {border-top:.2mm solid #2d694a28;}

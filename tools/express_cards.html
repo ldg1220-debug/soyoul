@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<link rel="icon" href="../prototype/assets/logo.svg">
+<title>소율이랑 · 내 마음 카드</title>
+<link rel="stylesheet" href="../prototype/style.css">
+<style>
+  @page {size:A4; margin:0;}
+  html {background:#dee9e8;}
+  body {margin:0; padding:0; background:none; color:#263b39; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+  body::before,body::after {content:none;}
+  .sheet {
+    break-after:page; background:white; margin:0 auto; width:210mm; height:296mm;
+    padding:12mm 13mm; display:flex; flex-direction:column; gap:4mm; line-height:1.28;
+  }
+  .sheet:last-child {break-after:auto;}
+  .line-top,footer {display:flex; justify-content:space-between; align-items:center; font-size:13pt; color:#426460;}
+  .line-top span:first-child::before {
+    content:''; display:inline-block; margin-right:14mm;
+    width:4mm; height:4mm; background:#ffb841; border-radius:50%; box-shadow:5mm 0 #fa8986,10mm 0 #63beac;
+  }
+  h1 {font-size:28pt; line-height:1.15; color:#924059; text-align:left;}
+  h1 small {font-size:16pt; color:#16665d; margin-left:5mm;}
+  .grid {
+    display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:65mm;
+    border-right:1px dashed #789590; border-bottom:1px dashed #789590;
+  }
+  .outline {border-left:1px dashed #789590; border-top:1px dashed #789590; padding:2.5mm;}
+  .cue {
+    border-radius:6mm; border:1mm solid #b0d6cb; display:flex; flex-direction:column;
+    justify-content:center; align-items:center; gap:2mm; height:100%; width:100%; font-size:20pt;
+  }
+  .forest-cue {width:33mm; height:33mm;}
+  .guide {padding:3mm 5mm; font-size:13.4pt; line-height:1.42; background:#fff5d9; border-radius:4mm;}
+  footer {font-size:11.8pt; margin-top:auto; border-top:1px solid #b0d6cb; padding-top:3mm;}
+  .strip-title { color:#156055; font-size:19pt; text-align:left; margin-top:3mm; }
+  .places { display:grid; grid-template-columns:1fr 1fr; }
+  .places div { border:.7mm solid #72bcae; border-radius:5mm; height:66mm;
+    display:grid; place-content:center; gap:3mm; color:#226458; background:#f4fbf8; font-size:20pt; }
+  .places div+div { border-color:#ddb36e; color:#73512c; background:#fffaf0; }
+  .places small { font-size:14pt; }
+  .example { display:grid; grid-template-columns:1fr 14mm 1fr; text-align:center; align-items:center; }
+  .example>svg { width:8mm; margin:auto; }
+  .example div { border:.7mm solid #94cfc5; border-radius:5mm; padding:3mm; font-size:17pt; }
+  .example .forest-cue { display:block; margin:auto; width:25mm; height:25mm; }
+  .response { align-self:flex-end; color:#5f3f18; background:#ffefc4; padding:4mm 7mm;
+    border-radius:7mm 7mm 1mm 7mm; font-size:17pt; }
+  .response small { margin-right:4mm; font-size:12pt; }
+  .pair-sheet .guide { line-height:1.52; background:#e9f6f2; }
+  @media screen {.sheet {margin-block:4mm; box-shadow:0 4mm 7mm #30514612;}}
+</style>
+<body>
+<main></main>
+<script src="../prototype/forest-art.js"></script>
+<script src="../prototype/express.js"></script>
+<script>
+const pages=[
+  ['지금 필요한 것', '익숙한 그림 두 장부터 나란히 놓아 주세요. 아이가 말하거나 손짓하면 그 뜻을 받아 주세요. 그만하고 싶다는 신호가 오면 활동을 멈춰 주세요.'],
+  ['함께 이야기하기', '아이에게 한 장을 골라 보여 주고 기다려 보세요. 아이가 대답할 때까지 시간을 충분히 주세요. 카드에 없는 말이나 몸짓도 괜찮아요.'],
+];
+document.querySelector('main').innerHTML=pages.map(([title,guide],i)=>`<section class="sheet">
+  <div class="line-top"><span>소율이랑</span><span>대화 · 그림으로 말해요</span></div>
+  <h1>내 마음 카드<small>${title}</small></h1>
+  <div class="grid">${messageCards.slice(i*6,i*6+6).map(([cue,text])=>`<div class="outline">
+    <div class="cue">${forestCue(cue)}<span>${text}</span></div></div>`).join('')}</div>
+  <p class="guide">${guide}</p>
+  <footer><span>그대로 가리키거나 어른이 점선을 따라 잘라 주세요.</span><span>${i+1} / 3</span></footer>
+</section>`).join('');
+const sample=i=>`<div>${forestCue(messageCards[i][0])}${messageCards[i][1]}</div>`;
+document.querySelector('main').insertAdjacentHTML('beforeend',`<section class="sheet pair-sheet">
+  <div class="line-top"><span>소율이랑</span><span>대화 · 그림으로 말해요</span></div>
+  <h1>내 마음 카드<small>두 장을 놓는 자리</small></h1>
+  <h2 class="strip-title">한 장만 골라도 좋아요.</h2>
+  <div class="places">
+    <div>먼저<small>보여 주고 싶은 카드</small></div>
+    <div>한 장 더<small>비워 둬도 돼요.</small></div>
+  </div>
+  <h2 class="strip-title">이렇게 보여 줄 수 있어요.</h2>
+  <div class="example">${sample(4)}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8" stroke="#10685a" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+    ${sample(2)}
+  </div>
+  <p class="response"><small>함께 있는 사람</small>“응, 소리를 끌게. 같이 쉬자.”</p>
+  <p class="guide">앞의 두 쪽을 오려서 쓰거나 그림을 차례로 짚어요. 아이가 고른 표현을 그대로 받아 주세요. 그만하고 싶다는 신호가 오면 바로 멈춰요. 두 번째 카드나 말로 하는 대답을 기다릴 필요는 없어요.</p>
+  <footer><span>앱에서는 대화 화면 위쪽의 하트를 눌러요.</span><span>3 / 3</span></footer>
+</section>`);
+</script>
+</body>
+</html>

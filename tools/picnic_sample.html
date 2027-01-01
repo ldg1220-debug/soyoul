@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff9df">
+<title>소율이랑 · 숲속 소풍</title>
+<style>
+@@CSS@@
+:root {--meadow:url('assets/meadow.webp');}
+body {padding-bottom:14px;}
+header {max-width:740px;}
+#home,#sound {min-width:70px;}
+#rest {margin-left:auto; margin-right:9px;}
+#rest-panel {text-align:center;}
+#rest-panel .pill {margin:14px auto;min-width:175px;}
+#rest-panel .hint {font-size:1.13rem;line-height:1.5;color:var(--ink);margin:14px auto;}
+#rest-panel .primary {min-height:48px;}
+#rest-panel .pill[aria-pressed=true] {background:#d9f4ec;}
+#rest-panel[open] {max-height:94svh;}
+.break-head {display:flex;align-items:center;justify-content:space-between;}
+.break-head h2 {font-size:1.35rem;}
+.break-head .pill {min-width:0!important; margin:0!important;}
+.brand {font-size:1.38rem;}
+.trail {max-width:640px;margin:auto;}
+.trail h1 {font-size:clamp(1.88rem,8vw,3.4rem); color:#186458; margin:6svh auto 20px;}
+.trail nav {display:grid;gap:16px;}
+.trail button {
+  display:grid; gap:12px; align-items:center; grid-template-columns:44% auto;
+  background:white; border-radius:22px; border:2px solid #f5e9c1; padding:9px 11px 9px 9px;
+  box-shadow:var(--shadow); text-align:left; font-size:clamp(1.21rem,5.8vw,1.95rem);
+}
+.trail small {display:block; margin-top:6px; color:#126954; font-size:clamp(1rem,4.6vw,1.4rem);}
+.trail p {font-size:1.1rem; margin-top:24px; color:#685444;}
+.little-line .listen {background:white;}
+#tutorial .demo-line .listen {flex:none;}
+#tutorial[open] {max-height:95svh;}
+@media(max-width:365px) { .brand {font-size:1.1rem;} #rest {margin-right:5px;} }
+@media(min-width:545px) {
+ .trail nav {grid-template-columns:1fr 1fr;}
+ .trail button {grid-template-columns:1fr; text-align:center;}
+}
+@media(max-height:480px) {
+ .trail h1 {font-size:1.5rem; margin:10px auto;}
+ .trail button {gap:7px; font-size:1.25rem;}
+ .trail small {font-size:1rem;}
+ .trail .picnic {max-width:138px;margin:auto;}
+ .trail p {margin:12px auto;}
+}
+</style>
+<header>
+ <div class="brand"><img alt="" src="assets/logo.svg">소율이랑</div>
+ <button id="home" class="pill" hidden>처음으로</button>
+ <button class="pill" id="rest" aria-haspopup="dialog">쉬기</button>
+ <button class="pill" id="sound" aria-pressed="true">소리 켜짐</button>
+</header>
+<main id="app"></main>
+<p id="notice" role="status"></p>
+<dialog id="rest-panel" aria-labelledby="break-title">
+ <div class="break-head"><h2 id="break-title">잠깐 쉬어 가요</h2><form method="dialog"><button class="pill" autofocus>닫기</button></form></div>
+ <p class="hint"></p>
+ <button class="pill slow" aria-pressed="false">천천히 말하기</button>
+ <button class="pill calm-play" aria-pressed="false">움직임 줄이기</button>
+ <form method="dialog"><button class="primary">돌아가기</button></form>
+</dialog>
+@@DIALOG@@
+<script>
+'use strict';
+const app=document.querySelector('#app'),sound=document.querySelector('#sound'),home=document.querySelector('#home');
+const notice=document.querySelector('#notice'),restPanel=document.querySelector('#rest-panel');
+const filters={age:'little'},tutorialLines={};
+let pauseReader,syncReaderEffects,syncReaderSound;
+const bindShoreLinks=()=>{},pauseArcade=()=>{};
+@@SCRIPT@@
+const player=new Audio();
+let tapsOn=true,soundOn=true,voiceRate=1,activeButton,version=0;
+function stopAudio(){
+  version++;
+  player.onended=null;
+  player.pause();
+  notice.textContent='';
+  if(activeButton){
+    activeButton.innerHTML=icon('sound');
+    activeButton.setAttribute('aria-label',activeButton.dataset.listen);
+    activeButton=null;
+  }
+}
+function speak(lines,button){
+  const stopping=button && activeButton===button;
+  stopAudio();
+  if(!soundOn||stopping)return;
+  const turn=version;
+  if(button){
+    activeButton=button;
+    button.innerHTML=icon('stop');
+    button.setAttribute('aria-label','멈추기');
+  }
+  let index=0;
+  function next(){
+    if(turn!==version)return;
+    if(index===lines.length)return stopAudio();
+    player.src=clips[lines[index++]];
+    player.playbackRate=voiceRate;
+    player.onended=next;
+    player.play().catch(()=>{
+      if(turn===version){
+        stopAudio();
+        notice.textContent='소리를 들으려면 스피커 그림을 눌러요.';
+      }
+    });
+  }
+  next();
+}
+// Standalone samples do not mount the full menu's sticky headings.
+function releaseShelf(){}
+function setScreen(atHome){
+  document.querySelector('.brand').hidden=!atHome;
+  home.hidden=atHome;
+}
+function opened(title,idea){
+  restPanel.querySelector('.hint').textContent=idea;
+}
+function showHome(){
+  setScreen(true);
+  opened('','아이와 함께 그림을 골라요. 손가락이나 펜으로 눌러도 돼요.');
+  render(`<section class="trail"><h1 tabindex="-1">숲속 소풍</h1>
+    <nav>${littleMenu.fun.map(g=>`<button class="${g.id}">${picnicCover(g)}
+      <span>${g.title}<small>${g.id==='fruit'?'담아서 같이 먹어요':'문을 열어 봐요'}</small></span></button>`).join('')}</nav>
+    <p>같이 놀고 싶은 그림을 골라요.</p></section>`);
+  littleMenu.fun.forEach(g=>app.querySelector('.'+g.id).onclick=()=>playLittle(g));
+}
+home.innerHTML=icon('home')+'처음으로';
+home.onclick=showHome;
+const pause=document.querySelector('#rest');
+pause.innerHTML=icon('pause')+'쉬기';
+pause.onclick=()=>{
+  stopAudio();
+  document.body.classList.add('resting');
+  restPanel.showModal();
+};
+restPanel.onclose=()=>document.body.classList.remove('resting');
+function updateSound(){
+  tapsOn=soundOn;
+  sound.innerHTML=icon(soundOn?'sound':'mute')+(soundOn?'소리 켜짐':'소리 꺼짐');
+  sound.setAttribute('aria-pressed',soundOn);
+  document.body.classList.toggle('muted',!soundOn);
+}
+sound.onclick=()=>{stopAudio();soundOn=!soundOn;updateSound();};
+const slow=restPanel.querySelector('.slow'),motion=restPanel.querySelector('.calm-play');
+slow.onclick=()=>{
+  voiceRate=voiceRate===1 ? .8 : 1;
+  slow.setAttribute('aria-pressed',voiceRate!==1);
+};
+motion.onclick=()=>motion.setAttribute('aria-pressed',document.body.classList.toggle('calm'));
+updateSound();
+showHome();
+</script>
+<!-- 한국어 합성 음성 Supertone Supertonic 3
+@@OFL@@
+-->
+</html>

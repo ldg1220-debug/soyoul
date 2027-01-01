@@ -1,0 +1,145 @@
+.juice-entry,.juice-cover,.juice-shop,.juice-speech,.juice-ticket,.juice-tray,.juice-actions,.juice-tabs,.juice-finish,.juice-list,.juice-recipe {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.juice-entry {
+  width:min(100%,650px); margin:13px auto; gap:12px; padding:5px 14px 5px 6px; border:4px solid white;
+  color:#63341e; background:#ffebbf; font-size:clamp(1.3rem,5vw,1.8rem); box-shadow:var(--shadow);
+  border-radius:24px; line-height:1.15; text-align:left;
+}
+.juice-entry small { display:block; color:#964331; font-size:.73em; margin-bottom:2px; }
+.juice-entry .icon { margin-left:auto; color:#8f392c; }
+.juice-cover { position:relative; align-items:flex-end; width:31%; height:clamp(66px,14vw,86px); background:#94dfd3; border-radius:17px; overflow:hidden; }
+.juice-cover.theme-1 { background:#ffb5a7; }
+.juice-cover.theme-2 { background:#9adbf6; }
+.juice-cover.theme-3 { background:#b8acee; }
+.juice-cover .juice-guest { height:108%; margin:0 -10% -4% 0; }
+.juice-cover .juice-cup { height:77%; transform:rotate(10deg); }
+.cover-drawing .juice-cover { width:100%; height:100%; }
+.juice-shop { width:min(100%,620px); flex-direction:column; margin:auto; gap:9px; --deep:#166e62; --soft:#e0f6ed; text-align:center; }
+.juice-shop.theme-1 { --deep:#9a3e46; --soft:#ffe2dc; }
+.juice-shop.theme-3 { --deep:#56418b; --soft:#ede8ff; }
+.juice-shop .how-heading { margin:0; }
+.juice-shop h1 { font-size:clamp(1.4rem,5vw,2rem); }
+.juice-shop .pill,.juice-tabs button,.juice-ticket button { padding:6px 12px; font-size:1.08rem; min-height:46px; border-radius:16px; }
+.juice-tabs { width:100%; gap:6px; }
+.juice-tabs button { flex:1; background:white; border:2px solid var(--deep); color:var(--deep); min-height:44px; }
+.juice-tabs [aria-pressed=true] { color:white; background:var(--deep); }
+.juice-guide { width:100%; }
+.juice-speech,.juice-ticket { line-height:1.2; color:var(--deep); font-size:clamp(1.15rem,4.2vw,1.4rem); }
+.juice-speech .listen { flex:none; }
+.juice-ticket { margin:0 auto 7px; border-radius:15px; background:var(--soft); padding:4px 5px; font-size:1.1rem; }
+.juice-ticket button { background:white; min-width:44px; min-height:44px; padding:5px; }
+.juice-ticket .icon { display:block; margin:auto; }
+.juice-recipe { gap:1px; }
+.juice-recipe > * { width:clamp(32px,10vw,47px); aspect-ratio:1; }
+.juice-recipe b { border-radius:50%; background:white; display:grid; place-items:center; font-size:1.4rem; }
+.juice-field { width:100%; position:relative; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.juice-stage { width:100%; aspect-ratio:5 / 3; position:relative; background:linear-gradient(#80d5ed,#fff4c1);
+  border-radius:28px; overflow:hidden; box-shadow:0 0 0 4px #fff,0 7px 0 #9a621e25; }
+.theme-1 .juice-stage { background:linear-gradient(#ffb7a7,#ffefa0); }
+.juice-shop.night .juice-stage { background:linear-gradient(#302962,#7754a4 48%,#efa7a5); }
+.juice-view,.juice-spark { width:100%; height:100%; position:absolute; inset:0; pointer-events:none; }
+.juice-stars,.night .juice-cloud { visibility:hidden; }
+.night .juice-stars { visibility:visible; }
+.night .juice-hills { filter:brightness(.58) hue-rotate(65deg); }
+.night .juice-lights,.night .juice-stars { filter:drop-shadow(0 0 5px #fff089); }
+.juice-stage button { display:flex; justify-content:center; border-radius:25px; position:absolute; align-items:center; }
+.juice-stage button:focus-visible { outline-offset:-4px; }
+.juice-stage .juice-weather { width:16%; min-width:48px; min-height:48px; aspect-ratio:1; right:0; top:8%; z-index:2; }
+.juice-weather svg { width:79%; }
+.juice-friend { width:32%; height:75%; bottom:9%; }
+.pal-0 { left:1%; }
+.pal-1 { right:1%; }
+.juice-friend .juice-guest { width:100%; height:93%; margin-top:-15%; overflow:visible; }
+.juice-friend .juice-cup { position:absolute; width:42%; bottom:15%; rotate:5deg; }
+.juice-friend.pal-1 .juice-cup { rotate:-5deg; }
+.juice-blend { width:31%; height:75%; left:34.5%; bottom:9%; touch-action:none; }
+.juice-blend svg { width:86%; height:81%; margin-bottom:26%; }
+.juice-stage button>span {
+  position:absolute; bottom:0; padding:4px 13px; border-radius:30px; font-size:clamp(1rem,4.4vw,1.45rem);
+  color:#734524; background:#fff7df; line-height:1.1; box-shadow:0 3px 0 #904b3870;
+}
+.juice-stage .is-full>span,.juice-field[data-phase="serve"] .juice-friend>span { background:#006959; color:white; }
+.juice-field[data-phase="serve"] .juice-friend { touch-action:none; }
+.juice-tray { padding:13px 0 3px; gap:2.2%; align-items:stretch; }
+.juice-fruit { border:3px solid white; background:white; border-radius:23%; width:23.3%; max-width:110px; color:#553832;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:clamp(.98rem,4.1vw,1.25rem); line-height:1.18;
+  box-shadow:0 4px 0 #aa6e3633; touch-action:none; padding:2px 0 4px; }
+.juice-fruit:only-of-type,.theme-0 .juice-fruit { width:35%; }
+.juice-fruit[data-fruit="0"] { background:#ffe3df; }
+.juice-fruit[data-fruit="1"] { background:#edeaff; }
+.juice-fruit[data-fruit="2"] { background:#fff1bf; }
+.juice-fruit[data-fruit="3"] { background:#ecf9d2; }
+.juice-fruit svg { width:78%; }
+.juice-description { font-size:1.05rem; color:var(--deep); margin:7px 0 0; }
+.juice-description:empty { display:none; }
+.juice-fruit:disabled,.juice-undo:disabled { opacity:.56; }
+.juice-show,.juice-over,.juice-hint { outline:3px solid transparent; outline-offset:-2px; }
+.juice-shop .juice-show,.juice-shop .juice-over { outline-color:#006352; background-color:#fffbd087; }
+.juice-shop .juice-over { box-shadow:0 0 0 5px #fff; }
+.juice-carry { position:fixed; pointer-events:none; width:clamp(56px,16vw,94px); display:block; z-index:11;
+  filter:drop-shadow(0 5px 4px #5b373566); transform:translate(-50%,-90%); }
+.juice-carry:empty { display:none; }
+.juice-actions,.juice-list { flex-wrap:wrap; }
+.juice-field[data-phase=served] .juice-blend>span { color:#fff; background:var(--deep); }
+
+.juice-actions .juice-end { background:#e8e3ff; color:#523d79; }
+.juice-book[aria-expanded=true] { background:var(--soft); color:var(--deep); }
+.juice-list { background:white; padding:10px; border-radius:20px; }
+.juice-list button { display:grid; width:84px; border-radius:15px; background:#fff4d6; padding:3px; justify-items:center; }
+.juice-list .juice-cup { width:58px; }
+.juice-list span { display:flex; justify-content:center; }
+.juice-list .topping { width:19px; }
+.juice-finish { width:100%; flex-wrap:wrap; gap:16px; }
+.juice-bed { background:radial-gradient(ellipse at bottom,#ab8eb7,#423570 80%); border-radius:28px; color:white; width:100%; position:relative; overflow:hidden; }
+.juice-bed h2 { font-size:clamp(1.3rem,5vw,2rem); margin:5% 2% 0; }
+.juice-bed>svg { position:absolute; left:7%; top:23%; width:14%; }
+.juice-bed .juice-guest { width:39%; }
+.juice-bed>span { position:absolute; inset:71% -8% -32%; border-radius:50%; background:radial-gradient(#ffffdf 17%,transparent 18%) 0 0/40px 40px,#8487da; border-top:13px solid #f0e6fa; }
+.juice-example svg,.demo-board>.juice-cup,.demo-board>.juice-guest { width:clamp(76px,21vw,124px); max-height:23svh; }
+.demo-board .juice-example { display:inline-grid; place-items:center; }
+.juice-shop [hidden] { display:none!important; }
+@media(max-width:420px){
+ .juice-shop { gap:7px; }
+ .juice-shop .pill,.juice-tabs button,.juice-actions .pill { padding:4px 8px; gap:3px; font-size:1rem; }
+ .juice-actions,.juice-ticket,.juice-shop .how-heading { gap:5px; }
+ .juice-shop h1 { font-size:1.32rem; }
+ .juice-stage button>span { padding:4px 9px; }
+ .juice-shop .juice-ticket button { font-size:1rem; }
+}
+@media(max-height:520px) and (min-width:520px){
+ .juice-shop { gap:5px; }
+ .juice-shop .juice-field { display:grid; grid-template-columns:minmax(0,1fr) 21%; gap:9px; }
+ .juice-field:not([data-phase=fill]) .juice-stage { grid-column:1/-1; max-width:410px; margin:auto; }
+ .juice-description { grid-column:1/-1; }
+ .juice-stage { max-width:440px; margin:auto; }
+ .juice-tray { display:grid; grid-template-columns:1fr 1fr; padding:0; gap:5px; align-content:center; }
+ .juice-tray .juice-fruit { width:100%; font-size:.92rem; border-radius:15px; }
+ .juice-fruit svg { width:90%; }
+ .juice-tray .juice-fruit span { display:none; }
+ .juice-tabs button { padding:3px; }
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.calm) .juice-fall { animation:juice-fall .36s ease-out; }
+ body:not(.calm) .juice-pop { animation:juice-pop .8s var(--beat) both; }
+ body:not(.calm) [data-phase=serve] .juice-blend svg { animation:juice-mix .47s ease-out; }
+ body:not(.calm) .sipping .juice-cup { animation:juice-sip 1.2s ease-in-out; }
+ body:not(.calm) .juice-shop .waving { transform-origin:40px 0; animation:juice-wave .36s alternate 4; }
+ body:not(.calm) .juice-bed>span { animation:juice-tuck 1.5s ease-out; }
+ body:not(.calm) .night .juice-stars { animation:juice-lights 2.3s alternate 3; }
+ body:not(.calm) .juice-hint:not(.juice-over,.juice-show,:focus-visible):not(:active) { animation:juice-guide 1.4s 4s 2; }
+}
+@keyframes juice-wave { to { transform:rotate(-18deg); } }
+@keyframes juice-lights { to { translate:0 -7px; opacity:.66; } }
+@keyframes juice-tuck { from { translate:0 48%; } }
+@keyframes juice-fall { from { transform:translateY(-78px); } 60% { transform:translateY(6px); } }
+@keyframes juice-pop { from { translate:0 95px; opacity:0; } }
+@keyframes juice-sip { 45%,65% { transform:translateY(-58%) rotate(-17deg); } }
+@keyframes juice-mix { 0%,32% { transform:rotate(6deg); } 15%,48% { transform:rotate(-6deg); } }
+@keyframes juice-guide { 50% { outline-color:#138679; box-shadow:inset 0 0 0 6px #fff89d; } }
+@media(prefers-reduced-motion:reduce){
+ .juice-hint { outline-color:#518669; }
+}
+body.calm .juice-hint { outline-color:#518669; }
+.juice-field[data-phase=served] .juice-blend>span { padding-inline:6px; }
+.juice-bed .juice-guest { max-height:43svh; }

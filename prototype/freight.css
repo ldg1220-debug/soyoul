@@ -1,0 +1,79 @@
+.study-tools .open-freight { background:#d9f3ff; border:2px solid #71bbd2; color:#13455c; margin-top:3px; }
+.open-freight.suggest-help { outline:3px solid #076b5c; outline-offset:3px; background:#fff4c1; }
+.freight {
+  width:min(96vw,550px); max-width:96vw; max-height:96svh; padding:16px; color:#223c53;
+  --car:#187e7f; --trim:#0e505d; --floor:#d9f5ed; background:#fffaf0;
+  line-height:1.2; font-size:1.15rem; text-align:center; overscroll-behavior:contain;
+}
+.freight.route-1 { --car:#237bc2; --trim:#244979; --floor:#d6ecff; }
+.freight.route-2 { --car:#8560b1; --trim:#483577; --floor:#eae0fc; }
+.freight[open] { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.freight-ticket { border-radius:18px; background:var(--floor); overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+.freight-ticket svg { width:100%; display:block; }
+.freight-ticket span { margin-inline:6px; background:#fff; color:#412f70; padding:3px 11px; border-radius:16px; font-size:1.43rem; }
+.freight .vehicle { transform:translate(var(--x),36px); }
+.freight .axle { transform:rotate(var(--spin)); }
+.freight-yard { container-type:inline-size; align-self:center; }
+.freight-bin { border:2px solid var(--trim); border-radius:19px; display:grid; width:100%; gap:5px; padding:6px 8px 9px; }
+.freight-bin.wagon { background:var(--car); color:white; box-shadow:0 5px 0 var(--trim); }
+.freight-bin.platform { background:#ffdf9d; color:#704111; border-color:#c48733; box-shadow:0 4px 0 #b77823; }
+button.freight-bin { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+button.freight-bin:not(:disabled) .bin-title::after { content:'  ·  눌러요'; }
+button.freight-bin:disabled { opacity:1; cursor:default; }
+.freight-bin.landing { outline:4px solid #ffbf15; outline-offset:2px; }
+.freight-bridge { font-size:1.1rem; margin:11px auto 5px; color:#234764; }
+.wagons { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; gap:12px; position:relative; }
+.wagons:has(.freight-grid + .freight-grid)::after {
+  content:''; position:absolute; left:50%; top:0; height:100%; border-left:2px solid #ffffffae;
+}
+.freight-grid { display:grid; gap:3px; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; width:100%; }
+.wagons .freight-grid { max-width:min(100%,33svh,256px); margin:auto; }
+.wagons:has(.freight-grid + .freight-grid) .freight-grid { max-width:min(100%,30svh,256px); }
+.parcel {
+  border-radius:24%; aspect-ratio:1; padding:2px; background:#fff; position:relative;
+  box-shadow:inset 0 -3px 0 #24426c20;
+}
+.parcel:empty { border:1.5px dashed #24497699; background:#ffffff6b; box-shadow:none; }
+.parcel.new-load::after { content:''; position:absolute; inset:0; border:2px dashed #92590f; border-radius:inherit; }
+.freight .sticker { width:100%; }
+.load-strip .freight-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; }
+.load-strip .parcel { width:min(7.7cqw,4.6svh,40px); }
+.flying-parcel { position:fixed; pointer-events:none; transform:translate(-50%,-65%); width:58px; padding:4px; background:white; border-radius:14px; box-shadow:var(--shadow); }
+.freight-progress { display:grid; gap:4px; padding-top:5px; }
+.freight-sum { color:var(--trim); font-size:clamp(1.34rem,6.2vw,1.75rem); }
+.freight-tip { min-height:2.4em; text-wrap:balance; }
+.freight-controls { display:flex; gap:7px; }
+.freight-controls button { flex:1; padding:4px; font-size:1.07rem; border-radius:17px; }
+.freight-controls button:disabled { background:#eeeae2; color:#726d64; box-shadow:none; }
+.freight-step { background:#04675c; color:white; }
+.freight-controls .freight-jump { display:block; background:#ffe39b; color:#653f18; }
+.freight-jump small {display:block; font-size:.94rem;}
+.freight .freight-controls [hidden],.freight [hidden] { display:none; }
+@media(prefers-reduced-motion:no-preference){
+  body:not(.calm) .freight :is(.vehicle,.axle) { transition:transform .42s ease-out; }
+  body:not(.calm) .freight .arrived .sticker { animation:cargo-arrival .28s ease-out; }
+}
+@keyframes cargo-arrival { from {transform:translateY(-12px) scale(.72);} }
+@media(max-width:380px),(max-height:700px){
+  .freight[open] { padding:10px 12px 13px; gap:7px; font-size:1.03rem; }
+  .freight-bin { padding:4px 6px 5px; }
+  .freight-ticket span { font-size:1.18rem; top:3px; }
+  .freight-controls button { font-size:1rem; }
+  .freight .parcel { padding:1px; }
+  .freight .wagons { gap:10px; }
+  .freight .freight-grid { gap:2px; }
+  .freight .group-head { gap:4px; }
+  .freight .group-head .pill { font-size:1rem; }
+}
+@media(max-height:525px) and (orientation:landscape) and (min-width:540px){
+  .freight[open] { width:min(96vw,850px); grid-template-columns:minmax(0,1fr) 46%; align-items:center; gap:6px 13px; }
+  .freight-yard { grid-area:1/1/5/2; }
+  .freight-ticket span { padding-inline:6px; }
+  .freight-tip { font-size:1rem; }
+  .freight .group-head .pill { padding-inline:6px; }
+  .freight .group-head h2 { font-size:1.2rem; }
+  .freight-controls { gap:4px; }
+  .freight-controls button { font-size:.96rem; padding-inline:2px; }
+  .freight-sum { font-size:1.26rem; }
+  .freight-bin { min-height:53px; }
+}

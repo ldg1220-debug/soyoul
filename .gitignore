@@ -1,0 +1,5 @@
+node_modules/
+dist/
+__pycache__/
+dist-compact/
+.cache-media/

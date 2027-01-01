@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<link rel="icon" href="../prototype/assets/logo.svg">
+<title>소율이랑 · 숲속 친구 극장</title>
+<link rel="stylesheet" href="../prototype/style.css">
+<style>
+  @page { size:A4; margin:0; }
+  html { background:#e0efeb; }
+  @media print { html { background:#fff; } }
+  body { padding:0; background:none; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  body::before, body::after { content:none; }
+  svg { display:block; flex:none; }
+  .sheet {
+    background:white; width:210mm; height:296mm; padding:12mm 14mm;
+    margin:auto; break-after:page; display:flex; flex-direction:column;
+    gap:5mm; color:#213e3a; font-size:14pt; line-height:1.28;
+  }
+  .sheet:last-child { break-after:auto; }
+  .bar,footer,.tag,.ask,.child,.answer,.end,.tools { display:flex; align-items:center; gap:3mm; }
+  .bar,footer,.tools { justify-content:space-between; font-size:12pt; color:#31635f; }
+  .tag::before { content:''; display:block; width:4mm; height:4mm; border-radius:50%; background:#e6ad52; box-shadow:5mm 0 #ed8884,10mm 0 #79bd9c; margin-right:10mm; }
+  h1 { font-size:30pt; color:#154e47; line-height:1.14; }
+  h1 span { font-size:16pt; color:#82532a; margin-left:4mm; }
+  p { margin-top:2mm; }
+  a { color:#095f54; text-decoration:none; }
+  a:focus-visible { outline:3px solid #1568b9; outline-offset:1px; }
+  footer { margin-top:auto; border-top:1px solid #b7d8cf; padding-top:3mm; }
+  .shelf { display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; }
+  .cover { position:relative; display:block; border:1px solid #afcdc1; border-radius:4mm; overflow:hidden; text-align:center; padding:1.6mm; }
+  .cover svg { width:100%; border-radius:3mm; }
+  .cover .name { display:block; padding-block:1.8mm .6mm; font-size:15pt; }
+  .name small { font-size:11pt; color:#726049; margin-left:2mm; }
+  .adult { padding:4.3mm; background:#fff6d8; border-radius:4mm; color:#4e391f; font-size:13pt; }
+  .adult span { color:#8d461f; font-size:14pt; }
+  .adult p { margin-top:1.3mm; }
+  .ask { gap:5mm; padding:3mm; background:#fff5cc; border-radius:5mm; }
+  .ask .forest-art { width:86mm; border-radius:3mm; }
+  .ask div { font-size:20pt; color:#4e351e; }
+  .ask small { display:block; color:#935121; font-size:13pt; margin-bottom:1.6mm; }
+  .tools { padding-inline:1mm; }
+  .tools span { font-size:18pt; color:#165847; }
+  .choices { display:grid; gap:4mm; }
+  .option-card {
+    border:1.8px dashed #74a89a; border-radius:5mm;
+    display:grid; grid-template-columns:1fr 57mm; padding:3mm; gap:4mm; align-items:center;
+    min-height:38mm;
+  }
+  .pair .option-card { min-height:54mm; grid-template-columns:1fr 65mm; }
+  .child { font-size:16pt; color:#0c5248; }
+  .pair .child { font-size:18pt; }
+  .forest-cue { width:15mm; height:15mm; }
+  .pair .forest-cue { width:18mm; height:18mm; }
+  .answer { color:#5b3f20; line-height:1.31; font-size:13pt; gap:2mm; margin-top:2.3mm; }
+  .answer span { background:#fff0c7; border-radius:4mm; padding:1mm 2mm; flex:none; }
+  .answer-pic { position:relative; }
+  .answer-pic .forest-art { width:100%; border-radius:3mm; }
+  .forward-link {
+    position:absolute; bottom:-1.3mm; right:-1mm; font-size:11pt; background:#126158;
+    border-radius:6mm; padding:1.5mm 3mm; color:white; border:2px solid white;
+  }
+  .end { justify-content:center; text-align:center; color:#21536c; border-radius:6mm; background:#e8f6fc; padding:1mm 2mm; font-size:15pt; }
+  .end svg { width:10mm; height:10mm; }
+  .activity { gap:3.45mm; }
+  .activity .adult { margin-top:auto; }
+  .activity footer { margin-top:0; }
+  @media screen { .sheet { margin-block:6mm; box-shadow:0 6px 22px #28665821; } }
+</style>
+<body>
+<main></main>
+<script src="../prototype/forest-lines.js"></script>
+<script src="../prototype/forest-art.js"></script>
+<script>
+const rangeOf = n=>Array.from({length:n},(_,i)=>i);
+const stories=['little',0,1,2].flatMap(age=>forestStories[age]);
+const sheets=[];
+for(const story of stories) {
+  sheets.push({story,key:'start',before:''});
+  for(const [,,,pose,key] of story.start[1]) if(key) sheets.push({story,key,before:pose});
+}
+const number=(story,key='start')=>3+sheets.findIndex(s=>s.story===story && s.key===key);
+const topLine=section=>`<div class="bar"><span class="tag">소율이랑　·　숲속 친구 극장</span>${section}</div>`;
+const covers=[0,1].map(i=>`<section id="shelf${i}" class="sheet">
+  ${topLine(`<a href="#shelf${1-i}">${i?'‹　앞의 열두 이야기':'다음 열두 이야기　›'}</a>`)}
+  <div><h1>어떤 이야기를 해 볼까?</h1>
+    <p>나는 토끼 토리, 친구는 곰 보리예요. 마음에 드는 그림을 골라요.</p></div>
+  <nav class="shelf">${stories.slice(i*12,i*12+12).map(story=>`<a class="cover" href="#p${number(story)}">
+    ${forestPicture(story)}<span class="name">${story.title}<small>${number(story)}쪽</small></span></a>`).join('')}</nav>
+  <div class="adult"><span>함께 읽는 어른에게</span>
+    <p>보리의 말을 읽고 기다려 주세요. 아이가 가리키거나 몸짓을 하면 그에 맞게 답해 주세요. 다른 말을 하거나 대답하지 않아도 괜찮아요. 멈추고 싶어 하면 바로 쉬어요.</p></div>
+  <footer>화면에서는 그림을 누르고, 종이에서는 쪽수를 찾아요.<span>${i+1} / ${sheets.length+2}</span></footer>
+</section>`).join('');
+function sheet({story,key,before},n) {
+  const page=n+3;
+  const [line,options]=story[key];
+  const row=([cue,me,reply,pose,next])=>`<article class="option-card">
+    <div><div class="child">${forestCue(cue)}${me}</div>
+    <div class="answer"><span>보리</span>${reply}</div></div>
+    <div class="answer-pic">${forestPicture(story,pose)}
+      ${next?`<a class="forward-link" href="#p${number(story,next)}">이어서　${number(story,next)}쪽 ›</a>`:''}</div>
+  </article>`;
+  return `<section class="sheet activity" id="p${page}">
+    ${topLine(`<a href="#shelf${Math.floor(stories.indexOf(story)/12)}">‹　그림으로 고르기</a>`)}
+    <h1>${story.title}${key!=='start'?'<span>이어지는 이야기</span>':''}</h1>
+    <div class="ask">${forestPicture(story,before)}<div><small>친구 · 보리</small>${line}</div></div>
+    <div class="tools"><span>내 마음은?</span>말하거나 그림을 짚어 봐요.</div>
+    <div class="choices ${options.length===2?'pair':''}">${options.map(row).join('')}</div>
+    <div class="end">${forestCue('rest')}여기까지 할래요.</div>
+    <div class="adult"><span>함께 읽는 어른에게</span><p>${story.idea}</p></div>
+    <footer>${key==='start'?'다른 방법으로 대답해도 괜찮아요.':`<a href="#p${number(story)}">‹　${number(story)}쪽으로 돌아가기</a>`}
+      <span>${page} / ${sheets.length+2}</span></footer>
+  </section>`;
+}
+document.querySelector('main').innerHTML=covers+sheets.map(sheet).join('');
+</script>
+</body>
+</html>

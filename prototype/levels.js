@@ -1,0 +1,193 @@
+// Only the set of completed activity/level pairs survives a refresh.
+// No names, ages, attempt counts, dates, wrong answers or drawings are stored.
+const levelNames = ['쉬움', '보통', '도전'];
+const voyage={id:'voyage',title:'별섬 탐험대',mode:'fun'};
+const activities = [...playground.flat(), ...games, ...pondGames, voyage];
+const levelKey = 'soyoul.stars.v1';
+const stars = new Set();
+const starId = (item, level) => item.id + '-' + level;
+const hasStar = (item, level) => stars.has(starId(item, level));
+const starCount = item => levelNames.filter((_, level) => hasStar(item, level)).length;
+const changeLevel = document.querySelector('#change-level');
+let temporaryStars = false;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(levelKey));
+  if (Array.isArray(saved)) {
+    for (const item of activities) levelNames.forEach((_, level) => {
+      const id = starId(item, level);
+      if (saved.includes(id)) stars.add(id);
+    });
+  }
+} catch { temporaryStars = true; }
+
+const missions = {
+  ...Object.fromEntries(courses.map(({id}) => [id, {
+    targets: [3, 4, 5], label: '푼 문제', result: n => `문제 ${n}개를 풀었어요!`,
+  }])),
+  boats: { targets:[2,4,6], label:'띄운 배', result:n=>`종이배 ${n}척을 띄웠어요!` },
+  pondWords: { targets:[3,3,3], label:'낱말 놀이', result: n=>`낱말 문제 ${n}개를 풀었어요!` },
+  picnic: { targets:[3,3,3], label:'간식 놀이', result:n=>`간식 문제 ${n}개를 풀었어요!` },
+  bubbles: { targets: [4, 6, 9], label: '방울', result: n => `방울 ${n}개를 터뜨렸어요!` },
+  bloom: { targets: [3, 6, 10], label: '꾸민 칸', result: n => `꽃밭을 ${n}칸 꾸몄어요!` },
+  cake: { targets: [3, 6, 10], label: '꾸민 칸', result: n => `케이크를 ${n}칸 꾸몄어요!` },
+  pixels: { targets: [4, 9, 16], label: '칠한 칸', result: n => `${n}칸에 색을 칠했어요!` },
+  rocket: { targets: [4, 6, 8], label: '이은 별', result: n => `별 ${n}개를 이었어요!` },
+  voyage: { targets:[3,3,3], label:'밝힌 등대', result:n=>`등대 ${n}곳을 밝혔어요!` },
+  bounce: { targets: [18, 36, 54], label: '깬 벽돌', result: n => `벽돌 ${n}개를 깼어요!` },
+  pairs: { targets: [2, 3, 4], label: '찾은 짝', result: n => `그림 ${n}쌍을 찾았어요!` },
+  sequence: { targets: [2, 3, 4], label: '이은 그림', result: n => `그림 ${n}장을 순서대로 이었어요!` },
+  scene: { targets: [3, 4, 5], label: '찾은 장면', result: n => `장면 ${n}개를 찾았어요!` },
+  phrase: { targets: [3, 4, 5], label: '고른 말', result: n => `알맞은 말 ${n}개를 찾았어요!` },
+  build: { targets: [3, 4, 5], label: '만든 문장', result: n => `문장 ${n}개를 완성했어요!` },
+};
+
+function startActivity(item, age, level) {
+  opened(item.title,item.subject ? subjectIdea(item, level) : playIdeas[item.id] || talkIdea);
+  const mission = missions[item.id];
+  const target = mission.targets[level];
+  const run = { item, age, level, mission, target, count: 0, started: false, won: false, fresh: false };
+  setScreen(false);
+  if (item===voyage) startArcade(run);
+  else if (item.id==='boats') playBoats(run);
+  else if (item.mode === 'fun') startFun(run);
+  else playGame(run);
+}
+
+function levelHeading({ item, level, mission, target, count }) {
+  return `<h1 tabindex="-1">${item.title}</h1>
+    <div class="level-box">
+      <div class="levels" role="group" aria-label="난이도">
+        <span>난이도</span>
+        ${levelNames.map((name, i) => `<button class="level" data-level="${i}" aria-pressed="${level === i}"
+          aria-label="${name}${hasStar(item, i) ? ', 별 받음' : ''}">
+          <span class="medal ${hasStar(item, i) ? 'lit' : ''}">${icon('star')}</span>${name}
+        </button>`).join('')}
+      </div>
+      <div class="mission">
+        <span class="goal-label">${mission.label}</span>
+        <progress aria-label="${mission.label}" value="${count}" max="${target}"></progress>
+        <span class="goal-count" role="status">${count} / ${target}</span>
+      </div>
+    </div>`;
+}
+
+function bindLevels(run) {
+  app.querySelectorAll('.level').forEach((button, level) => {
+    button.onclick = () => {
+      if (level === run.level) return;
+      const switchTo = () => startActivity(run.item, run.age, level);
+      if (!run.started) return switchTo();
+      changeLevel.querySelector('.primary').textContent = levelNames[level] + '으로 바꾸기';
+      changeLevel.returnValue = 'stay';
+      changeLevel.onclose = () => {
+        stopAudio();
+        if (changeLevel.returnValue === 'change') switchTo();
+      };
+      changeLevel.showModal();
+      speak(['level-change']);
+    };
+  });
+}
+
+// A decorated cell counts once. Edits can change the current drawing, but
+// the goal stays achieved after the first time it was reached.
+function showProgress(run, count) {
+  run.started = true;
+  run.count = count;
+  if (run.won && run.item.id!=='rocket') return;
+  const meter = app.querySelector('.mission');
+  meter.querySelector('progress').value = count;
+  const total = meter.querySelector('.goal-count');
+  total.textContent = count + ' / ' + run.target;
+  if (run.won) {
+    // Undoing a segment changes the visible route, never the earned star.
+    total.removeAttribute('aria-label');
+    return;
+  }
+  if (count < run.target) return;
+  run.won = true;
+  run.fresh = !hasStar(run.item, run.level);
+  if (run.fresh) {
+    stars.add(starId(run.item, run.level));
+    try { localStorage.setItem(levelKey, JSON.stringify([...stars])); }
+    catch { temporaryStars = true; }
+    updateAlbum();
+  }
+  const button = app.querySelector('.level[aria-pressed=true]');
+  button.querySelector('.medal').classList.add('lit', 'celebrate');
+  button.setAttribute('aria-label', levelNames[run.level] + ', 별 받음');
+  meter.classList.add('achieved');
+  meter.querySelector('.goal-label').textContent = run.fresh ? '별 받았어요!' : '또 해냈어요!';
+  meter.querySelector('.goal-count').setAttribute('aria-label', run.mission.result(count));
+  return run.fresh ? 'star-new' : 'star-again';
+}
+
+function finishActivity(run) {
+  const { item, age, level, won, fresh, target, count, mission } = run;
+  const nextLevel = won && level < levelNames.length - 1;
+  const summary = won || count ? mission.result(won ? Math.max(count, target) : count) : '다음에도 함께 놀아요!';
+  const celebration = fresh ? '새 별을 받았어요!' : won ? '또 해냈어요!' : '즐겁게 놀았어요!';
+  render(`<section class="game finish activity-result">
+    <h1 tabindex="-1">${celebration}</h1>
+    <div class="achievement">
+      <span>${item.title} · ${levelNames[level]}</span>
+      <div class="level-stars">${levelNames.map((name, i) => `<div class="${i === level ? 'current' : ''}">
+        <span class="medal ${hasStar(item,i) ? 'lit' : ''} ${i === level && won ? 'celebrate' : ''}"
+          role="img" aria-label="${hasStar(item,i) ? '별 받음' : '빈 별'}">${icon('star')}</span>${name}</div>`).join('')}</div>
+      <p>${summary}</p>
+      ${run.arcScore!==undefined?`<p>${item===voyage?'모은 반짝이 '+run.arcScore+'개':run.arcScore+'점'}</p>`:''}
+      ${reward()}
+    </div>
+    ${item.subject ? familyNote(run) : ''}
+    ${run.review?.size ? `<button class="secondary revisit">${icon('replay')}다시 볼 문제 ${run.review.size}개 풀기</button>` : ''}
+    ${item.pondPage!==undefined ? '<button class="secondary back-pond">'+icon('fun')+'연못 놀이터</button>' : ''}
+    ${nextLevel ? `<button class="primary harder">${levelNames[level+1]} 단계 해 보기 ${icon('next')}</button>` : ''}
+    <button class="${nextLevel ? 'secondary' : 'primary'} again">${icon('replay')}${run.review?'다른 문제 풀기':'한 번 더'}</button>
+    <button class="secondary more">${icon('home')}${filters.mode === 'tale' ? '다른 동화' : filters.mode==='learn'?'다른 배움':'다른 놀이'}</button>
+  </section>`);
+  if (run.review?.size) app.querySelector('.revisit').onclick = () => {
+    const practice = [...run.review];
+    const again = { item, age, level, mission, count: 0, target: practice.length,
+      started: false, won: false, fresh: false };
+    if (item.subject) playCourse(again, spreadChoices(practice.map(r=>({...r,choices:shuffled(r.choices)}))));
+    else playGame(again,practice);
+  };
+  if (item.pondPage!==undefined) app.querySelector('.back-pond').onclick=()=>openPond(age);
+  if (nextLevel) app.querySelector('.harder').onclick = () => startActivity(item, age, level + 1);
+  app.querySelector('.again').onclick = () => startActivity(item, age, level);
+  if (item.id==='sequence') bindSequenceReplay(run);
+  app.querySelector('.more').onclick = () => showHome();
+  speak(['say-finish']);
+}
+
+function openCollection(view) {
+  stopAudio();
+  const chart = collection.querySelector('.stars-panel');
+  const stickers = collection.querySelector('.stickers-panel');
+  const switches = collection.querySelectorAll('.album-switch button');
+  function choose(name) {
+    chart.hidden = name !== 'stars';
+    stickers.hidden = name !== 'stickers';
+    switches.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name));
+  }
+  switches.forEach(b => { b.onclick = () => choose(b.dataset.view); });
+  chart.innerHTML = `<p>${stars.size ? '별 ' + stars.size + '개를 모았어요!' : '목표를 채우면 별이 생겨요!'}</p>
+    ${temporaryStars ? '<small>별은 이 창을 닫을 때까지만 보여요.</small>' : ''}
+    <div class="star-table">
+      <div class="star-row legend"><span>놀이와 배움</span>${levelNames.map(name => `<span>${name}</span>`).join('')}</div>
+      ${activities.map(item => `<div class="star-row">
+        <span>${item===voyage ? sticker(11) : item.pondPage!==undefined ? pondPicture(item.pondPage) : item.mode === 'fun' || item.subject ? artwork(item) : picture(item)}${item.title}</span>
+        ${levelNames.map((name, level) => `<span class="medal ${hasStar(item,level) ? 'lit' : ''}" role="img"
+          aria-label="${name} ${hasStar(item,level) ? '별 받음' : '빈 별'}">${icon('star')}</span>`).join('')}
+      </div>`).join('')}
+    </div>`;
+  stickers.querySelector('.book').innerHTML = stickerIds.map(id => earned.has(id) ? sticker(id)
+    : '<span aria-label="빈 자리" class="empty">?</span>').join('');
+  stickers.querySelector('p').textContent = earned.size === stickerNames.length
+    ? '모든 스티커를 모았어요!' : `스티커 ${earned.size}개를 모았어요. 놀이를 마치면 하나씩 생겨요.`;
+  choose(view);
+  collection.showModal();
+  collection.scrollTop = 0;
+  collection.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+}

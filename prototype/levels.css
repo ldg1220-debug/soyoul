@@ -1,0 +1,173 @@
+/* Level controls and personal goals */
+.level-box {
+  width: min(100%, 510px);
+  margin: 12px auto 0;
+  background: #fff;
+  border-radius: 23px;
+  box-shadow: var(--shadow);
+  padding: 7px 10px 12px;
+}
+.levels, .album-switch {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+}
+.levels > span { font-size: 1.1rem; padding-inline: 6px; }
+.level, .album-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 5px;
+  border-radius: 19px;
+  min-height: 46px;
+  color: #534834;
+  background: #f6f3eb;
+  font-size: 1.15rem;
+}
+:is(.level,.album-switch button)[aria-pressed=true] { background: var(--teal); color: white; }
+.medal { display: grid; place-items: center; }
+.medal .icon { width: 1.24em; height: 1.24em; }
+.medal:not(.lit) path { fill: transparent; stroke: currentColor; stroke-width: 1.6; }
+.medal:not(.lit) { color: #9b8e76; }
+.level[aria-pressed=true] .medal:not(.lit) { color: #fff; }
+.mission {
+  margin: 10px 7px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #12685b;
+  line-height: 1.2;
+  font-size: 1.08rem;
+}
+.mission progress {
+  appearance: none;
+  border: 0;
+  background: #e7f1ee;
+  border-radius: 12px;
+  height: 14px;
+  width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.mission progress::-webkit-progress-bar { background: transparent; }
+.mission progress::-webkit-progress-value { background: #25b190; border-radius: 12px; }
+.mission progress::-moz-progress-bar { background: #25b190; border-radius: 12px; }
+.mission.achieved { color: #884f00; }
+.achieved progress::-webkit-progress-value { background: #ffc443; }
+.achieved progress::-moz-progress-bar { background: #ffc443; }
+.library .card { position: relative; }
+.card-stars {
+  display: flex; align-items: center; gap: 4px;
+  position: absolute; right: 12px; top: 12px;
+  background: #fffdf6;
+  box-shadow: 0 1px 7px #5f482d40;
+  color: #71440a;
+  padding: 4px 8px; border-radius: 16px;
+  font-size: 1rem;
+}
+.tiles button.guided {
+  border-color: #ffc324;
+  background: #fff7ca;
+  box-shadow: 0 4px 0 #cf891e;
+}
+.tiles button.guided::before { content: '▼' / ''; color: #986508; font-size: .7em; }
+.game-build .board { grid-template-columns: minmax(0, 560px); }
+.game-build .model { flex-wrap: wrap; }
+.game-build .reveal { font-size: 1.06rem; min-height: 44px; }
+.bloom-room .playfield { grid-template-rows: repeat(var(--grid-rows), minmax(0,1fr)); }
+.play-actions .done.won { background:#ffdb72; color: #583914; }
+.play-actions .done.won .icon { color: #583914; }
+.play-room .prompt { margin-block: 10px; }
+#change-level { text-align: center; }
+#change-level .secondary { min-height: 52px; }
+#change-level button { margin: 15px 0 4px; }
+#change-level p { margin-top: 8px; font-size: 1.1rem; }
+
+/* Keep a short, legible record of what was done, even after all stickers are collected. */
+.game.activity-result { width: min(100%, 460px); margin-top: 3svh; }
+.achievement {
+  margin-top: 15px;
+  padding: 18px;
+  color: #665238;
+  font-size: 1.23rem;
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+.achievement p { color: var(--teal); font-size: 1.42rem; }
+.level-stars {
+  margin: 12px auto;
+  display: flex;
+  max-width: 325px;
+  align-items: center; justify-content: space-around;
+  font-size: 1.05rem;
+}
+.level-stars .icon {
+  width: clamp(44px, 8svh, 76px);
+  height: auto;
+  margin-bottom: 5px;
+}
+.level-stars .medal:not(.lit) path { stroke-width: 1; fill: #f7f2e9; }
+.level-stars .current { color: var(--teal); padding: 8px 14px; border-radius: 18px; background: #e5f8f2; }
+.achievement .reward {
+  background: #fff6db;
+  color: #794d12;
+  font-size: 1.08rem;
+  flex-direction: row;
+  padding: 8px 16px 8px 10px;
+  margin: 14px auto 0;
+  box-shadow: none;
+}
+.achievement .reward .sticker { width: 56px; }
+.activity-result button { min-height: 54px; margin-top: 15px; font-size: 1.28rem; }
+#collection { width: min(480px, 94vw); padding: 18px 20px 24px; max-height: 91svh; }
+#collection .album-switch { margin: 10px 0; }
+#collection .primary { margin-top: 14px; }
+#collection .stars-panel p { margin-bottom: 8px; }
+.star-row {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 16%);
+  align-items: center;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 1.04rem;
+}
+.star-row:nth-child(even) { background: #fffaec; }
+.star-row.legend { font-size: 1rem; color: #6a5643; }
+.star-row > span:first-child { display:flex; gap: 8px; align-items: center; text-align:left; padding-left:5px; }
+.star-row .picture { width: 44px; aspect-ratio: 1.5; border-radius: 8px; flex: none; }
+.star-row .icon { width: 28px; height: 28px; }
+.star-row .medal:not(.lit) path { stroke: #baaf9e; stroke-width: 1.2; }
+@media (prefers-reduced-motion:no-preference) {
+  .medal.celebrate .icon { animation: cheer .65s ease-out; }
+  @keyframes cheer {
+    0% { transform: scale(.7) rotate(-12deg); }
+    45% { transform: scale(1.35) rotate(9deg); }
+    100% { transform: none; }
+  }
+  .mission progress::-webkit-progress-value { transition: width .2s ease; }
+}
+@media (max-width: 500px) {
+  .level-box { padding: 6px 7px 10px; }
+  .level, .levels > span { font-size: 1rem; gap: 3px; }
+  .levels > span { padding-inline: 3px; }
+  .mission { font-size: 1rem; gap: 8px; margin: 9px 6px 0; }
+  .play-room .prompt { font-size: 1.03rem; }
+  .play-room .palette { margin-bottom: 9px; }
+  #collection { padding-inline: 14px; }
+  .star-row, .star-row.legend { font-size: .95rem; }
+  .star-row .picture { width: 36px; }
+}
+@media (max-width: 380px) {
+  .level-box { margin-top: 6px; }
+  .star-row .picture { display:none; }
+  .levels > span { font-size: .92rem; }
+  .card-stars { right:9px; top:9px; }
+  .achievement { padding: 12px; }
+  .level-stars .icon { width: 48px; }
+  .activity-result button { min-height: 48px; margin-top: 11px; }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+}

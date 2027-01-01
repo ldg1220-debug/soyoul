@@ -1,0 +1,31 @@
+.writing-home{max-width:840px;margin:clamp(14px,5svh,54px) auto;}
+.writing-home h1{text-align:center;font-size:clamp(1.75rem,6vw,2.8rem);}
+.practice-groups{display:flex;justify-content:center;gap:7px;margin:16px auto;max-width:500px;}
+.practice-groups .pill{min-height:48px;flex:1;gap:5px;padding:3px 2px;font-size:clamp(1.07rem,4vw,1.45rem);}
+.practice-groups [aria-pressed=true]{color:white;background:#006e62;border-color:#08675a;}
+.practice-groups .fruit-icon{background:#fff;border-radius:50%;padding:2px;width:clamp(30px,8vw,44px);aspect-ratio:1;}
+.writing-home p{font-size:clamp(1.07rem,3.2vw,1.4rem);margin:16px auto;text-align:center;color:#754b2c;}
+.writing-home nav{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.writing-home [data-write]{display:flex;align-items:center;flex-direction:column;border:4px solid white;border-radius:26px;padding:18px 6px;gap:12px;background:#fff;box-shadow:var(--shadow);font-size:clamp(1.3rem,4.8vw,1.85rem);}
+.writing-home [data-write]>:first-child{display:block;aspect-ratio:1;width:min(85%,23svh);flex:none;}
+.writing-home [data-write] small{display:block;color:#106553;font-size:1.07rem;margin-bottom:6px;}
+.writing-home [data-write="1"] small {color:#66419d;}
+.writing-home [data-write="2"] small {color:#864020;}
+.writing-home [data-write] .icon{color:#08776a;}
+.sketch-note>.sticker {width:20%;flex:none;}
+@media(max-width:639px) and (orientation:portrait){
+ .writing-home nav{grid-template-columns:1fr;gap:12px;}
+ .writing-home [data-write]{flex-direction:row;text-align:left;padding:6px 10px;gap:16px;}
+ .writing-home [data-write]>:first-child{width:min(31%,13svh);}
+ .writing-home [data-write] .icon{margin-left:auto;}
+}
+@media(max-height:510px){
+ .writing-home{margin:5px auto;}
+ .writing-home h1 {font-size:1.35rem;margin-block:4px;}
+ .writing-home p{font-size:1rem;margin:7px auto;}
+ .writing-home [data-write]{padding:4px;gap:4px;font-size:1.15rem;}
+ .writing-home [data-write] small{margin-bottom:0;font-size:1rem;}
+ .writing-home [data-write] .icon{display:none;}
+ .writing-home [data-write]>:first-child{width:min(70%,20svh);}
+ .practice-groups{margin:4px auto;}
+}

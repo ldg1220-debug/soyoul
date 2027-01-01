@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소율이랑 · 말끝 들어 보기</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,sans-serif;color:#233744;background:#f9f7f0;margin:0;word-break:keep-all}
+main{width:min(100%,700px);margin:auto;padding:clamp(14px,4vw,32px)}
+h1{font-size:clamp(26px,6vw,36px);letter-spacing:-.045em;margin:0}
+h2{font-size:clamp(22px,5vw,29px);margin:6px 0 10px;line-height:1.45;letter-spacing:-.03em}
+header,.meta,nav,.buttons,.details{display:flex;align-items:center;gap:8px}
+header,.details{justify-content:space-between}
+.logo{color:#076556;font-weight:850;letter-spacing:.025em}
+nav{margin:15px 0}
+button,select{font:inherit;min-height:48px;cursor:pointer;color:inherit;background:#fff;border:1px solid #c2d2d5;border-radius:14px}
+button{font-weight:700;min-width:48px;padding:0 10px}
+select{min-width:0;padding:0 9px;flex:1;text-overflow:ellipsis}
+button:focus-visible,select:focus-visible{outline:3px solid #273480;outline-offset:3px}
+article{border:1px solid #e4e2d9;border-radius:23px;background:white;padding:clamp(14px,4vw,26px);box-shadow:0 5px 15px #53452208}
+.meta{font-size:14px;flex-wrap:wrap;color:#526573}
+.tag{border-radius:9px;background:#e9f5ef;color:#0a594d;padding:3px 10px;font-weight:750}
+code{font-size:13px;overflow-wrap:anywhere}
+.buttons{margin:18px 0 10px;flex-wrap:wrap}
+.buttons button{flex:1 0 90px;display:flex;justify-content:center;align-items:center;gap:7px}
+.buttons button:before{content:"";width:19px;border-top:3px dashed currentColor}
+#after:before{border-top-style:solid}
+#before{background:#e7f3ff;color:#22568b;border-color:#b5d4ef}
+#after{background:#fff0dd;color:#993e0d;border-color:#f0c69b}
+#before[aria-pressed=true]{background:#22568b;color:#fff}
+#after[aria-pressed=true]{background:#993e0d;color:#fff}
+#jumps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#jumps:empty{display:none}
+#jumps button{font-size:14px;min-height:44px;padding:0 9px}
+#range{display:flex;gap:6px;margin-top:14px}
+#range button{flex:1;font-size:15px;padding:0 5px}
+#range [aria-pressed=true]{background:#dfefe9;color:#064f40;border:2px solid #116454}
+#tail-band{position:absolute;top:0;bottom:0;right:0;background:#08675616;border-left:1px dashed #116454}
+#both{background:#116454;color:white;width:100%;border-color:transparent}
+#plot{position:relative;height:clamp(140px,30vw,205px);margin:10px 6px 40px 43px}
+svg{display:block;width:100%;height:100%;overflow:visible}
+path,line{fill:none;vector-effect:non-scaling-stroke}
+path{stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.a{stroke:#22568b;stroke-dasharray:4 4}
+.b{stroke:#bb5019}
+#plot label,#plot span{position:absolute;font-size:12px;color:#51616d;right:calc(100% + 6px);transform:translateY(-50%);white-space:nowrap}
+#plot span{top:calc(100% + 10px);right:0;transform:none}
+#playhead{height:100%;top:0;position:absolute;border-left:2px solid #1a514a}
+#playhead:before{content:"";width:9px;height:9px;position:absolute;top:0;left:-5.5px;border-radius:50%;background:#1a514a}
+#status{font-size:14px;min-height:23px;text-align:center;margin:8px 0 0;color:#116454}
+details{font-size:14px;color:#4b5c64;margin:16px 4px}
+summary{font-weight:750;cursor:pointer;padding:8px 0}
+p{margin:6px 0}
+@media(max-width:360px){.buttons button{padding:0 3px;font-size:15px}.buttons button:before{width:13px}}
+</style>
+<main>
+<header><div class="logo">소율이랑 · 목소리 비교</div><div id="position"></div></header>
+<h1>말끝 들어 보기</h1>
+<nav aria-label="대사 고르기">
+<button id="prev" aria-label="이전 대사">←</button>
+<select id="pick" aria-label="대사"></select>
+<button id="next" aria-label="다음 대사">→</button>
+</nav>
+<div id="jumps" role="group" aria-label="예제로 바로 가기"></div>
+<article>
+<div class="meta"><span class="tag" id="role"></span><span id="shape"></span></div>
+<h2 id="text"></h2>
+<div class="details"><code id="key"></code></div>
+<div id="range" role="group" aria-label="듣는 구간">
+<button id="full" aria-pressed="true">한 문장</button>
+<button id="tail" aria-pressed="false">말끝만</button>
+</div>
+<div class="buttons">
+<button id="before" aria-pressed="false">합성 원본</button>
+<button id="after" aria-pressed="false">앱 목소리</button>
+</div>
+<div id="plot">
+<div id="tail-band" hidden></div>
+<svg viewBox="0 0 600 520" preserveAspectRatio="none" role="img" aria-label="시간에 따른 목소리의 높이. 파란 점선은 원본, 주황 실선은 앱 목소리입니다.">
+<g stroke="#d5e2e6"><line x2="600" y1="100" y2="100"/><line x2="600" y1="200" y2="200"/>
+<line x2="600" y1="300" y2="300"/><line x2="600" y1="400" y2="400"/>
+<line x2="600" y1="500" y2="500"/></g>
+<path class="b"/><path class="a"/></svg>
+<label style="top:19.23%">500 Hz</label><label style="top:38.46%">400 Hz</label>
+<label style="top:57.69%">300 Hz</label><label style="top:76.92%">200 Hz</label>
+<label style="top:96.15%">100 Hz</label>
+<span style="left:0">0초</span><span id="end"></span><div id="playhead" hidden></div>
+</div>
+<button id="both">원본과 앱 목소리 이어 듣기</button>
+<div id="status" role="status">소리를 작게 맞추고 들어 보세요.</div>
+</article>
+<details open>
+<summary>그래프를 읽는 법</summary>
+<p>‘말끝만’을 누르면 마지막으로 음높이가 잡힌 곳에서 약 1.2초 전부터 들어요. 두 소리는 같은 시점에서 시작합니다. 짧은 대사는 처음부터 들릴 수 있어요.</p>
+<p>가로는 재생 시간, 세로는 목소리의 높이입니다. 오른쪽 끝에서 질문과 대답의 말투를 비교해 보세요. 음높이를 추정하기 어려운 부분은 선을 비워 두었습니다.</p>
+<p>두 파일을 같은 재생 속도로 들려줍니다. 원본과 앱 목소리의 음량은 조금 다를 수 있어요. 그래프는 0.01초 간격으로 추정한 값이라 발음이나 자연스러움은 직접 들어 봐야 합니다.</p>
+</details>
+</main>
+<script>
+'use strict';
+const pairs=@@PAIRS@@;
+const el=s=>document.querySelector(s), pick=el('#pick'), audio=new Audio();
+const versions=[el('#before'),el('#after')],both=el('#both'),head=el('#playhead'),statusLine=el('#status');
+const roles={guide:'안내',tori:'토리',bori:'보리'};
+const curves={invite:'권유',curious:'궁금한 질문',prompt:'안내',welcome:'반가움',greet:'인사',cheer:'감탄',reply:'대답'};
+const title=both.textContent;
+let session=0,step=-1,tailOnly=false,from=0;
+pairs.forEach((row,i)=>pick.add(new Option((i+1)+'. '+row.text,i)));
+for(const [key,label] of [['juice-pick','질문'],['juice-0-tori','친구'],['say-retry-c','격려'],
+                         ['garden-place','꽃밭'],['paper-resume','쓰기'],['little-together','소풍']]){
+  const i=pairs.findIndex(row=>row.key===key);
+  if(i<0)continue;
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=()=>show(i);
+  el('#jumps').append(b);
+}
+function stop(message=''){
+  session++;
+  audio.onended=audio.onerror=null;
+  audio.pause();
+  step=-1;
+  head.hidden=true;
+  versions.forEach(button=>button.setAttribute('aria-pressed','false'));
+  both.textContent=title;
+  statusLine.textContent=message;
+}
+function show(i){
+  stop('소리를 작게 맞추고 들어 보세요.');
+  pick.selectedIndex=(i+pairs.length)%pairs.length;
+  const row=pairs[pick.selectedIndex];
+  el('#role').textContent=roles[row.speaker]||row.speaker;
+  el('#shape').textContent=row.curve?'말끝 조정 · '+curves[row.curve]:'원래 말끝 유지';
+  el('#text').textContent=row.text;
+  el('#position').textContent=(pick.selectedIndex+1)+' / '+pairs.length;
+  el('#key').textContent=row.key+'.mp3';
+  el('#end').textContent=row.duration.toFixed(2)+'초';
+  setRange(tailOnly);
+  row.clips.forEach(({start,hz},j)=>{
+    let d='';
+    hz.forEach((v,k)=>{
+      if(v)d+=(hz[k-1]?'L':'M')+((start+.01*k)*600/row.duration).toFixed(1)+' '+(600-v);
+    });
+    el(j?'.b':'.a').setAttribute('d',d);
+  });
+}
+function setRange(tail){
+  tailOnly=tail;
+  el('#full').setAttribute('aria-pressed',!tail);
+  el('#tail').setAttribute('aria-pressed',tail);
+  const row=pairs[pick.selectedIndex];
+  // Pitch frames may end before the MP3 does. Share one seek point so the
+  // unvoiced tail and any difference between takes stay audible.
+  const last=Math.max(...row.clips.map(c=>c.start+.01*c.hz.findLastIndex(v=>v!==null)));
+  from=tail?Math.max(0,last-1.2):0;
+  el('#tail-band').hidden=!tail;
+  el('#tail-band').style.left=(100*from/row.duration)+'%';
+  if(tail)statusLine.textContent=from?'두 소리 모두 '+from.toFixed(2)+'초부터 들어요.':'짧은 대사라 처음부터 들어요.';
+}
+for(const b of [el('#full'),el('#tail')])b.onclick=()=>{
+  stop('한 문장을 처음부터 들어요.');
+  setRange(b.id==='tail');
+};
+function play(j,follow=false){
+  stop();
+  const row=pairs[pick.selectedIndex],token=session;
+  step=j;
+  audio.src=row.clips[j].audio;
+  audio.currentTime=from;
+  versions[j].setAttribute('aria-pressed','true');
+  both.textContent='멈추기';
+  statusLine.textContent=versions[j].textContent+' 재생 중';
+  const fail=()=>{if(token===session)stop('재생할 수 없어요. 듣고 싶은 버튼을 다시 눌러 주세요.')};
+  audio.onerror=fail;
+  audio.onended=()=>{if(token===session)follow?play(1):stop('재생을 마쳤어요.')};
+  function tick(){
+    if(token!==session)return;
+    head.style.left=Math.min(100,audio.currentTime/row.duration*100)+'%';
+    requestAnimationFrame(tick);
+  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    head.hidden=false;
+    tick();
+  }
+  audio.play().catch(fail);
+}
+versions.forEach((b,j)=>b.onclick=()=>step===j?stop('멈췄어요.'):play(j));
+both.onclick=()=>step<0?play(0,true):stop('멈췄어요.');
+pick.onchange=()=>show(pick.selectedIndex);
+el('#prev').onclick=()=>show(pick.selectedIndex-1);
+el('#next').onclick=()=>show(pick.selectedIndex+1);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',()=>stop());
+document.addEventListener('keydown',event=>{if(event.key==='Escape')stop()});
+show(Math.max(0,pairs.findIndex(row=>row.key==='juice-pick')));
+</script>
+</html>

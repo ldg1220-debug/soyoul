@@ -1,0 +1,70 @@
+.age-little .group-label h2 { text-align:left; }
+.age-little .group-label { gap:6px; }
+.little-cover {
+  display:flex; justify-content:center; align-items:center; width:100%; aspect-ratio:1.5;
+  background:linear-gradient(#c6f3ff 60%,#bcecc6 60%); border-radius:18px;
+}
+.little-cover .sticker { width:45%; transform:rotate(-7deg); }
+.little-cover .sticker:nth-child(even) { transform:rotate(9deg) translateY(-10%); }
+.little-cover.art-few { background:#6556a0; }
+.little-cover.art-few .sticker { width:30%; }
+.art-fruit, .art-taste { background:linear-gradient(#ffebba 67%,#ffc489 67%); }
+.art-meet,.art-join { background:linear-gradient(#fcdceb 62%,#e0cafa 62%); }
+.little-room { max-width:570px; margin: 20px auto; text-align:center; }
+.little-room h1 { font-size:clamp(2rem,6vw,3rem); margin-bottom:14px; }
+.little-room .picture { aspect-ratio:1.5; border-radius:24px; width:100%; box-shadow:var(--shadow); }
+.little-room nav, .little-size, .little-grid { display:flex; align-items:center; justify-content:center; gap:9px; }
+.little-size button, .little-room nav button, .little-room .skip { min-height:55px; min-width:75px; font-size:1.2rem; }
+.little-room [aria-pressed=true] { background:#d8f4de; outline:4px solid var(--teal); }
+.little-size button[aria-pressed=true] { background:var(--teal); color:white; outline:none; }
+.little-line .prompt { margin:16px auto; font-size:clamp(1.3rem,4vw,1.6rem); }
+.little-room nav { justify-content:space-between; font-size:1.24rem; }
+.little-room nav .forward { background:#ffdf79; color:#493502; }
+.little-room nav .forward .icon { color:inherit; }
+.age-little .card.peek { margin:0; }
+.little-grid { gap:clamp(8px,2.5vw,18px); margin:18px auto; }
+.little-grid :is(.sticker,.abc-picture) { width:100%; aspect-ratio:1; display:block; }
+.little-grid .little-token, .little-option {
+  display:grid; position:relative; flex:1; max-width: min(45vw, 204px);
+  border-radius:22px; padding:7px; background:white; box-shadow:var(--shadow);
+}
+.little-room .little-token { aspect-ratio:1; align-items:center; }
+.little-room .little-token:disabled { opacity:1; }
+.little-token.picked .sticker, .little-token:has(.numbered) .sticker { opacity:.18; }
+.numbered { position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(2.6rem,10vw,5rem); color:#07594e; }
+.little-option { justify-items:center; gap:4px; }
+.little-choice { border-radius:16px; padding:4px; font-size:1.4rem; width:100%; }
+.little-option .listen { margin:4px auto; background:#edf7f5; }
+.little-room .skip { margin:0 auto; }
+.little-room .secondary, .little-room .primary { min-height:58px; margin-top:16px; font-size:1.3rem; }
+@media (max-width: 650px) {
+  .age-little .group-label h2 { font-size:clamp(1.02rem,4.8vw,1.3rem); }
+  .age-little .read { min-width:100px; padding-inline:7px; }
+  .age-little .featured .caption { font-size:clamp(1.02rem,4.5vw,1.25rem); }
+}
+
+/* Keep the two pictures, passing, and stopping on the same screen. */
+@media (max-height:760px) and (orientation:portrait), (max-height:555px) and (orientation:landscape) {
+  body:has(.little-choice) { padding-bottom:7px; }
+  body:has(.little-choice) header { padding-top:5px; }
+  .little-room:has(.little-choice) {
+    display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:10px; margin:8px auto;
+  }
+  .little-room:has(.little-choice) :is(.how-heading,.little-line,.little-grid,.skip) { grid-column:1/-1; margin:0; }
+  .little-room:has(.little-choice) .how-heading { gap:7px; }
+  .little-room:has(.little-choice) h1 { margin:0; font-size:1.55rem; }
+  .little-room:has(.little-choice) .prompt { margin:0; font-size:1.22rem; }
+  .little-room:has(.little-choice) .skip { justify-self:center; }
+  .little-room:has(.little-choice) :is(.skip,.again,.more) { margin:0; min-height:53px; font-size:1.19rem; }
+  .little-room:has(.little-choice) .again[hidden]+.more { grid-column:1/-1; }
+  .little-choice :is(.sticker,.abc-picture) { width:min(100%,22svh); margin:auto; }
+}
+@media (min-width:500px) and (max-height:555px) and (orientation:landscape) {
+  .little-room:has(.little-choice) { max-width:896px; grid-template-columns:1fr 1fr 2.4fr; gap:9px; }
+  .little-room:has(.little-choice) :is(.how-heading,.little-line,.skip,.again[hidden]+.more) { grid-column:1/3; }
+  .little-room:has(.little-choice) .little-grid { grid-column:3; grid-row:1/5; gap:9px; }
+  .little-room:has(.little-choice) h1 { font-size:1.32rem; }
+  .little-room:has(.little-choice) .prompt { font-size:1.13rem; line-height:1.27; }
+  .little-room:has(.little-choice) .more { padding-inline:4px; }
+  .little-choice :is(.sticker,.abc-picture) { width:min(100%,36svh); }
+}

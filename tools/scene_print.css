@@ -1,0 +1,40 @@
+@page {size:A4; margin:0;}
+html,body {padding:0; margin:0; print-color-adjust:exact; color:#2d3444; background:white;}
+body::before,body::after {content:none;}
+.story-paper {
+  --print-ink:#116454; --wash:#e6f7ef;
+  width:210mm; height:296mm; margin:0; padding:10mm 12mm;
+  display:flex; flex-direction:column; justify-content:space-between;
+  break-after:page; text-align:left;
+}
+.story-paper:last-child {break-after:auto;}
+.story-paper .world,.story-paper.world {--print-ink:#5c4187; --wash:#f3ecff;}
+.story-paper .pond-paper,.story-paper.pond-paper {--print-ink:#8a401f; --wash:#fff2db;}
+.story-paper h1 {text-align:left; margin:0; padding:0; font-size:28pt; color:var(--print-ink); line-height:1.12;}
+.story-paper a {text-decoration:none; color:inherit;}
+.story-paper p {margin:0; font-size:13pt;}
+.story-paper .row-title,.story-paper footer,.how-row {
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:12pt; color:var(--print-ink);
+}
+.story-paper .row-title span:first-child::before {
+  content:""; display:inline-block; width:3mm; height:3mm; margin-right:2mm;
+  background:var(--print-ink); border-radius:50%;
+}
+.story-paper footer {font-size:10.6pt; color:#465365;}
+.story-paper .question {
+  border-radius:4mm; padding:3.4mm 4mm; color:var(--print-ink);
+  font-size:14pt; line-height:1.32; background:var(--wash);
+}
+.story-paper .scene-cards {
+  display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4,48mm);
+  border-left:1px dashed #798797; border-top:1px dashed #798797;
+}
+.story-paper .piece {padding:2mm; display:grid; align-items:center; border-right:1px dashed #798797; border-bottom:1px dashed #798797;}
+.story-paper .picture {width:100%; border-radius:3mm; aspect-ratio:1.5;}
+.story-paper .how-row {padding:2mm 5mm; border-block:1px solid var(--wash); font-size:13pt;}
+.story-paper .how-row b {font:17pt Jua;}
+.covers {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3mm;}
+.covers a {display:flex; flex-direction:column; align-items:center; justify-content:space-between; font-size:10.6pt; letter-spacing:-.025em; height:37mm; border-radius:3mm; padding:1.5mm; background:var(--wash);}
+.covers .picture {border-radius:2mm;}
+.covers a small {font-size:9pt; color:var(--print-ink);}

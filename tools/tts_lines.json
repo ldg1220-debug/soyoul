@@ -1,0 +1,338 @@
+[
+  {
+    "id": "juice",
+    "text": "별빛 주스 가게",
+    "sid": 0
+  },
+  {
+    "id": "juice-sleep",
+    "text": "오늘은 여기까지. 잘 자, 토리야. 잘 자, 보리야.",
+    "sid": 0
+  },
+  {
+    "id": "juice-goodnight-tori",
+    "text": "잘 자. 다음에 또 만나.",
+    "sid": 0
+  },
+  {
+    "id": "juice-goodnight-bori",
+    "text": "응, 좋은 꿈 꿔.",
+    "sid": 1
+  },
+  {
+    "id": "juice-pick",
+    "text": "어떤 과일을 넣을까?",
+    "sid": 0
+  },
+  {
+    "id": "juice-first",
+    "text": "과일을 누르거나 믹서에 넣어 봐.",
+    "sid": 0
+  },
+  {
+    "id": "juice-blend",
+    "text": "이제 주스를 만들어 볼까?",
+    "sid": 0
+  },
+  {
+    "id": "juice-share",
+    "text": "누구한테 줄까? 친구를 골라 봐.",
+    "sid": 0
+  },
+  {
+    "id": "juice-give",
+    "text": "친구에게 주스를 건네 봐.",
+    "sid": 0
+  },
+  {
+    "id": "juice-recipe",
+    "text": "그림처럼 담아 볼까? 네가 좋아하는 맛으로 바꿔도 돼.",
+    "sid": 0
+  },
+  {
+    "id": "juice-memory",
+    "text": "과일을 보고 가려 볼까? 언제든 다시 볼 수 있어.",
+    "sid": 0
+  },
+  {
+    "id": "juice-mix",
+    "text": "빙글빙글, 섞어 줘!",
+    "sid": 0
+  },
+  {
+    "id": "juice-ready",
+    "text": "주스가 다 됐어!",
+    "sid": 0
+  },
+  {
+    "id": "juice-done",
+    "text": "새로운 맛을 찾았어!",
+    "sid": 0
+  },
+  {
+    "id": "juice-tori",
+    "text": "토리야, 안녕!",
+    "sid": 0
+  },
+  {
+    "id": "juice-bori",
+    "text": "보리야, 안녕!",
+    "sid": 0
+  },
+  {
+    "id": "juice-night",
+    "text": "어라? 반딧불이가 나왔어!",
+    "sid": 0
+  },
+  {
+    "id": "juice-day",
+    "text": "햇살이 반짝반짝!",
+    "sid": 0
+  },
+  {
+    "id": "juice-undo",
+    "text": "하나 꺼냈어.",
+    "sid": 0
+  },
+  {
+    "id": "juice-menu",
+    "text": "우리가 만든 주스야.",
+    "sid": 0
+  },
+  {
+    "id": "juice-0-tori",
+    "text": "우와, 볼이 딸기처럼 빨개졌어!",
+    "sid": 0
+  },
+  {
+    "id": "juice-0-bori",
+    "text": "딸기 하트가 둥실둥실!",
+    "sid": 1
+  },
+  {
+    "id": "juice-1-tori",
+    "text": "보라색 방울이 퐁퐁 솟아!",
+    "sid": 0
+  },
+  {
+    "id": "juice-1-bori",
+    "text": "톡톡! 블루베리 방울이네!",
+    "sid": 1
+  },
+  {
+    "id": "juice-2-tori",
+    "text": "귤 향기가 솔솔 나!",
+    "sid": 0
+  },
+  {
+    "id": "juice-2-bori",
+    "text": "와, 햇살을 마신 것 같아!",
+    "sid": 1
+  },
+  {
+    "id": "juice-3-tori",
+    "text": "키위 씨가 콕콕 박혔네!",
+    "sid": 0
+  },
+  {
+    "id": "juice-3-bori",
+    "text": "초록 잎이 살랑살랑!",
+    "sid": 1
+  },
+  {
+    "id": "juice-4-tori",
+    "text": "와! 두 가지 맛이 잘 어울려.",
+    "sid": 0
+  },
+  {
+    "id": "juice-4-bori",
+    "text": "두 과일이 만나니까 색이 달라졌어!",
+    "sid": 1
+  },
+  {
+    "id": "juice-5-tori",
+    "text": "알록달록 무지개 맛이야!",
+    "sid": 0
+  },
+  {
+    "id": "juice-5-bori",
+    "text": "하늘에 무지개가 떴어!",
+    "sid": 1
+  },
+  {
+    "id": "juice-6-tori",
+    "text": "네 가지 과일이 별이 됐어!",
+    "sid": 0
+  },
+  {
+    "id": "juice-6-bori",
+    "text": "와! 별이 쏟아져!",
+    "sid": 1
+  },
+  {
+    "id": "juice-match-tori",
+    "text": "내가 고른 과일이 다 들어 있네!",
+    "sid": 0
+  },
+  {
+    "id": "juice-match-bori",
+    "text": "내가 기다리던 주스야. 고마워!",
+    "sid": 1
+  },
+  {
+    "id": "say-correct-b",
+    "text": "잘 찾았어요!",
+    "sid": 0,
+    "seed": 32,
+    "speed": 0.92,
+    "steps": 8
+  },
+  {
+    "id": "say-correct-c",
+    "text": "잘 찾았어요!",
+    "sid": 0,
+    "seed": 244,
+    "speed": 0.9,
+    "steps": 8
+  },
+  {
+    "id": "say-matched-b",
+    "text": "같은 그림을 찾았어요.",
+    "sid": 0,
+    "seed": 111,
+    "speed": 0.87,
+    "steps": 8
+  },
+  {
+    "id": "say-matched-c",
+    "text": "같은 그림을 찾았어요!",
+    "sid": 0,
+    "seed": 244,
+    "speed": 0.9,
+    "steps": 8
+  },
+  {
+    "id": "say-retry-b",
+    "text": "다시 한번 살펴볼까요?",
+    "sid": 0,
+    "seed": 14,
+    "speed": 0.94,
+    "steps": 8
+  },
+  {
+    "id": "say-retry-c",
+    "text": "다시 한 번 살펴볼까요?",
+    "sid": 0,
+    "seed": 32,
+    "speed": 0.92,
+    "steps": 8
+  },
+  {
+    "id": "garden-lift",
+    "text": "옮기고 싶은 그림을 눌러 봐요.",
+    "sid": 0
+  },
+  {
+    "id": "garden-place",
+    "text": "어디에 놓을까요?",
+    "sid": 0
+  },
+  {
+    "id": "garden-walk",
+    "text": "나비랑 꽃을 하나씩 만나 볼까요?",
+    "sid": 0
+  },
+  {
+    "id": "garden-home",
+    "text": "꽃을 모두 만났어요. 고마워요!",
+    "sid": 0
+  },
+  {
+    "id": "write-touch",
+    "text": "펜이나 손가락으로 초록 점부터 따라 써요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-pen",
+    "text": "펜으로만 써요. 손가락으로 쓰려면 펜만을 꺼 주세요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-start",
+    "text": "그림을 보고 한 글자씩 써 봐요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-look",
+    "text": "초록 화살표를 눌러 한 획을 그려요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-hint",
+    "text": "화살표가 가는 길을 살펴봐요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-try",
+    "text": "이제 이 획을 직접 따라 써 볼까요?",
+    "sid": 0
+  },
+  {
+    "id": "paper-resume",
+    "text": "초록 화살표부터 이어서 써요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-undo",
+    "text": "마지막 선을 지웠어요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-redo",
+    "text": "지운 선을 다시 그렸어요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-stars",
+    "text": "노란 별을 하나씩 눌러요. 다음 별 버튼을 눌러도 돼요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-more",
+    "text": "다음 별을 찾아볼까요?",
+    "sid": 0
+  },
+  {
+    "id": "paper-point",
+    "text": "별 한 개를 지웠어요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-again",
+    "text": "별 한 개를 되살렸어요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-joined",
+    "text": "별을 이었어요! 종이에서도 해 볼까요?",
+    "sid": 0
+  },
+  {
+    "id": "paper-next",
+    "text": "다 썼어요. 다음 글자를 눌러 봐요.",
+    "sid": 0
+  },
+  {
+    "id": "paper-done",
+    "text": "낱말을 완성했어요!",
+    "sid": 0
+  },
+  {"id": "little-together", "text": "바구니에 쏙! 같이 먹을까?", "sid": 0},
+  {"id": "little-offer", "text": "친구를 톡 눌러 봐.", "sid": 0},
+  {"id": "little-pick", "text": "누구한테 줄까?", "sid": 0},
+  {"id": "little-refill", "text": "접시에 다시 놓았어.", "sid": 0},
+  {"id": "little-thanks-tori", "text": "와, 고마워!", "sid": 0},
+  {"id": "little-thanks-bori", "text": "냠냠, 맛있다!", "sid": 1},
+  {"id": "little-yum-tori", "text": "한 입에 쏙!", "sid": 0},
+  {"id": "little-yum-bori", "text": "나눠 줘서 고마워!", "sid": 1}
+]
