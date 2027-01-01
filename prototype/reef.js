@@ -1,6 +1,6 @@
 // The side games share the ocean drawings and never change the bubble score.
 const reefLines={
-  "reef-crown": "조개를 톡! 왕관을 꾸며 볼까?",
+  "reef-crown": "진주를 톡! 왕관으로 끌어도 돼.",
   "reef-pairs": "같은 친구 둘을 찾아볼까?",
   "reef-chart": "지도에 나온 모양을 차례로 눌러 봐.",
   "reef-crowned": "우와, 왕관이 반짝반짝해!",
@@ -211,14 +211,13 @@ function bindReef(trigger,run,{leaveRoom,showBubbles}){
 
 // Share the forgiving touch handling with the orchard. Bind before the board
 // is mounted, so parked boards own their handlers, just like the post office.
-function reefInput(board,buttons,targets=[],drop,ignoreTap){
+function reefInput(board,buttons,options={}){
   const ghost=document.createElement('span');
   ghost.className='reef-ghost';
   ghost.hidden=true;
   ghost.setAttribute('aria-hidden','true');
   board.append(ghost);
-  bindPieceInput(board,{buttons,ghost,ignoreTap,targets:b=>b.matches('.reef-pilot')?targets:[],
-    draw:reefSub,drop:(_,target)=>drop(target),lift:stopAudio});
+  bindPieceInput(board,{buttons,ghost,targets:()=>[],lift:stopAudio,...options});
 }
 
 function reefCrown({board,n,help,progress,mark,practice}){
@@ -232,7 +231,13 @@ function reefCrown({board,n,help,progress,mark,practice}){
       ${reefShell()}${reefJewel(id)}</button>`).join('')}</div>`);
   const places=board.querySelectorAll('.reef-gold span');
   const buttons=[...board.querySelectorAll('button')];
-  reefInput(board,buttons);
+  // The whole crown accepts each loose jewel. A drag never removes one.
+  const crown=board.querySelector('.reef-gold');
+  reefInput(board,buttons,{
+    targets:button=>button.ariaPressed==='true'?[]:[crown],
+    draw:(_,i)=>reefJewel(jewels[i]),
+    drop:button=>{if(button.ariaPressed!=='true')button.click();}
+  });
   function guide(){
     help.disabled=buttons.every(b=>b.ariaPressed==='true');
     const next=help.ariaPressed==='true' && buttons.find(b=>b.ariaPressed==='false');
@@ -381,8 +386,11 @@ function reefChart({board,n,help,progress,mark,practice}){
   ports.forEach(b=>b.onclick=()=>move(b));
   // A follow-up tap can land on the submarine covering the last stop.
   // Keep keyboard activation, explicit help, drags and the next port available.
-  reefInput(board,[...ports,pilot],ports,move,
-    button=>{
+  reefInput(board,[...ports,pilot],{
+    targets:button=>button===pilot?ports:[],
+    draw:reefSub,
+    drop:(_,target)=>move(target),
+    ignoreTap:button=>{
       const now=performance.now();
       // During travel the same finger can still hit the port under the pilot.
       const sameStop=button===pilot || points[ports.indexOf(button)]===steps.at(-1);
@@ -390,7 +398,8 @@ function reefChart({board,n,help,progress,mark,practice}){
       // Wait for a pause in the tap sequence, even if it spans several seconds.
       lastPortTap=now;
       return true;
-    });
+    }
+  });
   draw();
 }
 

@@ -49,6 +49,14 @@
 .reef-shells button {flex:1; max-width:26%; height:100%;}
 .reef-shells button[aria-pressed=true] .reef-shell {transform:scaleY(.63); opacity:.85;}
 .reef-shells button[aria-pressed=true] .reef-jewel {opacity:.32;}
+.reef-shells .carrying .reef-jewel {opacity:.22;}
+.reef-ghost .reef-jewel {aspect-ratio:1; height:auto; filter:drop-shadow(0 3px 2px #4a265c55);}
+.reef-board:has(.reef-shells .carrying) .reef-gold {
+  outline:3px dashed white; outline-offset:3px; border-radius:20%;
+}
+.reef-board .reef-gold.receiving {
+  outline:4px solid #fff; background:#ffef9b99; box-shadow:0 0 0 2cqw #ffdc57;
+}
 .reef-shells .reef-jewel {position:absolute; width:51%; height:55%; top:23%;}
 .reef-cards {
   position:absolute; inset:7% 4% 10%; gap:6% 2.5%; display:grid; grid-template-columns:repeat(var(--pairs),minmax(0,1fr));

@@ -43,6 +43,65 @@ def check_hint(p,kind=None):
             assert card.get_attribute('aria-label')==expected
 
 
+def crown_drag(p,kind='touch',action='snap'):
+    """The last jewel goes to its own seat even when aimed at the left edge."""
+    source=p.locator('.reef-shells button').last
+    start=source.bounding_box()
+    end=p.locator('.reef-gold').bounding_box()
+    a=(start['x']+start['width']/2,start['y']+start['height']/2)
+    b=(end['x']-7,end['y']+end['height']/2)
+    if action=='away':
+        b=(end['x'],end['y']+end['height']+52)
+    c=p.context.new_cdp_session(p)
+    def send(phase,pt):
+        x,y=pt
+        if kind=='touch':
+            c.send('Input.dispatchTouchEvent',dict(type='touch'+phase,
+                touchPoints=[] if phase in ('Cancel','End') else [dict(id=1,x=x,y=y)]))
+        else:
+            event={'Start':'Pressed','Move':'Moved','End':'Released'}[phase]
+            c.send('Input.dispatchMouseEvent',dict(type='mouse'+event,x=x,y=y,button='left',
+                buttons=int(phase!='End'),pointerType=kind,clickCount=int(phase!='Move')))
+    def drag():
+        send('Start',a)
+        send('Move',((a[0]+b[0])/2,(a[1]+b[1])/2))
+        send('Move',b)
+    drag()
+    p.wait_for_selector('.reef-ghost .reef-jewel')
+    assert p.locator('.reef-ghost .reef-jewel').inner_html()==source.locator('.reef-jewel').inner_html()
+    if action!='away':
+        p.wait_for_selector('.reef-gold.receiving')
+    else:
+        assert not p.locator('.receiving').count()
+    if action in ('resize','blur'):
+        p.evaluate('name=>window.dispatchEvent(new Event(name))',action)
+    if action in ('pause','practice','level'):
+        p.evaluate('s=>document.querySelector(s).click()',dict(
+            pause='#rest',practice='.reef-try',level='.reef-levels button:last-child')[action])
+    send('Cancel' if action=='cancel' else 'End',b)
+    if action=='pause':
+        p.keyboard.press('Escape')
+    elif action=='practice':
+        p.tap('.reef-return')
+    elif action=='level':
+        p.locator('.reef-levels button').first.tap()
+    def clean():
+        assert not p.locator('.reef-ghost:not([hidden]),.carrying,.piece-held,.receiving').count(),action
+    clean()
+    if action=='snap':
+        assert p.locator('.reef-gold .set').count()==1
+        assert p.locator('.reef-gold span').last.evaluate("el=>el.matches('.set')")
+        assert source.get_attribute('aria-pressed')=='true'
+        drag()
+        send('End',b)
+        clean()
+        assert source.get_attribute('aria-pressed')=='true'
+        source.press('Enter')
+    assert p.locator('.reef-gold .set').count()==0
+    assert not p.locator('.reef-shells [aria-pressed=true]').count()
+    c.detach()
+
+
 def contacts(p,age):
     c=p.context.new_cdp_session(p)
     def center(el):
@@ -52,6 +111,8 @@ def contacts(p,age):
         c.send('Input.dispatchTouchEvent',dict(type='touch'+action,
             touchPoints=[dict(id=i+1,x=x,y=y) for i,(x,y) in enumerate(points)]))
     if age==0:
+        for action in ['away','cancel','resize','blur','pause','practice','level']:
+            crown_drag(p,action=action)
         buttons=p.locator('.reef-shells button')
         a,b=map(center,[buttons.first,buttons.last])
         for action in ['edge','two','wobble','cancel']:
@@ -183,6 +244,7 @@ def check(browser,url,target):
                 layout(p,age,level)
             if age==0:
                 assert p.locator('.reef-shells button').count()==n
+                crown_drag(p,('touch','pen','mouse')[level])
                 p.tap('.reef-help')
                 check_hint(p,'다음 진주')
                 p.tap('.reef-help')
@@ -234,6 +296,8 @@ def check(browser,url,target):
             p.tap('.reef-try')
             assert p.inner_text('.reef-head h1')=='따라 해 보기'
             assert not p.locator('.reef-levels').count()
+            if age==0:
+                crown_drag(p)
             p.tap(['.reef-shells button','.reef-card','.reef-port.reef-cue'][age])
             p.tap('.reef-return')
             p.locator('.reef-levels button').nth((level+1)%3).tap()
