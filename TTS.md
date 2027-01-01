@@ -87,5 +87,5 @@ python tools/tts_make.py --model ./sherpa-onnx-supertonic-3-tts-int8-2026-05-11 
 
 - `sid`는 합성 모델의 기본 화자 번호입니다. 앱의 후처리 화자는 파일 이름과 `role`이 정합니다. 새 키의 기본값은 guide입니다.
 - 끝을 가볍게 올리는 권유라면 `tools/intonation.json`의 invite 배열에 새 ID를 한 번만 넣습니다. 거절이나 안전 안내의 어조는 따로 판단합니다.
-- 소율이랑의 전체 음성 3,215개 중 비교용 70개와 바다 놀이 9개, 수학 9개(`tools/bank_math_lines.json`), 국어·영어 11개(`tools/bank_language_lines.json`)에 대한 합성 설정을 제공합니다. 새 안내만 합성하려면 위 명령에서 `--only` 뒤의 목록을 `paper-resume paper-more paper-done`으로 바꿉니다. 비어 있는 새 출력 폴더를 지정하세요. 전체 3,215개의 합성 원고 일괄 재생성 도구는 포함하지 않습니다.
+- 소율이랑의 전체 음성 3,219개 중 비교용 70개와 바다 놀이 9개, 수학 9개(`tools/bank_math_lines.json`), 국어·영어 11개(`tools/bank_language_lines.json`), 구름 놀이 4개(`tools/cloud_lines.json`)에 대한 합성 설정을 제공합니다. 새 안내만 합성하려면 위 명령에서 `--only` 뒤의 목록을 `paper-resume paper-more paper-done`으로 바꿉니다. 비어 있는 새 출력 폴더를 지정하세요. 전체 3,219개의 합성 원고 일괄 재생성 도구는 포함하지 않습니다.
 - 전체 앱과 함께 쓸 때는 청취한 MP3를 같은 ID의 `prototype/assets/voice`에 넣고 `python3 tools/offline.py`를 실행합니다. 웹 배포판은 `npm run build`를 다시 실행합니다. 비교 시트와 전체 음성 검사는 각각 별도 기준본과 전체 자산이 필요합니다.
