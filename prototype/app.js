@@ -143,7 +143,9 @@ function restControls() {
     button.setAttribute('aria-pressed',value);
   }
   restContinue.hidden=!soundOn || !interruptedSpeech;
-  restNote.textContent=restContinue.hidden?'하던 곳에서 다시 할 수 있어요.':'그냥 돌아가면 소리는 멈춰 있어요.';
+  const route=app.querySelector('.reef-room:not([hidden]) .reef-2');
+  restNote.textContent=!restContinue.hidden?'그냥 돌아가면 소리는 멈춰 있어요.':
+    route?'돌아가면 이어서 해요. 마치면 다음엔 처음부터 해요.':'하던 곳에서 다시 할 수 있어요.';
   const bookOpen=!!app.querySelector('.reader');
   const reading=bookOpen || interruptedSpeech?.readPage;
   restPanel.querySelector('.rest-pace label').textContent=reading?'읽기 속도':'말 속도';

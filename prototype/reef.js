@@ -415,6 +415,12 @@ function reefChart({board,n,help,progress,mark,practice}){
   }
   help.onclick=()=>{
     help.ariaPressed=String(help.ariaPressed!=='true');
+    if(help.ariaPressed==='false'){
+      // Explicitly declining help also clears the current automatic cue.
+      misses=0;
+      map.forEach(b=>b.classList.remove('reef-remind'));
+      stopAudio();
+    }
     draw();
     if(!practice && help.ariaPressed==='true')speak(['reef-light']);
   };

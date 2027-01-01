@@ -235,6 +235,10 @@ def check(browser,url,target):
             p.wait_for_function('!player.paused && player.currentTime>0')
         p.tap('#sound')
         assert p.get_attribute('#sound','aria-pressed')=='false'
+        if age==2 and not sample:
+            p.tap('#rest')
+            assert '처음부터' in p.inner_text('#rest-panel p')
+            p.tap('#rest-panel [value=resume]')
         if target=='source' or sample:
             contacts(p,age)
         for level in range(3):
@@ -288,6 +292,15 @@ def check(browser,url,target):
                     for _ in range(2):
                         p.tap(f'.reef-port[aria-label="{label}"]')
                     assert p.locator('.reef-port.reef-cue').count()==1
+                    check_hint(p,'다음 길')
+                    p.tap('.reef-help')
+                    p.tap('.reef-help')
+                    assert p.get_attribute('.reef-help','aria-pressed')=='false'
+                    check_hint(p)
+                    assert not p.locator('.reef-remind').count()
+                    p.tap(f'.reef-port[aria-label="{label}"]')
+                    check_hint(p)
+                    p.tap(f'.reef-port[aria-label="{label}"]')
                     check_hint(p,'다음 길')
                     assert not p.locator('.reef-port.visited').count()
                     p.tap('.reef-port.reef-cue')
