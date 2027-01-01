@@ -9,7 +9,33 @@ from playwright.sync_api import sync_playwright
 from test_web_build import Quiet,root
 
 
+def check_other_tab(browser,url):
+    # The first page stays open while another tab fills every slot except the duck.
+    with browser.new_context(has_touch=True,reduced_motion='reduce') as context:
+        page=context.new_page()
+        page.set_default_timeout(9000)
+        page.goto(url)
+        page.tap('#sound')
+        page.tap('.card.bubbles')
+        page.locator('.bubble').first.tap()
+        other=context.new_page()
+        other.goto(url)
+        other.evaluate("""localStorage.setItem('soyoul.stickers.v1',
+            JSON.stringify(Array.from({length:11},(_,i)=>i)))""")
+        # Keep the shuffle in original order so a stale draw always repeats apple.
+        page.evaluate('Math.random=()=>0.99')
+        page.tap('.done')
+        assert '오리 스티커' in page.inner_text('.reward'),page.inner_text('.reward')
+        assert sorted(other.evaluate("JSON.parse(localStorage.getItem('soyoul.stickers.v1'))"))==list(range(12))
+        page.reload()
+        page.tap('#album')
+        page.tap('[data-view=stickers]')
+        assert page.locator('.book .sticker').count()==12
+    print(url,'last missing sticker after another tab saved passed',flush=True)
+
+
 def check(browser,url):
+    check_other_tab(browser,url)
     page=browser.new_page(has_touch=True,viewport=dict(width=320,height=568),reduced_motion='reduce')
     page.set_default_timeout(9000)
     errors=[]

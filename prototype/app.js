@@ -436,10 +436,13 @@ const stickerIds = stickerNames.map((_, i) => i);
 const storageKey = 'soyoul.stickers.v1';
 let temporaryStickers=false;
 const earned = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (Array.isArray(saved)) stickerIds.filter(id => saved.includes(id)).forEach(id => earned.add(id));
-} catch { /* Storage can be disabled. Keep the album in memory. */ }
+function mergeSavedStickers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved)) stickerIds.filter(id => saved.includes(id)).forEach(id => earned.add(id));
+  } catch { /* Storage can be disabled. Keep the album in memory. */ }
+}
+mergeSavedStickers();
 
 function sticker(id) {
   if (id === 11) return '<span role="img" aria-label="오리" class="sticker duck"></span>';
@@ -458,6 +461,9 @@ album.onclick = () => openCollection('stars');
 
 // Award one new picture per completed play, regardless of retries or answers.
 function reward() {
+  // Another tab may have earned a sticker since this page opened.
+  // Merge before the draw, retaining any unsaved rewards in this tab.
+  mergeSavedStickers();
   const available = stickerIds.filter(id => !earned.has(id));
   const id = shuffled(available.length ? available : stickerIds)[0];
   earned.add(id);

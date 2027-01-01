@@ -22,6 +22,7 @@ def scripts():
         "const courses=[],playIdeas={},talkIdea='',voyage={},earned=new Set();",
         "function playGame(run){playSequence(run)}",
         "function updateAlbum(){}",
+        "function mergeSavedStickers(){}",
         part('games.js','function shuffled','function utterance'),
         part('study.js','const rangeOf','// Keep exact IDs'),
         part('app.js','function lineRow','// A pointer'),

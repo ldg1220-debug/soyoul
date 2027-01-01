@@ -44,6 +44,46 @@ def crossing(page):
     assert page.get_attribute('.reef-help','aria-pressed')=='true'
 
 
+def muted_route(p):
+    """Keep two stops through rest, then end the route and start fresh."""
+    p.tap('#sound')
+    assert p.get_attribute('#sound','aria-pressed')=='false'
+    p.evaluate("""()=>{
+      window.mediaStarts=0;
+      const play=HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play=function(){
+        window.mediaStarts++;
+        return play.call(this);
+      };
+    }""")
+    p.set_viewport_size(dict(width=320,height=568))
+    p.tap('.reef-entry')
+    p.tap('.reef-help')
+    p.tap('.reef-port.reef-cue')
+    p.tap('#rest')
+    assert not p.is_visible('.rest-continue')
+    assert '처음부터' in p.inner_text('#rest-panel p')
+    p.tap('.rest-motion')
+    assert p.get_attribute('.rest-motion','aria-pressed')=='false'
+    p.tap('#rest-panel [value=resume]')
+    assert p.locator('.reef-port.visited').count()==1
+    p.tap('.reef-port.reef-cue')
+    assert p.evaluate("!document.querySelector('.reef-pilot').getAnimations().length")
+    p.set_viewport_size(dict(width=568,height=320))
+    p.tap('#rest')
+    assert not p.is_visible('.rest-continue')
+    assert '처음부터' in p.inner_text('#rest-panel p')
+    p.tap('#rest-panel [value=resume]')
+    assert p.locator('.reef-port.visited').count()==2
+    assert p.locator('.reef-port.reef-cue').count()==1
+    p.tap('#rest')
+    p.tap('#rest-panel [value=end]')
+    p.tap('.reef-entry')
+    assert p.locator('.reef-port.visited,.reef-port.reef-cue').count()==0
+    assert p.get_attribute('.reef-help','aria-pressed')=='false'
+    assert p.evaluate('window.mediaStarts')==0
+
+
 def check(browser,url,shortcut):
     p=browser.new_page(has_touch=True,viewport=dict(width=390,height=844))
     p.set_default_timeout(4500)
@@ -87,8 +127,13 @@ def check(browser,url,shortcut):
         p.tap('#home')
         assert p.evaluate("document.activeElement.matches('.reef-entry')")
         assert not errors,errors
+    p.emulate_media(reduced_motion='no-preference')
+    p.reload()
+    p.tap('#age-2')
+    muted_route(p)
+    assert not errors,errors
     p.close()
-    print(url,'three direct entries, audio, layout, focus, moving tap and reduced motion passed')
+    print(url,'three direct entries, audio, layout, focus, moving tap, reduced motion and muted rest passed')
 
 
 if __name__=='__main__':
