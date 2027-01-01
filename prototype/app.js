@@ -426,6 +426,7 @@ function render(html, focus = true) {
 const stickerNames = ['사과', '달', '고래', '튤립', '고양이', '거북이', '나비', '별', '판다', '딸기', '기차', '오리'];
 const stickerIds = stickerNames.map((_, i) => i);
 const storageKey = 'soyoul.stickers.v1';
+let temporaryStickers=false;
 const earned = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -439,8 +440,10 @@ function sticker(id) {
 }
 
 function updateAlbum() {
+  const pending=temporaryStars || temporaryStickers;
+  album.classList.toggle('save-pending',pending);
   album.innerHTML = `${icon('star')}<span>내 별</span> ${stars.size}`;
-  album.setAttribute('aria-label', `내 보물함, 별 ${stars.size}개, 스티커 ${earned.size}개`);
+  album.setAttribute('aria-label', `내 보물함, 별 ${stars.size}개, 스티커 ${earned.size}개`+(pending?', 저장 필요':''));
 }
 
 album.onclick = () => openCollection('stars');
@@ -450,7 +453,7 @@ function reward() {
   const available = stickerIds.filter(id => !earned.has(id));
   const id = shuffled(available.length ? available : stickerIds)[0];
   earned.add(id);
-  try { localStorage.setItem(storageKey, JSON.stringify([...earned])); } catch { /* session only */ }
+  temporaryStickers = !saveAwards(storageKey,earned);
   updateAlbum();
   const message = available.length ? `${stickerNames[id]} 스티커를 받았어요!` : '스티커를 모두 모았어요!';
   return `<div class="reward" role="status">${sticker(id)}<span>${message}</span></div>`;

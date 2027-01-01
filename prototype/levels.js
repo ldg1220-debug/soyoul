@@ -19,7 +19,25 @@ try {
       if (saved.includes(id)) stars.add(id);
     });
   }
-} catch { temporaryStars = true; }
+} catch { /* Keep playing. Retry only when there is an award to save. */ }
+
+// A failed write must not replace earlier rewards when storage becomes available.
+// Re-read before writing, including awards already saved from a different tab.
+function saveAwards(key,awards){
+  try {
+    const raw=localStorage.getItem(key);
+    const stored=raw===null?[]:JSON.parse(raw);
+    if(!Array.isArray(stored))return false;
+    const valid=key===levelKey
+      ? activities.flatMap(item=>levelNames.map((_,i)=>starId(item,i)))
+      : stickerIds;
+    const prior=valid.filter(id=>stored.includes(id));
+    const merged=new Set([...awards,...prior]);
+    localStorage.setItem(key,JSON.stringify([...merged]));
+    prior.forEach(id=>awards.add(id));
+    return true;
+  } catch { return false; }
+}
 
 const missions = {
   ...Object.fromEntries(courses.map(({id}) => [id, {
@@ -110,8 +128,7 @@ function showProgress(run, count) {
   run.fresh = !hasStar(run.item, run.level);
   if (run.fresh) {
     stars.add(starId(run.item, run.level));
-    try { localStorage.setItem(levelKey, JSON.stringify([...stars])); }
-    catch { temporaryStars = true; }
+    temporaryStars = !saveAwards(levelKey,stars);
     updateAlbum();
   }
   const button = app.querySelector('.level[aria-pressed=true]');
@@ -161,7 +178,7 @@ function finishActivity(run) {
   speak(['say-finish']);
 }
 
-function openCollection(view) {
+function openCollection(view,retried=false) {
   stopAudio();
   const chart = collection.querySelector('.stars-panel');
   const stickers = collection.querySelector('.stickers-panel');
@@ -173,7 +190,7 @@ function openCollection(view) {
   }
   switches.forEach(b => { b.onclick = () => choose(b.dataset.view); });
   chart.innerHTML = `<p>${stars.size ? '별 ' + stars.size + '개를 모았어요!' : '목표를 채우면 별이 생겨요!'}</p>
-    ${temporaryStars ? '<small>별은 이 창을 닫을 때까지만 보여요.</small>' : ''}
+    ${temporaryStars ? '<small>이 창에서는 새 별을 계속 볼 수 있어요.</small>' : ''}
     <div class="star-table">
       <div class="star-row legend"><span>놀이와 배움</span>${levelNames.map(name => `<span>${name}</span>`).join('')}</div>
       ${activities.map(item => `<div class="star-row">
@@ -186,8 +203,23 @@ function openCollection(view) {
     : '<span aria-label="빈 자리" class="empty">?</span>').join('');
   stickers.querySelector('p').textContent = earned.size === stickerNames.length
     ? '모든 스티커를 모았어요!' : `스티커 ${earned.size}개를 모았어요. 놀이를 마치면 하나씩 생겨요.`;
+  const retry=collection.querySelector('.retry-awards');
+  const note=collection.querySelector('.award-note');
+  const pending=temporaryStars || temporaryStickers;
+  const what=temporaryStars && temporaryStickers?'별과 스티커':temporaryStars?'별':'스티커';
+  note.textContent=pending
+    ? (retried?'아직 저장할 수 없어요. ':'')+'새 '+what+' 저장이 안 됐어요. 창을 닫거나 새로고침하면 사라질 수 있어요.'
+    : retried?'보물함을 저장했어요.':'';
+  retry.hidden=!pending;
+  retry.onclick=()=>{
+    if(temporaryStars)temporaryStars=!saveAwards(levelKey,stars);
+    if(temporaryStickers)temporaryStickers=!saveAwards(storageKey,earned);
+    updateAlbum();
+    openCollection(chart.hidden?'stickers':'stars',true);
+  };
   choose(view);
-  collection.showModal();
+  if(!collection.open)collection.showModal();
   collection.scrollTop = 0;
-  collection.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  const focus=retried && pending?retry:collection.querySelector('[aria-pressed=true]');
+  focus.focus({preventScroll:true});
 }

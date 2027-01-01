@@ -171,3 +171,6 @@
 }
 @media (max-height: 570px) and (orientation: landscape) {
 }
+#album.save-pending::after {content:""; width:10px; height:10px; border-radius:50%; background:#87418a;}
+#collection .award-note:not(:empty) {background:#fff1cd; color:#553814; padding:10px; border-radius:12px; font-size:1rem;}
+#collection .retry-awards:not([hidden]) {display:inline-flex; margin:8px auto; min-height:48px; background:#09695f; color:white;}
