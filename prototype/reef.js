@@ -81,14 +81,34 @@ function reefSub(){
 }
 
 function reefChest(){
-  return `<svg class="reef-chest" viewBox="0 0 110 90" aria-hidden="true">
-    <g stroke="#512e53" stroke-width="4" stroke-linejoin="round" fill="#e88842">
-      <path d="M11 53V29Q11 10 33 10H77Q99 10 99 29V53Z"/>
-      <path d="M19 30V23Q21 16 31 16H80Q91 16 91 29V49H19Z" fill="#803d52"/>
-      <path fill="#ffdd51" d="M9 40Q17 25 28 32Q37 18 50 28Q64 19 70 29Q86 20 99 42Z"/>
-      <path d="M9 41H101L96 81H14Z"/><path d="M25 41V81M85 41V81" stroke="#ffe16d" stroke-width="9"/>
-      <rect x="44" y="42" width="22" height="23" rx="5" fill="#ffcf30"/>
-    </g><circle cx="55" cy="53" r="4" fill="#592854"/></svg>`;
+  // The open frame is the default for static previews and reduced motion.
+  return `<svg class="reef-chest" viewBox="0 0 110 96" aria-hidden="true">
+    <g stroke="#462449" stroke-width="4" stroke-linejoin="round">
+      <g class="reef-lid">
+        <path d="M15 54 10 21Q8 5 25 5H85Q102 5 100 21L95 54Z" fill="#ffb049"/>
+        <path d="M23 48 18 21Q17 14 26 14H84Q93 14 92 21L87 48Z" fill="#49265c"/>
+        <path d="M23 41 21 29Q54 17 89 29L87 41Z" fill="#72336b" stroke="none"/>
+        <path d="M13 45V23M97 45V23" stroke="#ffe78b" stroke-width="3"/>
+      </g>
+      <path d="M5 56 15 43H95L105 56Z" fill="#a55433"/>
+      <g class="reef-loot" fill="#ffcb30" stroke="#ac5424" stroke-width="3">
+        <circle cx="27" cy="49" r="11"/><circle cx="43" cy="45" r="12"/>
+        <circle cx="80" cy="50" r="12"/><circle cx="66" cy="44" r="13"/>
+        <circle cx="52" cy="52" r="13"/>
+        <path d="M21 48Q24 41 30 44M59 42Q63 35 70 38M45 51Q48 44 55 46"
+          stroke="#fff5a2" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M45 12Q46 22 55 23Q46 25 45 34Q43 25 35 23Q43 22 45 12Z" fill="#fff8ad" stroke="none"/>
+      </g>
+      <g class="reef-shut" visibility="hidden">
+        <path d="M5 57V45Q5 24 26 24H84Q105 24 105 45V57Z" fill="#d86a38"/>
+        <path d="M22 56V41Q22 31 30 26M88 56V41Q88 31 80 26" fill="none" stroke="#ffdb63" stroke-width="9"/>
+      </g>
+      <path d="M5 56H105L100 86Q99 91 93 91H17Q11 91 10 86Z" fill="#e87c39"/>
+      <path d="M10 74H100" stroke="#ab4931" stroke-width="3"/>
+      <path d="M21 57 24 89M89 57 86 89" stroke="#ffdc5b" stroke-width="9"/>
+      <rect x="4" y="54" width="102" height="9" rx="4" fill="#ffcd55"/>
+      <rect x="44" y="56" width="22" height="23" rx="6" fill="#ffdc56"/>
+    </g><path d="M55 66V72" stroke="#462449" stroke-width="6" stroke-linecap="round"/></svg>`;
 }
 
 // The host stays mounted behind the activity. Level switches and the short

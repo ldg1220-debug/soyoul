@@ -95,7 +95,7 @@
 .reef-board .reef-port.visited {background:#95e9f2a8; box-shadow:inset 0 0 0 1cqw #c4fff9;}
 .reef-board .reef-pilot {z-index:2; width:20%; filter:drop-shadow(0 1cqw .7cqw #30165773);}
 .reef-board .reef-pilot.carrying {opacity:.35;}
-.reef-chest {visibility:hidden; position:absolute; bottom:2%; width:24%; left:38%; height:22%;}
+.reef-chest {visibility:hidden; position:absolute; bottom:1%; width:28%; left:36%; height:27%;}
 .reef-finished .reef-chest {visibility:visible; filter:drop-shadow(0 0 2cqw #ffe580);}
 @media(prefers-reduced-motion:no-preference) {
   body:not(.calm) .reef-card.revealed .sea-animal,body:not(.calm) .reef-map .next.reef-remind,
@@ -104,7 +104,18 @@
   body:not(.calm) .reef-royal .reef-bob {animation:sea-wave .55s ease-out;}
   body:not(.calm) .reef-pilot {transition:left .42s ease-in-out,top .42s ease-in-out;}
   body:not(.calm) .reef-board.reef-finished .reef-royal {animation:sea-wave .7s ease-in-out;}
-  body:not(.calm) .reef-finished .reef-chest {animation:reef-pop .55s ease-out;}
+  body:not(.calm) :is(.reef-finished,.reef-demo) .reef-shut {transform-origin:50% 56%; animation:reef-unlock .28s ease-in;}
+  body:not(.calm) :is(.reef-finished,.reef-demo) .reef-lid {transform-origin:50% 49%; animation:reef-open .38s .28s ease-out backwards;}
+  body:not(.calm) :is(.reef-finished,.reef-demo) .reef-loot {animation:reef-shine .35s .46s ease-out backwards;}
+}
+@keyframes reef-unlock {
+  from {visibility:visible; transform:scaleY(1);}
+  to {visibility:visible; transform:scaleY(0);}
+}
+@keyframes reef-open {from {transform:scaleY(0);} to {transform:scaleY(1);}}
+@keyframes reef-shine {
+  from {opacity:0; transform:translateY(10%);}
+  to {opacity:1; transform:translateY(0);}
 }
 @keyframes reef-pop {0% {transform:scale(.55);} 70% {transform:scale(1.1);}}
 @media(max-height:720px) {
