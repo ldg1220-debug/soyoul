@@ -233,6 +233,22 @@ def check(browser,url,target):
         assert p.get_attribute('.reef-prompt .listen','aria-label')=='멈추기'
         if target=='source' or sample:
             p.wait_for_function('!player.paused && player.currentTime>0')
+        if target=='source' and age==2:
+            p.tap('.reef-help')
+            p.wait_for_function("player.src.endsWith('reef-light.mp3') && !player.paused && player.currentTime>0.1")
+            p.tap('#rest')
+            assert p.is_visible('.rest-continue')
+            assert '처음부터' in p.inner_text('#rest-panel p')
+            assert p.evaluate('player.paused')
+            paused_at=p.evaluate('player.currentTime')
+            p.tap('.rest-continue')
+            p.wait_for_function('t=>!player.paused && player.currentTime>t',arg=paused_at)
+            p.tap('.reef-help')
+            assert p.evaluate('player.paused && !activeSpeech')
+            check_hint(p)
+            p.tap('#rest')
+            assert not p.is_visible('.rest-continue')
+            p.tap('#rest-panel [value=resume]')
         p.tap('#sound')
         assert p.get_attribute('#sound','aria-pressed')=='false'
         if age==2 and not sample:
