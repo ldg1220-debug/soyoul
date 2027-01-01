@@ -28,8 +28,7 @@ mergeSavedStars();
 // Re-read before writing, including awards already saved from a different tab.
 // Track only new, unsaved draws in this tab. A retry is never a new draw.
 const pendingStickerIds=new Set();
-function saveAwards(key,awards,newSticker){
-  if(newSticker!==undefined)pendingStickerIds.add(newSticker);
+function saveAwards(key,awards){
   try {
     const raw=localStorage.getItem(key);
     const stored=raw===null?[]:JSON.parse(raw);
@@ -57,21 +56,79 @@ function saveAwards(key,awards,newSticker){
   } catch { return false; }
 }
 
+// One read/merge/write at a time across tabs. Collect draws before requesting
+// the lock so several games finished in one turn cannot count a draw twice.
+const awardWrites=new Set();
+let awardTask=null;
+function queueAward(key,newSticker){
+  if(newSticker!==undefined)pendingStickerIds.add(newSticker);
+  awardWrites.add(key);
+  return flushAwards();
+}
+
+async function withAwardLock(write){
+  try {
+    if(!navigator.locks?.request)return write();
+    const options=typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(4000)}:{};
+    await navigator.locks.request('soyoul.awards.v1',options,write);
+  } catch {
+    // A rejected or timed-out lock must not bypass the other tab's write.
+    if(awardWrites.has(levelKey))temporaryStars=true;
+    if(awardWrites.has(storageKey))temporaryStickers=true;
+    awardWrites.clear();
+  }
+}
+
+function flushAwards(){
+  if(awardTask)return awardTask;
+  album.setAttribute('aria-busy','true');
+  const slow=setTimeout(()=>{
+    const reward=app.querySelector('.reward');
+    if(reward && !app.querySelector('.award-recovery')){
+      const status=document.createElement('div');
+      status.className='award-recovery award-saving';
+      status.setAttribute('role','status');
+      status.textContent='보물함에 저장하고 있어요. 잠시만 기다려 주세요.';
+      reward.before(status);
+    }
+  },250);
+  awardTask=withAwardLock(()=>{
+    if(awardWrites.has(levelKey))temporaryStars=!saveAwards(levelKey,stars);
+    if(awardWrites.has(storageKey))temporaryStickers=!saveAwards(storageKey,earned);
+    awardWrites.clear();
+  }).then(()=>{
+    clearTimeout(slow);
+    app.querySelector('.award-saving')?.remove();
+    awardTask=null;
+    // A new award may have arrived while the lock was being released.
+    if(awardWrites.size)return flushAwards();
+    album.removeAttribute('aria-busy');
+    updateAlbum();
+    if(app.querySelector('.reward'))showAwardRetry();
+    if(collection.open && !collection.querySelector('.retry-awards').disabled)
+      openCollection(collection.querySelector('.stars-panel').hidden?'stickers':'stars',false,true);
+  });
+  return awardTask;
+}
+
 function retryAwards(){
-  if(temporaryStars)temporaryStars=!saveAwards(levelKey,stars);
-  if(temporaryStickers)temporaryStickers=!saveAwards(storageKey,earned);
-  updateAlbum();
+  if(temporaryStars)awardWrites.add(levelKey);
+  if(temporaryStickers)awardWrites.add(storageKey);
+  return flushAwards();
 }
 
 function showAwardRetry(){
-  if(!temporaryStars && !temporaryStickers)return;
+  if(awardTask || app.querySelector('.award-recovery') || (!temporaryStars && !temporaryStickers))return;
   const warning=document.createElement('div');
   warning.className='award-recovery';
   warning.innerHTML='<span role="status" tabindex="-1">보물함에 저장되지 않았어요.</span><button type="button" class="pill">다시 저장하기</button>';
   const message=warning.querySelector('span');
   const button=warning.querySelector('button');
-  button.onclick=()=>{
-    retryAwards();
+  button.onclick=async()=>{
+    button.disabled=true;
+    await retryAwards();
+    button.disabled=false;
+    if(!warning.isConnected)return;
     if(temporaryStars || temporaryStickers){
       message.textContent='창을 닫거나 새로고침하기 전에 다시 시도해 주세요.';
     }else{
@@ -172,7 +229,7 @@ function showProgress(run, count) {
   run.fresh = !hasStar(run.item, run.level);
   if (run.fresh) {
     stars.add(starId(run.item, run.level));
-    temporaryStars = !saveAwards(levelKey,stars);
+    queueAward(levelKey);
     updateAlbum();
   }
   const button = app.querySelector('.level[aria-pressed=true]');
@@ -222,8 +279,8 @@ function finishActivity(run) {
   speak(['say-finish']);
 }
 
-function openCollection(view,retried=false) {
-  stopAudio();
+function openCollection(view,retried=false,refresh=false) {
+  if(!refresh)stopAudio();
   // Refresh both views without writing or dropping this tab's pending rewards.
   mergeSavedStars();
   mergeSavedStickers();
@@ -259,11 +316,15 @@ function openCollection(view,retried=false) {
     ? (retried?'아직 저장할 수 없어요. ':'')+'새 '+what+' 저장이 안 됐어요. 창을 닫거나 새로고침하면 사라질 수 있어요.'
     : retried?'보물함을 저장했어요.':'';
   retry.hidden=!pending;
-  retry.onclick=()=>{
-    retryAwards();
+  retry.onclick=async()=>{
+    retry.disabled=true;
+    await retryAwards();
+    retry.disabled=false;
+    if(!collection.open)return;
     openCollection(chart.hidden?'stickers':'stars',true);
   };
   choose(view);
+  if(refresh)return;
   if(!collection.open)collection.showModal();
   collection.scrollTop = 0;
   const focus=retried && pending?retry:collection.querySelector('[aria-pressed=true]');

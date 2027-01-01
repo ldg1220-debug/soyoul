@@ -25,7 +25,7 @@ def build():
 }"""
     # Keep the stars in this tab. A demo must not award or clear real stars.
     levels=part('levels.js','const missions','function openCollection(')
-    levels=levels[:levels.index('    temporaryStars = !saveAwards')] + levels[levels.index('    updateAlbum();'):]
+    levels=levels[:levels.index('    queueAward')] + levels[levels.index('    updateAlbum();'):]
     scripts='\n'.join([
         'const clips='+json.dumps(voices)+';let tapsOn=true;',
         part('app.js','const paths =','home.innerHTML ='),part('app.js','const playIdeas','const talkIdea'),

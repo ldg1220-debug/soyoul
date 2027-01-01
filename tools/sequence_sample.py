@@ -16,7 +16,7 @@ def scripts():
     # Use the real mission, confirmation, feedback and reward functions.
     # Keep the demo's awards separate from the full app and discard on reload.
     def memory_only(code):
-        return '\n'.join(line for line in code.splitlines() if '!saveAwards(' not in line)
+        return '\n'.join(line for line in code.splitlines() if 'queueAward(' not in line)
     return '\n'.join([
         "const sequenceGame={id:'sequence',title:'동화 순서 놀이'};",
         "const courses=[],playIdeas={},talkIdea='',voyage={},earned=new Set();",

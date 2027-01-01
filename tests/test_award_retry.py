@@ -10,6 +10,10 @@ from playwright.sync_api import sync_playwright
 from test_web_build import Quiet,root
 
 
+def settled(page):
+    page.wait_for_function("!document.querySelector('#album').hasAttribute('aria-busy')")
+
+
 def check_other_tab(browser,url):
     # The first page stays open while another tab fills every slot except the duck.
     with browser.new_context(has_touch=True,reduced_motion='reduce',offline=url.startswith('file:')) as context:
@@ -26,6 +30,7 @@ def check_other_tab(browser,url):
         # Keep the shuffle in original order so a stale draw always repeats apple.
         page.evaluate('Math.random=()=>0.99')
         page.tap('.done')
+        settled(page)
         assert '오리 스티커' in page.inner_text('.reward'),page.inner_text('.reward')
         assert sorted(other.evaluate("JSON.parse(localStorage.getItem('soyoul.stickers.v1'))"))==list(range(12))
         page.reload()
@@ -57,16 +62,20 @@ def check_blocked_twins(browser,url):
                 Math.random=()=>0.99;
             }""")
             p.tap('.done')
+            settled(p)
             assert '사과 스티커' in p.inner_text('.reward')
             assert p.is_visible('.award-recovery button') and p.evaluate('saved()') is None
         first.evaluate('blocked=false')
         first.tap('.award-recovery button')
+        settled(first)
         assert second.evaluate('saved()')==[0]
         for _ in range(2):
             second.tap('.award-recovery button')
+            settled(second)
             assert second.evaluate('saved()')==[0]
         second.evaluate('blocked=false')
         second.tap('.award-recovery button')
+        settled(second)
         assert '저장했어요' in second.inner_text('.award-recovery')
         saved=first.evaluate('saved()')
         assert len(saved)==len(set(saved))==2 and 0 in saved,saved
@@ -76,6 +85,7 @@ def check_blocked_twins(browser,url):
         second.locator('.bubble').first.wait_for()
         second.evaluate("document.querySelectorAll('.bubble').forEach(b=>b.click())")
         second.tap('.done')
+        settled(second)
         again=first.evaluate('saved()')
         assert len(again)==len(set(again))==3 and set(saved)<set(again),again
         # The original tab should show the recovered awards before reloading too.
@@ -120,9 +130,11 @@ def check(browser,url):
     page.locator('.bubble').first.wait_for()
     page.evaluate("document.querySelectorAll('.bubble').forEach(b=>b.click())")
     page.tap('.done')
+    settled(page)
     warning=page.locator('.award-recovery')
     assert warning.is_visible() and warning.bounding_box()['y']+warning.bounding_box()['height']<=568
     warning.locator('button').tap()
+    settled(page)
     assert '새로고침' in warning.inner_text()
     page.tap('.more')
     assert page.evaluate('raw()')==[None,None]
@@ -137,6 +149,7 @@ def check(browser,url):
     assert '별과 스티커' in note.inner_text() and retry.is_visible()
     assert page.evaluate("document.querySelector('#collection').scrollWidth<=document.querySelector('#collection').clientWidth+1")
     retry.tap()
+    settled(page)
     assert '아직' in note.inner_text() and page.evaluate('raw()')==[None,None]
     # Another tab has stored valid awards while this one had no space.
     page.evaluate("""()=>{
@@ -145,11 +158,13 @@ def check(browser,url):
         failed.delete(keys[0]);
     }""")
     retry.press('Enter')
+    settled(page)
     assert '스티커' in note.inner_text() and '별' not in note.inner_text()
     stars,stickers=page.evaluate('raw()')
     assert len(stars)==2 and 'bubbles-2' in stars and stickers==[0,1],stars
     page.evaluate('writes.length=0; failed.clear()')
     retry.tap()
+    settled(page)
     assert page.evaluate('writes')==['soyoul.stickers.v1']
     assert not retry.is_visible() and '저장했어요' in note.inner_text()
     assert page.is_visible('.stickers-panel') and page.locator('[data-view=stickers]:focus').count()==1
@@ -176,8 +191,10 @@ def check(browser,url):
     page.tap('.card.bubbles')
     page.locator('.bubble').first.tap()
     page.tap('.done')
+    settled(page)
     page.evaluate('noSpace=false')
     warning.locator('button').tap()
+    settled(page)
     assert '저장했어요' in warning.inner_text() and warning.locator('button').count()==0
     page.reload()
     assert len(page.evaluate("JSON.parse(localStorage.getItem('soyoul.stickers.v1'))"))==1
@@ -189,10 +206,12 @@ def check(browser,url):
     page.tap('.card.bubbles')
     page.locator('.bubble').first.tap()
     page.tap('.done')
+    settled(page)
     page.tap('.more')
     page.tap('#album')
     assert '스티커' in note.inner_text() and '별' not in note.inner_text()
     retry.tap()
+    settled(page)
     page.tap('[data-view=stickers]')
     assert '아직' in note.inner_text() and page.locator('.book .sticker').count()==1
     page.set_viewport_size(dict(width=568,height=320))

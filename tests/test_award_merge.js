@@ -2,7 +2,7 @@ const fs=require('node:fs'), assert=require('node:assert/strict');
 const src=fs.readFileSync('prototype/levels.js','utf8');
 // Use the real merge code with a fresh, isolated store per case.
 const init=Function('localStorage','levelKey','storageKey','stickerIds',
-  src.slice(src.indexOf('const pendingStickerIds'),src.indexOf('function retryAwards'))+';return saveAwards;');
+  src.slice(src.indexOf('const pendingStickerIds'),src.indexOf('const awardWrites'))+';return {saveAwards,pendingStickerIds};');
 const ids=Array.from({length:12},(_,i)=>i);
 // Two draw orders cover both maximum and minimum overlap. A full album
 // has no new slots, and retries must never count as new games.
@@ -13,9 +13,10 @@ for(let other=0;other<=12-initial;other++)
 for(const order of [ids.slice(initial),ids.slice(initial).reverse()]){
   let stored=ids.slice(0,initial), blocked=true;
   const store={getItem:()=>JSON.stringify(stored),setItem(k,v){if(blocked)throw Error('quota');stored=JSON.parse(v)}};
-  const save=init(store,'stars','stickers',ids),earned=new Set(stored);
+  const {saveAwards:save,pendingStickerIds}=init(store,'stars','stickers',ids),earned=new Set(stored);
   for(const id of ids.slice(initial,initial+pending)){
-    earned.add(id);assert.equal(save('stickers',earned,id),false);
+    earned.add(id);pendingStickerIds.add(id);
+    assert.equal(save('stickers',earned),false);
   }
   stored.push(...order.slice(0,other));
   const required=new Set([...stored,...earned]);
