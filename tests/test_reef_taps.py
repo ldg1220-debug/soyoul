@@ -1,0 +1,112 @@
+"""Repeated taps, pause with a second finger and held pens on the reef boards.
+
+Uses Board from test_reef_contacts.py. Every case runs even after a failure.
+"""
+from functools import partial
+from http.server import ThreadingHTTPServer
+from shutil import which
+import sys
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+from test_reef_contacts import Board
+from test_web_build import Quiet, root
+
+
+def mash(make,motion='reduce'):
+    """A run of quick taps on one stop is one answer, however long it lasts."""
+    b=make(2,motion=motion)
+    at=b.center('.reef-port')
+    b.tap(at)
+    seen=set()
+    for _ in range(8):
+        b.page.wait_for_timeout(120)
+        b.tap(at)
+        seen.add(b.chart())
+    return b,seen,{(1,'false')}
+
+
+def mash_moving(make):
+    return mash(make,'no-preference')
+
+
+def asked(make,motion='reduce'):
+    """A separate tap on the submarine after a pause still asks for help."""
+    b=make(2,motion=motion)
+    b.tap(b.center('.reef-port'))
+    b.page.wait_for_timeout(900)
+    b.tap(b.center('.reef-pilot'))
+    return b,b.chart(),(1,'true')
+
+
+def asked_moving(make):
+    return asked(make,'no-preference')
+
+
+def pen(make):
+    """The same double tap and later request with a pen."""
+    b=make(2)
+    at=b.center('.reef-port')
+    def tap():
+        for kind in ('Pressed','Released'):
+            b.cdp.send('Input.dispatchMouseEvent',dict(type='mouse'+kind,x=at[0],y=at[1],button='left',
+                buttons=int(kind=='Pressed'),pointerType='pen',clickCount=1))
+        b.page.wait_for_timeout(50)
+    tap()
+    tap()
+    quick=b.chart()
+    b.page.wait_for_timeout(900)
+    tap()
+    return b,(quick,b.chart()),((1,'false'),(1,'true'))
+
+
+def pause_cancelled(make):
+    """A cancelled second contact does not pause; the next one pauses once."""
+    b=make(0)
+    shell,pause=b.center('.reef-shells button'),b.center('#rest')
+    b.touch('Start',f1=shell)
+    b.touch('Start',f1=shell,f2=pause)
+    b.touch('Cancel')
+    b.page.wait_for_timeout(50)
+    first=b.page.is_visible('#rest-panel')
+    b.touch('Start',f1=shell)
+    b.touch('Start',f1=shell,f2=pause)
+    b.touch('End',f2=pause)
+    b.touch('End')
+    b.page.wait_for_timeout(50)
+    return b,(first,b.page.is_visible('#rest-panel'),b.pearls()),(False,True,[0,0,0])
+
+
+def resume(make):
+    """Nothing held before the pause is left selected, and play goes on."""
+    b=make(0)
+    shell,pause=b.center('.reef-shells button'),b.center('#rest')
+    b.touch('Start',f1=shell)
+    b.touch('Start',f1=shell,f2=pause)
+    b.touch('End',f2=pause)
+    b.touch('End')
+    b.page.keyboard.press('Escape')
+    b.page.wait_for_selector('#rest-panel',state='hidden')
+    held=b.page.locator('.piece-held').count()
+    b.tap(shell)
+    return b,(held,b.pearls(),b.page.is_visible('#rest-panel')),(0,[1,0,0],False)
+
+
+cases=[mash,mash_moving,asked,asked_moving,pen,pause_cancelled,resume]
+
+
+if __name__=='__main__':
+    failed=0
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=root)) as server,sync_playwright() as pw:
+        Thread(target=server.serve_forever,daemon=True).start()
+        browser=pw.chromium.launch(executable_path=which('chromium'))
+        for case in cases:
+            if sys.argv[1:] and case.__name__ not in sys.argv[1:]:
+                continue
+            board,got,want=case(partial(Board,browser,'http://127.0.0.1:%s/'%server.server_port))
+            ok=got==want and not board.errors
+            failed+=not ok
+            print('ok  ' if ok else 'FAIL',case.__name__,'got',got,'want',want,*board.errors,flush=True)
+            board.page.close()
+        browser.close()
+    sys.exit(bool(failed))
