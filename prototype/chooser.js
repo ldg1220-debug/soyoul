@@ -271,14 +271,14 @@ function menuContext(){
 
 function rememberChoice(button){
   chooser.returnTo={context:menuContext(),paired:chooser.paired,id:button.dataset.line,
-    top:button.closest('.cover-pick,.menu-choice').getBoundingClientRect().top};
+    top:button.closest('.cover-pick,.menu-choice,.reef-link').getBoundingClientRect().top};
 }
 
 function restoreChoice(focus){
   const spot=chooser.returnTo;
   chooser.returnTo=null;
   if(!focus || !spot || spot.context!==menuContext() || spot.paired!==chooser.paired)return;
-  const button=[...app.querySelectorAll('.card,.start-pick')].find(b=>b.dataset.line===spot.id);
+  const button=[...app.querySelectorAll('.card,.start-pick,.reef-entry')].find(b=>b.dataset.line===spot.id);
   if(button)locateChoice(button,spot.top);
 }
 
@@ -288,7 +288,7 @@ function locateChoice(button,top){
   button.focus({preventScroll:true});
   // A resume banner may have appeared, or the screen may have rotated.
   // Keep the card and its tools visible below the sticky heading.
-  const box=button.closest('.cover-pick,.menu-choice').getBoundingClientRect();
+  const box=button.closest('.cover-pick,.menu-choice,.reef-link').getBoundingClientRect();
   const label=button.closest('.group')?.querySelector('.group-label');
   const min=(label?.offsetHeight||0)+10;
   const max=innerHeight-box.height-10;

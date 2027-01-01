@@ -558,6 +558,7 @@ function showHome(focus = true) {
       ${subMenu}
       <div id="choices" role="tabpanel" aria-labelledby="age-${age} mode-${mode}">
         ${chooser.paired?'':`${readingLink(age,mode)}
+        ${age!=='little' && mode==='fun'?reefEntry(age):''}
         ${mode==='fun'?juiceEntry(age):''}
         ${age!=='little' && mode==='fun'?voyagePortal():''}
         ${mode==='learn'?boardLinks(age,support)+notebookEntry(age,support):''}
@@ -582,6 +583,11 @@ function showHome(focus = true) {
   if(shop)shop.onclick=()=>openWallet(shop,age);
   const notebook=app.querySelector('.notebook-entry');
   if(notebook)notebook.onclick=()=>openNotebook(age,notebook.dataset.lang);
+  const reefLink=app.querySelector('.reef-entry');
+  if(reefLink)reefLink.onclick=()=>{
+    rememberChoice(reefLink);
+    startActivity(activities.find(item=>item.id==='bubbles'),age,age,true);
+  };
   const juiceLink=app.querySelector('.juice-entry');
   if(juiceLink)juiceLink.onclick=()=>openJuice(age);
   const voyageLink=app.querySelector('.voyage-entry');

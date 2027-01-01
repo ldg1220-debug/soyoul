@@ -19,7 +19,7 @@ const files=[...page.matchAll(script)].map(m=>m[1]).filter(path=>path!=='prototy
 const groups={
   juice:['openJuice','juiceWeather','juiceScenery','bindJuiceDrag','juiceSpark'],
   arcade:['startArcade','islandWalk','islandBlocks','tile'],
-  bubbles:['bubblePlay','seaFloor','showOceanBook','bindReef','reefInput','reefShell','reefJewel','reefSub','reefChest','reefCrown','reefPairs','reefChart'],
+  bubbles:['bubblePlay','seaFloor','showOceanBook','bindReef','reefInput','reefShell','reefJewel','reefChest','reefCrown','reefPairs','reefChart'],
   pixels:['pixelPlay','artReset','pictureWalk','walkBackdrop'],
   rocket:['starPlay','skyBackdrop'],
   cake:['bakeryPlay','cakeBase','showCakeParty','candle'],
@@ -86,8 +86,8 @@ function loadGame(id,run){
   });
 }
 function openJuice(age){loadGame('juice',()=>loadedGames.juice(age));}
-function startActivity(item,age,level){
-  loadGame(['voyage','bounce'].includes(item.id)?'arcade':item.id,()=>beginActivity(item,age,level));
+function startActivity(item,age,level,reef){
+  loadGame(['voyage','bounce'].includes(item.id)?'arcade':item.id,()=>beginActivity(item,age,level,reef));
 }
 `;
 code.set('main',loader+main.join('\n')+"\nwindow.addEventListener('soyoul-recovery',suspendActivity);\nexport {"+shared.join(',')+'};');

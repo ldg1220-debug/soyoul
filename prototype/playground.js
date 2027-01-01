@@ -37,7 +37,8 @@ function startFun(run) {
   else if (id === 'bloom') gardenPlay(area,update,level,run.age);
   else if (id==='cake') bakeryPlay(area,update,run);
   else pixelPlay(area,update,run);
-  speak(voice);
+  if(run.reef)app.querySelector('.reef-enter').click();
+  else speak(voice);
 }
 
 // One short bubble sound per touch, independent of the narration.

@@ -42,11 +42,12 @@ const missions = {
   build: { targets: [3, 4, 5], label: '만든 문장', result: n => `문장 ${n}개를 완성했어요!` },
 };
 
-function startActivity(item, age, level) {
-  opened(item.title,item.subject ? subjectIdea(item, level) : playIdeas[item.id] || talkIdea);
+function startActivity(item, age, level, reef=false) {
+  if(reef)opened(reefGames[age].title,playIdeas.bubbles);
+  else opened(item.title,item.subject ? subjectIdea(item, level) : playIdeas[item.id] || talkIdea);
   const mission = missions[item.id];
   const target = mission.targets[level];
-  const run = { item, age, level, mission, target, count: 0, started: false, won: false, fresh: false };
+  const run = { item, age, level, reef, mission, target, count: 0, started: false, won: false, fresh: false };
   setScreen(false);
   if (item===voyage) startArcade(run);
   else if (item.id==='boats') playBoats(run);

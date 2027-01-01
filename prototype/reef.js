@@ -17,6 +17,17 @@ const reefGames=[
 ];
 const reefMarks=['별','하트','물방울','세모','달','꽃'];
 
+function reefEntry(age){
+  const game=reefGames[age];
+  const art=age===2?reefSub():oceanArt(age===0?3:10);
+  const hint=['조개를 톡톡','같은 친구 찾기','잠수함 길 찾기'][age];
+  return `<div class="reef-link reef-tone-${age}">
+    <button class="reef-entry" data-line="${game.intro}">
+      <span class="reef-bay" aria-hidden="true">${art}</span>
+      <span><small>${hint}</small>${game.title}</span>${icon('next')}
+    </button>${listen(game.intro,game.title+' 놀이 방법')}</div>`;
+}
+
 function reefJewel(n){
   const shapes=[
     'M25 3 32 17 47 19 36 30 38 46 25 39 11 46 14 30 3 19 18 17Z',
