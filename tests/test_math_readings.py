@@ -1,0 +1,54 @@
+"""Exercise the revised math questions, help and answer audio at phone width."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+import json
+import re
+from shutil import which
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+from test_web_build import Quiet,root
+
+
+def check(browser,url):
+    page=browser.new_page(has_touch=True,viewport=dict(width=320,height=568))
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url)
+    page.set_default_timeout(5000)
+    page.tap('#mode-learn')
+    lines=json.loads((root/'tools/bank_math_lines.json').read_text())
+    keys={row['id'] for row in lines}
+    page.evaluate("""()=>{ bankDraw=()=>[window.selected] }""")
+    for key,answer in [('quiz-1-7','5'),('quiz-2-8','50'),('quiz-2-11','20cm'),
+                       ('quiz-2-19','10cm'),('problem-2-3','26m'),('quiz-2-13','4')]:
+        topic,level,index=key.split('-')
+        question,why=page.evaluate("""([id,level,i])=>{
+          window.selected=i;
+          const row=reviewBank[id][level][i];
+          startActivity(courses.find(c=>c.id===id),2,level);
+          return [row.question,row.explanation];
+        }""",[topic,int(level),int(index)])
+        assert question.replace('\n',' ') in page.text_content('.prompt').replace('\n',' ')
+        for clip,button in [(key,'.prompt .listen'),('why-'+key,'.explain .listen')]:
+            if clip!=key:
+                page.tap('.clue')
+                assert page.text_content('.explain span')==why
+            page.tap(button)
+            page.wait_for_function("id=>player.src.endsWith('/'+id+'.mp3') && player.currentTime>0 && !player.paused",arg=clip)
+            keys.discard(clip)
+        page.locator('.answer').filter(has_text=re.compile('^'+answer+'$')).tap()
+        assert not page.is_hidden('.advance') and page.text_content('.explain span')==why
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.tap('#home')
+    assert not keys and not errors,(keys,errors)
+    page.close()
+    print('Six math questions, help, replay, keys and 320px layout passed')
+
+
+if __name__=='__main__':
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=root)) as server,sync_playwright() as pw:
+        Thread(target=server.serve_forever,daemon=True).start()
+        browser=pw.chromium.launch(executable_path=which('chromium'))
+        check(browser,'http://127.0.0.1:%s/'%server.server_port)
+        browser.close()
