@@ -90,6 +90,7 @@ function pairedItems(items){
   }
   const badge=(content,tone='mint')=>`<span class="cover-badge ${tone}">${content}</span>`;
   if(mode==='fun'){
+    if(little)add('clouds','구름 톡톡',()=>badge(cloudFace(0),'cloud-cover'),playClouds,()=>['clouds'],'꽃을 피워요');
     const theme=little?0:age+1;
     add('juice','별빛 주스 가게',()=>juiceCover(theme),()=>openJuice(age),()=>['juice'],
       ['함께 만들기','과일 섞기','친구의 주문','기억 놀이'][theme]);
@@ -282,7 +283,7 @@ function restoreChoice(focus){
   const spot=chooser.returnTo;
   chooser.returnTo=null;
   if(!focus || !spot || spot.context!==menuContext() || spot.paired!==chooser.paired)return;
-  const button=[...app.querySelectorAll('.card,.start-pick,.reef-entry')].find(b=>b.dataset.line===spot.id);
+  const button=[...app.querySelectorAll('.card,.start-pick,.reef-entry,.cloud-entry')].find(b=>b.dataset.line===spot.id);
   if(button)locateChoice(button,spot.top);
 }
 

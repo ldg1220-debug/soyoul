@@ -131,6 +131,11 @@ function openTutorial(kind, details) {
   const symbol = value=>`<span class="demo-symbol">${value}</span>`;
   const chip = text=>`<span class="demo-chip">${text}</span>`;
   function sample(id, data) {
+    if(id==='clouds'){
+      const scene=(face,n)=>`<div class="cloud-demo">${face}${cloudPlant(0,n)}</div>`;
+      return stage('clouds-ask',scene(target(cloudFace(0),0,'하트 구름'),0),()=>
+        done(scene(cloudFace(0),1),'clouds-bloom'));
+    }
     if(id==='reef')return reefDemo(data,stage,done,target);
     if(id==='juice')return juiceDemo(stage,done);
     if(id==='messages'){

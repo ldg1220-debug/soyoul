@@ -68,3 +68,56 @@
   .little-room:has(.little-choice) .more { padding-inline:4px; }
   .little-choice :is(.sticker,.abc-picture) { width:min(100%,36svh); }
 }
+
+/* Each broad column connects one cloud directly to its flower. */
+.cloud-link {background:#dff5ff;}
+.cloud-link .cloud-entry {display:flex; flex:1; align-items:center; text-align:left; gap:10px; padding:0; border-radius:18px; font-size:clamp(1.2rem,5vw,1.8rem);}
+.cloud-entry span:first-child {width:32%; background:#93dcf7; border-radius:16px;}
+.cloud-entry svg:not(.icon) {display:block; width:100%; height:clamp(66px,14vw,86px);}
+.cloud-entry small {display:block; font-size:.74em;}
+.cloud-entry .icon {margin-left:auto;}
+.cloud-grin,.cloud-snooze,.singing .cloud-eyes,.singing .cloud-smile,.asleep .cloud-eyes {display:none;}
+.singing .cloud-grin,.asleep .cloud-snooze {display:block;}
+.cloud-room {width:min(100%,650px); margin:8px auto; max-width:none;}
+.cloud-room h1 {font-size:clamp(1.5rem,6vw,2rem); margin:0;}
+.cloud-room .prompt {margin:8px auto; font-size:clamp(1.05rem,4vw,1.35rem);}
+.cloud-field,.cloud-demo {
+  background:radial-gradient(ellipse 65% 29% at 90% 104%,#8ed874 99%,transparent 100%),
+    radial-gradient(ellipse 100% 32% at 10% 113%,#63ba91 99%,transparent 100%),
+    linear-gradient(#74cbf4,#cefbfa 73%,#f6ffad);
+  border-radius:26px; overflow:hidden;
+}
+.cloud-field {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  height:clamp(220px,calc(100svh - 335px),470px); padding:0 1%;
+  border:4px solid white; box-shadow:var(--shadow); touch-action:none;
+}
+.cloud-sky {position:absolute; inset:0; z-index:-1; background:radial-gradient(circle at 82% 15%,#fff3a4 0 6%,#fff8c666 6.5% 9%,transparent 9.5%);}
+.cloud-field.asleep {background:radial-gradient(ellipse 90% 32% at 35% 110%,#417970 99%,transparent 100%),linear-gradient(#293574,#7161a7);}
+.asleep .cloud-sky {background:radial-gradient(circle at 84% 13%,#323b7d 0 5%,transparent 5.5%),radial-gradient(circle at 82% 15%,#fff3a4 0 6%,transparent 6.5%),radial-gradient(circle,#fff6c7 1px, transparent 2px) 0 0/47px 53px;}
+.cloud-field .cloud-pad {display:grid; grid-template-rows:42% 16% 42%; border-radius:22px; padding:0; width:100%; height:100%; min-width:0; touch-action:none; background:transparent; box-shadow:none; border:none;}
+.cloud-pad:focus-visible {outline-offset:-5px;}
+.cloud-pad svg {width:100%; height:100%; align-self:center; pointer-events:none;}
+.cloud-pad.piece-held svg:first-child {transform:scale(.93);}
+.cloud-plant {transform-origin:50% 90%;}
+.cloud-rain {display:flex; align-items:center; justify-content:center; gap:14%; opacity:0; pointer-events:none;}
+.cloud-rain i {width:10%; max-width:16px; aspect-ratio:1; background:#3b9cde; border:2px solid white; border-radius:0 50% 50%; transform:rotate(45deg);}
+.cloud-rain i:nth-child(2) {translate:0 70%;}
+.cloud-report {min-height:1.55em; font-size:clamp(.94rem,3.8vw,1.25rem); margin:10px auto 4px;}
+.cloud-tools {display:flex; align-items:center; justify-content:center; gap:12px;}
+.cloud-tools button {margin:0; min-height:48px;}
+.cloud-room .cloud-night {background:#ece8ff; color:#463770; min-width:96px;}
+.cloud-demo {display:flex; align-items:center; justify-content:center; padding:10px; width:100%;}
+.cloud-demo button,.cloud-demo>svg {width:44%; max-width:130px; min-height:50px;}
+.cloud-demo button svg {width:100%; display:block;}
+@media(max-height:480px) and (orientation:landscape) {
+  .cloud-room {display:grid; grid-template-columns:3fr 2fr; align-items:center; gap:5px;}
+  .cloud-field {grid-row:1/5; height:clamp(198px,100svh - 95px,360px);}
+  .cloud-room .how-heading {flex-wrap:wrap; margin:0; gap:3px;}
+  .cloud-room h1 {font-size:1.2rem;}
+  .cloud-room .prompt,.cloud-report {margin:0; font-size:1rem;}
+  .cloud-tools {gap:5px;}
+  .cloud-tools button {padding:0 9px; font-size:1rem; min-width:70px;}
+  .cloud-tools .icon {display:none;}
+}
+@media(prefers-reduced-motion:reduce){.cloud-pad.piece-held svg:first-child {transform:none; filter:brightness(1.1);}}

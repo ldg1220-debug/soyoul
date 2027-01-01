@@ -15,7 +15,7 @@ root=Path(__file__).resolve().parents[1]
 def package(out,takes):
     out.mkdir(exist_ok=True,parents=True)
     files=['TTS.md']+['tools/'+f for f in (
-        'tts_make.py','tts_listen.py','tts_listen.html','tts_lines.json','reef_lines.json','bank_math_lines.json','bank_language_lines.json','tts_requirements.txt','young_voices.py','intonation.py',
+        'tts_make.py','tts_listen.py','tts_listen.html','tts_lines.json','reef_lines.json','bank_math_lines.json','bank_language_lines.json','cloud_lines.json','tts_requirements.txt','young_voices.py','intonation.py',
         'intonation.json','voice_pairs.py','voice_samples.py','voice_samples.html','export.py','compact_media.py','tts_sources.py')]
     files+=['prototype/'+f+'.js' for f in ('app','reader','read-along','reading-cues','little','picnic','reef','piece-input','juice','garden','bakery','playground','review','post','boards','study',
                                           'sketch','handwriting','notebook','star-trace','stroke-guide','shore')]

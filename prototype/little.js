@@ -26,6 +26,11 @@ const littleMenu = {
 };
 
 const littleLines = {
+  'clouds':'구름 톡톡.',
+  'clouds-ask':'구름을 톡! 꽃을 피워 볼까?',
+  'clouds-night':'잘 자, 구름아.',
+  'clouds-bloom':'우와! 꽃이 피었어!',
+
   'little-where':'어디 있지?',
   'little-here':'여기 있구나!',
   'little-again':'또 숨자!',
@@ -173,4 +178,146 @@ function playLittle(item, size = 1, page = 0) {
     };
   });
   speak([key]);
+}
+
+// Free play. The same three clouds stay in place when the sky changes.
+const cloudFriends=[
+  {name:'하트',sky:'#ffcee0',petals:['#ff789b','#ffad69','#fa92da'],pitch:320},
+  {name:'별',sky:'#ffeb9a',petals:['#ffca3e','#ff9561','#ffed76'],pitch:405},
+  {name:'물방울',sky:'#b9dfff',petals:['#978cff','#5acbff','#d790f7'],pitch:490}
+];
+
+function cloudFace(i){
+  const badge=['M60 32C42 22 51 12 60 20C69 12 78 22 60 32',
+    'M60 13L64 20L73 21L66 27L68 36L60 31L52 36L54 27L47 21L56 20Z',
+    'M60 12Q42 35 60 35Q78 35 60 12'][i];
+  return `<svg aria-hidden="true" viewBox="0 0 120 90">
+    <path fill="${cloudFriends[i].sky}" stroke="#465073" stroke-width="3" d="M28 81C-3 81 -4 40 20 38Q20 20 39 21C49 -2 86 6 87 30Q107 27 109 47C125 61 109 81 95 81Z"/>
+    <path fill="white" opacity=".68" d="M16 51Q21 38 30 42Q25 27 41 27Q43 39 34 46Z"/>
+    <path fill="${['#ed5685','#ffa528','#4a92eb'][i]}" stroke="#fff" stroke-width="2" d="${badge}"/>
+    <g fill="#ff8b87" opacity=".7"><ellipse cx="31" cy="61" rx="8" ry="5"/><ellipse cx="89" cy="61" rx="8" ry="5"/></g>
+    <g fill="#383452" class="cloud-eyes"><ellipse cx="40" cy="50" rx="4" ry="6"/><ellipse cx="80" cy="50" rx="4" ry="6"/></g>
+    <g fill="none" stroke="#383452" stroke-width="3.5" stroke-linecap="round">
+      <path class="cloud-grin" d="M34 52q6 -11 12 0M74 52q6 -11 12 0"/>
+      <path class="cloud-snooze" d="M34 50q6 8 12 0M74 50q6 8 12 0"/>
+      <path class="cloud-smile" d="M53 58q7 9 14 0"/>
+      <path class="cloud-grin" fill="#e55b75" d="M50 57h20q-10 23 -20 0Z"/>
+    </g>
+  </svg>`;
+}
+
+function cloudPlant(index,step){
+  const n=5+step;
+  const petals=Array.from({length:n},(_,j)=>
+    `<ellipse cx="60" cy="22" rx="14" ry="19" transform="rotate(${j*360/n} 60 43)"/>`).join('');
+  return `<svg class="cloud-plant" viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse cx="60" cy="110" rx="35" ry="6" fill="#3d9369" opacity=".4"/>
+    <path d="M60 110V48M60 99Q27 102 20 72Q52 71 60 99M60 92Q67 63 99 66Q91 94 60 92" stroke-linejoin="round" stroke="#357854" stroke-width="5" fill="#92d85a"/>
+    ${step===0?'<path d="M60 66Q31 53 60 29Q89 53 60 66" fill="#fff3be" stroke="#357854" stroke-width="4"/>':
+    `<g fill="${cloudFriends[index].petals[step-1]}" stroke="#694764" stroke-width="2.4">${petals}
+      <circle cx="60" cy="43" r="17" fill="#fff59c"/></g>
+      <path d="M53 39v3m14 -3v3m-11 5q4 5 8 0" fill="none" stroke="#603758" stroke-width="3" stroke-linecap="round"/>`}
+  </svg>`;
+}
+
+function cloudEntry(){
+  return `<div class="reef-link cloud-link"><button class="cloud-entry" data-line="clouds">
+    <span>${cloudFace(0)}</span><span><small>꽃을 피워요</small>구름 톡톡</span>${icon('next')}</button>
+    ${listen('clouds-ask','구름 톡톡 놀이 방법')}</div>`;
+}
+
+function playClouds(){
+  setScreen(false);
+  opened('구름 톡톡','아이가 고른 구름의 표정과 소리를 따라 해요. 꽃을 한 송이씩 피우고 쉬고 싶을 때 함께 잘 자 인사를 해요.');
+  render(`<section class="little-room cloud-room">
+    <h1 tabindex="-1">구름 톡톡</h1>
+    ${lineRow('clouds-ask',littleLines['clouds-ask'],'prompt')}
+    <div class="cloud-field">
+      <div class="cloud-sky" aria-hidden="true"></div>
+      ${cloudFriends.map(({name},i)=>`<button class="cloud-pad" aria-label="${name} 구름">
+        ${cloudFace(i)}<span class="cloud-rain" aria-hidden="true"><i></i><i></i><i></i></span>
+        ${cloudPlant(i,0)}</button>`).join('')}
+      <span class="cloud-ghost" hidden></span>
+    </div>
+    <p class="cloud-report" role="status"></p>
+    <div class="cloud-tools"><button class="pill cloud-night">잘 자</button>
+    <button class="primary more">${icon('home')}여기까지</button></div>
+  </section>`);
+  attachTutorial('clouds');
+  const field=app.querySelector('.cloud-field');
+  const pads=[...field.querySelectorAll('.cloud-pad')];
+  const report=app.querySelector('.cloud-report');
+  const restSky=app.querySelector('.cloud-night');
+  const steps=[0,0,0];
+  let tone;
+  function quiet(){
+    if(tone){
+      tone.disconnect();
+      tone.stop();
+      tone=null;
+    }
+    field.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  }
+  field.addEventListener('interrupt',quiet);
+  render.session.signal.addEventListener('abort',quiet,{once:true});
+  function drip(pitch){
+    if(!tapsOn || !window.AudioContext)return;
+    try {
+      popContext ||= new AudioContext();
+      const ctx=popContext,time=ctx.currentTime;
+      if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+      const gain=ctx.createGain(),sound=ctx.createOscillator();
+      sound.frequency.setValueAtTime(pitch,time);
+      sound.frequency.exponentialRampToValueAtTime(pitch*1.65,time+.08);
+      gain.gain.setValueAtTime(.0001,time);
+      gain.gain.exponentialRampToValueAtTime(.055,time+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,time+.36);
+      sound.connect(gain).connect(ctx.destination);
+      sound.onended=()=>{if(tone===sound)tone=null;gain.disconnect();};
+      tone=sound;
+      sound.start();
+      sound.stop(time+.38);
+    }catch{ /* The garden remains playable when audio is unavailable. */ }
+  }
+  function night(asleep){
+    const prompt=app.querySelector('.cloud-room .prompt');
+    const key=asleep?'clouds-night':'clouds-ask';
+    if(prompt.dataset.line!==key){
+      const read=prompt.querySelector('.listen');
+      prompt.dataset.line=read.dataset.play=key;
+      prompt.querySelector('span').textContent=littleLines[key];
+      read.dataset.listen=littleLines[key]+' 듣기';
+      read.setAttribute('aria-label',read.dataset.listen);
+    }
+    field.classList.toggle('asleep',asleep);
+    restSky.textContent=asleep?'일어나':'잘 자';
+    pads.forEach(b=>b.classList.remove('singing'));
+    report.textContent=asleep?'구름이 잠들었어요.':'';
+  }
+  restSky.onclick=()=>{
+    const asleep=!field.classList.contains('asleep');
+    night(asleep);
+    speak([asleep?'clouds-night':'clouds-ask']);
+  };
+  app.querySelector('.more').onclick=()=>{showHome();speak(['little-done']);};
+  bindPieceInput(field,{buttons:pads,ghost:field.querySelector('.cloud-ghost'),targets:()=>[]});
+  pads.forEach((button,i)=>{
+    button.onclick=()=>{
+      stopAudio();
+      night(false);
+      steps[i]=steps[i]%3+1;
+      button.querySelector('.cloud-plant').outerHTML=cloudPlant(i,steps[i]);
+      button.classList.add('singing');
+      const {name,pitch}=cloudFriends[i];
+      report.textContent=name+' 구름이 '+['톡!','퐁!','똑!'][i]+' '+(steps[i]===1?'꽃이 피었어요.':'꽃잎이 '+(5+steps[i])+'장이에요.');
+      drip(pitch*(1+.08*(steps[i]-1)));
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const pulse=(node,frames,ms)=>node.animate(frames,{duration:ms,easing:'ease-out'});
+        pulse(button.firstElementChild,[{transform:'scale(.91)'},{transform:'scale(1.04)'},{transform:'none'}],320);
+        pulse(button.querySelector('.cloud-rain'),[{opacity:1,transform:'translateY(-40%)'},{opacity:0,transform:'translateY(80%)'}],410);
+        pulse(button.querySelector('.cloud-plant'),[{transform:'scale(.68)'},{transform:'none'}],360);
+      }
+    };
+  });
+  speak(['clouds-ask']);
 }
