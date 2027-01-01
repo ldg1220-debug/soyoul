@@ -10,6 +10,16 @@ from playwright.sync_api import sync_playwright
 from test_web_build import Quiet,root
 
 
+# Normalize only these reviewed readings. Unrecognized words must fail the
+# comparison instead of being stripped out as if they were punctuation.
+def check_ten_reading(screen,spoken):
+    for word,value in [('삼백오십사','354'),('오십','50'),('사십','40'),
+                       ('십 센티미터','10cm'),('센티미터','cm'),('열','10'),
+                       ('다섯','5'),('오가','5가'),('네 조각','4조각'),('넷으로','4로')]:
+        spoken=spoken.replace(word,value)
+    assert ''.join(screen.split())==''.join(spoken.split()),(screen,spoken)
+
+
 def check(browser,url):
     page=browser.new_page(has_touch=True,viewport=dict(width=320,height=568))
     errors=[]
@@ -20,8 +30,8 @@ def check(browser,url):
     lines=json.loads((root/'tools/bank_math_lines.json').read_text())
     scripts={row['id']:row['text'] for row in lines}
     keys=set(scripts)
-    for key in ('why-quiz-2-8','why-quiz-2-19'):
-        assert not re.search(r'(?<![가-힣])십이(?:에요|\s)',scripts[key])
+    for key in scripts:
+        assert not re.search(r'(?<![가-힣])십이(?:에요|\s)',scripts[key]),key
     assert '열씩 다섯 묶음' in scripts['why-quiz-2-8']
     assert '나누면 열이에요' in scripts['why-quiz-2-19']
     page.evaluate("""()=>{ bankDraw=()=>[window.selected] }""")
@@ -34,6 +44,9 @@ def check(browser,url):
           startActivity(courses.find(c=>c.id===id),2,level);
           return [row.question,row.explanation];
         }""",[topic,int(level),int(index)])
+        if key in ('quiz-2-8','quiz-2-19'):
+            check_ten_reading(question,scripts[key])
+            check_ten_reading(why,scripts['why-'+key])
         assert question.replace('\n',' ') in page.text_content('.prompt').replace('\n',' ')
         for clip,button in [(key,'.prompt .listen'),('why-'+key,'.explain .listen')]:
             if clip!=key:
