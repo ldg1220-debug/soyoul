@@ -92,6 +92,8 @@
 .reef-board :is(.reef-port,.reef-pilot) {position:absolute; width:17%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;}
 .reef-board .reef-port {padding:1.3%; background:#f2fbff; box-shadow:inset 0 0 0 1cqw #95e3ef,0 .85cqw #0e155382;}
 .reef-board .reef-port.reef-cue,.reef-board .reef-port.receiving {box-shadow:0 0 0 1.1cqw #ffde66,0 0 4cqw #ffeb82; background:#fff3c9;}
+.reef-board.reef-finished .reef-port:disabled {cursor:default; opacity:1;}
+.reef-board.reef-finished:focus-visible {outline:3px solid #142668; outline-offset:2px;}
 .reef-board .reef-port.visited {background:#95e9f2a8; box-shadow:inset 0 0 0 1cqw #c4fff9;}
 .reef-board .reef-pilot {z-index:2; width:20%; filter:drop-shadow(0 1cqw .7cqw #30165773);}
 .reef-board .reef-pilot.carrying {opacity:.35;}

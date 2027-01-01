@@ -374,7 +374,11 @@ function reefChart({board,n,help,progress,mark,practice}){
       if(i!==k)b.classList.remove('reef-remind');
       b.classList.toggle('next',i===k);
     });
+    // Capture focus before disabling a port blurs it. A held Enter must
+    // land on the result, never on a button that starts another round.
+    const focusResult=complete && board.contains(document.activeElement);
     ports.forEach((b,i)=>{
+      b.disabled=complete;
       const j=route.indexOf(tokens[i]);
       b.classList.toggle('visited',j!==-1 && j<k);
       mark(b,reefMarks[tokens[i]]+(b.matches('.visited')?', 지나온 곳':''),guide && k===j && '다음 길');
@@ -387,6 +391,10 @@ function reefChart({board,n,help,progress,mark,practice}){
     help.disabled=complete;
     if(complete)help.ariaPressed='false';
     progress(k);
+    if(focusResult){
+      board.tabIndex=-1;
+      board.focus({preventScroll:true});
+    }
   }
   function move(port){
     const i=ports.indexOf(port),k=steps.length-1;

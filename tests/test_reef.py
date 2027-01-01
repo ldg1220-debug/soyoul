@@ -299,6 +299,13 @@ def check(browser,url,target):
             if age==0:
                 crown_drag(p)
             p.tap(['.reef-shells button','.reef-card','.reef-port.reef-cue'][age])
+            if age==2:
+                p.tap('.reef-port.reef-cue')
+                assert p.is_visible('.reef-chest')
+                assert not p.locator('.reef-port:enabled').count()
+                p.tap('.reef-redo')
+                assert p.locator('.reef-port:enabled').count()==2
+                assert not p.is_visible('.reef-chest')
             p.tap('.reef-return')
             p.locator('.reef-levels button').nth((level+1)%3).tap()
             p.locator('.reef-levels button').nth(level).tap()
@@ -321,8 +328,17 @@ def check(browser,url,target):
                 check_selection(p)
             else:
                 p.tap('.reef-help')
-                for _ in range(n-p.locator('.reef-port.visited').count()):
+                remaining=n-p.locator('.reef-port.visited').count()
+                assert remaining>0
+                for _ in range(remaining-1):
                     p.tap('.reef-port.reef-cue')
+                p.locator('.reef-port.reef-cue').press('Enter')
+                board=p.locator('.reef-board')
+                assert board.get_attribute('aria-label')=='보물 상자가 열렸어요'
+                assert board.evaluate('el=>el===document.activeElement')
+                assert not board.locator('.reef-port:enabled').count()
+                p.keyboard.press('Tab')
+                assert p.locator('.reef-return:focus').count()==1
                 chest=p.locator('.reef-board .reef-chest')
                 assert chest.evaluate("""el=>{
                     const r=el.getBoundingClientRect();
@@ -346,6 +362,7 @@ def check(browser,url,target):
             p.tap('.reef-redo')
             if age==2:
                 assert p.locator('.reef-board .reef-chest').is_hidden()
+                assert p.locator('.reef-port:enabled').count()==n+1
             assert p.locator('.reef-redo').is_disabled()
             assert not p.locator('.reef-board .set,.reef-card.revealed,.reef-port.visited').count()
         p.tap('#sound')
