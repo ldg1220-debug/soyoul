@@ -28,6 +28,7 @@ mergeSavedStars();
 // Re-read before writing, including awards already saved from a different tab.
 // Track only new, unsaved draws in this tab. A retry is never a new draw.
 const pendingStickerIds=new Set();
+const pendingStarIds=new Set();
 function saveAwards(key,awards){
   try {
     const raw=localStorage.getItem(key);
@@ -52,6 +53,7 @@ function saveAwards(key,awards){
     // Commit replacements only after a successful write, even on repeated retries.
     merged.forEach(id=>awards.add(id));
     if(key===storageKey)pendingStickerIds.clear();
+    else pendingStarIds.clear();
     return true;
   } catch { return false; }
 }
@@ -60,8 +62,50 @@ function saveAwards(key,awards){
 // the lock so several games finished in one turn cannot count a draw twice.
 const awardWrites=new Set();
 let awardTask=null;
-function queueAward(key,newSticker){
-  if(newSticker!==undefined)pendingStickerIds.add(newSticker);
+// Only hand unfinished writes to a reload of this tab. Never copy the album,
+// answers or classroom settings. A cached page keeps its own in-memory queue.
+const reloadAwardsKey='soyoul.pending-awards.v1';
+window.addEventListener('pagehide',event=>{
+  if(!event.isTrusted || event.persisted || !awardWrites.size)return;
+  const levels=awardWrites.has(levelKey)?[...pendingStarIds]:[];
+  const pictures=awardWrites.has(storageKey)?[...pendingStickerIds]:[];
+  if(!levels.length && !pictures.length)return;
+  try {
+    sessionStorage.setItem(reloadAwardsKey,JSON.stringify({levels,pictures}));
+    // The next document owns these draws, even if the lock is released now.
+    awardWrites.clear();
+  } catch { /* Tab storage can also be unavailable. */ }
+});
+
+function resumeAwardWrites(){
+  try {
+    const raw=sessionStorage.getItem(reloadAwardsKey);
+    if(raw===null)return;
+    // Consume once before queueing. A copied tab or normal navigation must
+    // not replay an earlier draw, including when another tab has saved it.
+    sessionStorage.removeItem(reloadAwardsKey);
+    if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
+    const {levels,pictures}=JSON.parse(raw);
+    const valid=activities.flatMap(item=>levelNames.map((_,i)=>starId(item,i)));
+    if(!Array.isArray(levels) || levels.length>valid.length || !levels.every(id=>valid.includes(id)) ||
+       !Array.isArray(pictures) || pictures.length>stickerIds.length || !pictures.every(id=>stickerIds.includes(id)))return;
+    for(const id of levels){
+      stars.add(id);
+      pendingStarIds.add(id);
+      awardWrites.add(levelKey);
+    }
+    for(const id of pictures){
+      earned.add(id);
+      pendingStickerIds.add(id);
+      awardWrites.add(storageKey);
+    }
+    if(awardWrites.size)flushAwards();
+  } catch { /* Invalid or blocked tab storage must not prevent startup. */ }
+}
+
+function queueAward(key,id){
+  if(key===levelKey)pendingStarIds.add(id);
+  else if(id!==undefined)pendingStickerIds.add(id);
   awardWrites.add(key);
   return flushAwards();
 }
@@ -229,7 +273,7 @@ function showProgress(run, count) {
   run.fresh = !hasStar(run.item, run.level);
   if (run.fresh) {
     stars.add(starId(run.item, run.level));
-    queueAward(levelKey);
+    queueAward(levelKey,starId(run.item,run.level));
     updateAlbum();
   }
   const button = app.querySelector('.level[aria-pressed=true]');
@@ -312,10 +356,10 @@ function openCollection(view,retried=false,refresh=false) {
   const note=collection.querySelector('.award-note');
   const pending=temporaryStars || temporaryStickers;
   const what=temporaryStars && temporaryStickers?'별과 스티커':temporaryStars?'별':'스티커';
-  note.textContent=pending
+  note.textContent=awardTask?'보물함에 저장하고 있어요. 잠시만 기다려 주세요.':pending
     ? (retried?'아직 저장할 수 없어요. ':'')+'새 '+what+' 저장이 안 됐어요. 창을 닫거나 새로고침하면 사라질 수 있어요.'
     : retried?'보물함을 저장했어요.':'';
-  retry.hidden=!pending;
+  retry.hidden=!!awardTask || !pending;
   retry.onclick=async()=>{
     retry.disabled=true;
     await retryAwards();

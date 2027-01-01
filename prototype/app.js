@@ -454,7 +454,7 @@ function updateAlbum() {
   const pending=temporaryStars || temporaryStickers;
   album.classList.toggle('save-pending',pending);
   album.innerHTML = `${icon('star')}<span>내 별</span> ${stars.size}`;
-  album.setAttribute('aria-label', `내 보물함, 별 ${stars.size}개, 스티커 ${earned.size}개`+(pending?', 저장 필요':''));
+  album.setAttribute('aria-label', `내 보물함, 별 ${stars.size}개, 스티커 ${earned.size}개`+(awardTask?', 저장 중':pending?', 저장 필요':''));
 }
 
 album.onclick = () => openCollection('stars');
@@ -677,6 +677,7 @@ function showHome(focus = true) {
   });
   restoreChoice(focus);
 }
+resumeAwardWrites();
 updateAlbum();
 
 function lineRow(id, text, type) {
