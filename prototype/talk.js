@@ -6,6 +6,9 @@ function talkTapGuard() {
     if(!e.detail || !button) return;
     if(lastTap && lastTap.button!==button && e.timeStamp-lastTap.time<350 &&
       Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<24) {
+      // Keep the original button and position as the anchor. A burst can
+      // outlast 350 ms, so require a quiet interval after the last contact.
+      lastTap.time=e.timeStamp;
       e.stopPropagation();
       return;
     }
