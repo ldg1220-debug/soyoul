@@ -99,7 +99,7 @@ const reviewBank = {
       {"question": "짧은 바늘이 7, 긴 바늘이 12면\n몇 시?", "choices": ["6시", "7시", "8시", "12시"], "answer": "7시", "explanation": "짧은 바늘이 시간을 나타내요. 7시예요.", "picture": {"clock": 420}},
       {"question": "3, 6, 9, □, 15", "choices": ["11", "12", "13", "14"], "answer": "12", "explanation": "3씩 더하는 규칙이에요. 9+3=12예요."},
       {"question": "1000원으로 650원짜리를 사면\n거스름돈은?", "choices": ["250원", "350원", "450원", "550원"], "answer": "350원", "explanation": "1000-650=350원이에요.", "wallet": {"caption": "물건값 650원 · 낸 돈 1,000원", "price": 650, "paid": 1000}},
-      {"question": "354에서 숫자 5가 나타내는 값은 얼마인가요?", "choices": ["5", "40", "50", "4"], "answer": "50", "explanation": "5가 십의 자리에 있어요. 10이 5개니까 50이에요."},
+      {"question": "354에서 숫자 5가 나타내는 값은 얼마인가요?", "choices": ["5", "40", "50", "4"], "answer": "50", "explanation": "5가 십의 자리에 있어요. 10씩 5묶음이니까 50이에요."},
       {"question": "피자를 똑같이 4조각으로 나눴어요.\n2조각은 전체의 얼마일까요?", "choices": ["1/4", "2/4", "3/4", "4/4"], "answer": "2/4", "explanation": "4조각 중 2조각이니까 2/4예요 (= 1/2).", "picture": {"quarters": 4}},
       {"question": "1분은 몇 초인가요?", "choices": ["60초", "10초", "30초", "100초"], "answer": "60초", "explanation": "육십 초가 지나면 일 분이 돼요."},
       {"question": "길이가 5cm인 막대 4개를 한 줄로 이었어요. 모두 몇 cm인가요?", "choices": ["20cm", "10cm", "15cm", "25cm"], "answer": "20cm", "explanation": "5cm씩 4개를 이으면 20cm예요."},

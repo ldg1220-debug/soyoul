@@ -18,7 +18,12 @@ def check(browser,url):
     page.set_default_timeout(5000)
     page.tap('#mode-learn')
     lines=json.loads((root/'tools/bank_math_lines.json').read_text())
-    keys={row['id'] for row in lines}
+    scripts={row['id']:row['text'] for row in lines}
+    keys=set(scripts)
+    for key in ('why-quiz-2-8','why-quiz-2-19'):
+        assert not re.search(r'(?<![가-힣])십이(?:에요|\s)',scripts[key])
+    assert '열씩 다섯 묶음' in scripts['why-quiz-2-8']
+    assert '나누면 열이에요' in scripts['why-quiz-2-19']
     page.evaluate("""()=>{ bankDraw=()=>[window.selected] }""")
     for key,answer in [('quiz-1-7','5'),('quiz-2-8','50'),('quiz-2-11','20cm'),
                        ('quiz-2-19','10cm'),('problem-2-3','26m'),('quiz-2-13','4')]:

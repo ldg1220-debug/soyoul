@@ -188,20 +188,22 @@ function openRest() {
 rest.onclick = ()=>{if(!restPanel.open)openRest();};
 // Secondary touches do not always produce a click. Allow a second finger
 // to pause while the first is still holding a piece, but not on a slide off.
-rest.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch' || e.isPrimary)return;
-  const id=e.pointerId;
-  const release=event=>{
-    if(event.pointerId!==id)return;
-    rest.removeEventListener('pointerup',release);
-    rest.removeEventListener('lostpointercapture',release);
-    rest.removeEventListener('pointercancel',release);
-    if(event.type==='pointerup' && rest.contains(document.elementFromPoint(event.clientX,event.clientY)))rest.click();
-  };
-  rest.addEventListener('pointerup',release);
-  rest.addEventListener('lostpointercapture',release);
-  rest.addEventListener('pointercancel',release);
-});
+for(const button of [rest,restPanel.querySelector('[value="resume"]')]){
+  button.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch' || e.isPrimary)return;
+    const id=e.pointerId;
+    const release=event=>{
+      if(event.pointerId!==id)return;
+      button.removeEventListener('pointerup',release);
+      button.removeEventListener('lostpointercapture',release);
+      button.removeEventListener('pointercancel',release);
+      if(event.type==='pointerup' && button.contains(document.elementFromPoint(event.clientX,event.clientY)))button.click();
+    };
+    button.addEventListener('pointerup',release);
+    button.addEventListener('lostpointercapture',release);
+    button.addEventListener('pointercancel',release);
+  });
+}
 restPanel.querySelector('.rest-express').onclick = openMessages;
 guide.querySelector('.guide-settings').onclick = () => {
   guide.close();

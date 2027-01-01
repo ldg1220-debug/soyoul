@@ -330,7 +330,7 @@ function reefChart({board,n,help,progress,mark,practice}){
   const ports=[...board.querySelectorAll('.reef-port')],pilot=board.querySelector('.reef-pilot');
   const map=[...board.querySelectorAll('.reef-map span')];
   const steps=[origin];
-  let misses=0,arrived=-Infinity;
+  let misses=0,lastPortTap=-Infinity;
   function draw(){
     const k=steps.length-1,complete=k===n;
     const guide=misses>=2 || help.ariaPressed==='true';
@@ -359,7 +359,7 @@ function reefChart({board,n,help,progress,mark,practice}){
     stopAudio();
     if(tokens[i]===route[k]){
       popSound();
-      arrived=performance.now();
+      lastPortTap=performance.now();
       steps.push(points[i]);
       misses=0;
     }else{
@@ -380,7 +380,13 @@ function reefChart({board,n,help,progress,mark,practice}){
   // A follow-up tap can land on the submarine covering the last stop.
   // Keep keyboard activation, explicit help, drags and the next port available.
   reefInput(board,[...ports,pilot],ports,move,
-    button=>button===pilot && performance.now()-arrived<700);
+    button=>{
+      const now=performance.now();
+      if(button!==pilot || now-lastPortTap>=700)return false;
+      // Wait for a pause in the tap sequence, even if it spans several seconds.
+      lastPortTap=now;
+      return true;
+    });
   draw();
 }
 
