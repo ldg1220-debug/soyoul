@@ -1,0 +1,37 @@
+{
+  "last_notice_kst": "2027-01-01",
+  "requests": [
+    {
+      "id": "R02",
+      "title": "국내 요금과 수치·정책 등 2차 조사",
+      "file": "RESEARCH_FOLLOWUP.md",
+      "sent": "2026-12-30",
+      "status": "회신 받음",
+      "note": "2.md와 soyoul-research-v2-updated.xlsx 수신. 웹 자료 중심의 1차 회신. 실기기와 가정 관찰은 진행 전이며 R03에서 함께 확인. 정책·가격은 조사자 기록으로, 판매 전 원문·실화면 재확인."
+    },
+    {
+      "id": "R03",
+      "title": "반 이름과 따라 해 보기 관찰",
+      "file": "RESEARCH_GUIDES.md",
+      "sent": "2026-12-30",
+      "status": "회신 받음",
+      "note": "2026-12-30 soyoul-research-v3-reply.xlsx 수신. 반과 연습 6~11행은 시험 전. 구매 경로 분류와 정책 근거 구분을 반영한다. 실기기 및 가정 관찰은 완료로 집계하지 않는다."
+    },
+    {
+      "id": "R04",
+      "title": "유료 아동 앱과의 과업별 비교 및 실제 기기 확인",
+      "file": "RESEARCH_QUALITY.md",
+      "sent": "2026-12-30",
+      "status": "보류",
+      "note": "2026-12-30 soyoul-quality-v4-reply.xlsx 회신 받음. 기기 메모 3~6행은 시험 전 보류. 비교 기록 50항목 전체가 미입력이고 수학 26~30번은 메모에도 없음. 실사용 점수 미산정. 같은 요청을 다시 알리지 않는다."
+    },
+    {
+      "id": "R05",
+      "title": "경량판 목소리와 그림 대조",
+      "file": "RESEARCH_MEDIA.md",
+      "sent": "2026-12-31",
+      "status": "회신 대기",
+      "note": "기본판과 경량판의 음성 12쌍과 그림 3쌍을 비교. soyoul-compact-compare.html의 선택 결과는 soyoul-R05.txt로 받을 수 있다. 별도 과업인 R04의 실물 기기 시험 보류를 유지한다."
+    }
+  ]
+}
