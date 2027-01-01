@@ -110,9 +110,52 @@ function queueAward(key,id){
   return flushAwards();
 }
 
+// In browsers without Web Locks, a readwrite transaction on an empty store
+// queues tabs of this origin. Run the synchronous localStorage write inside
+// the request callback, while the transaction is still exclusive. No records
+// are added to IndexedDB. If it cannot open, keep single-tab saving available.
+function withAwardTransaction(write){
+  return new Promise((resolve,reject)=>{
+    let open;
+    try { open=indexedDB.open('soyoul.awards.v1',1); }
+    catch { resolve(write()); return; }
+    let waiting=true;
+    function finish(save){
+      if(!waiting)return;
+      waiting=false;
+      clearTimeout(timer);
+      if(!save)return reject(new Error('Award transaction unavailable'));
+      try { resolve(write()); } catch(error){ reject(error); }
+    }
+    const timer=setTimeout(()=>finish(false),4000);
+    open.onupgradeneeded=()=>open.result.createObjectStore('queue');
+    open.onerror=()=>finish(true);
+    open.onsuccess=()=>{
+      const db=open.result;
+      try {
+        if(!waiting)return;
+        const tx=db.transaction('queue','readwrite');
+        tx.onabort=()=>finish(false);
+        const queue=tx.objectStore('queue');
+        queue.count().onsuccess=()=>{
+          if(!waiting)return;
+          finish(true);
+          // Keep the next tab queued through the end of this task. Otherwise
+          // it can read the first storage change before the second is visible.
+          queue.count();
+        };
+      } catch { finish(false); }
+      finally { db.close(); }
+    };
+  });
+}
+
 async function withAwardLock(write){
   try {
-    if(!navigator.locks?.request)return write();
+    if(!navigator.locks?.request){
+      await withAwardTransaction(write);
+      return;
+    }
     const options=typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(4000)}:{};
     await navigator.locks.request('soyoul.awards.v1',options,write);
   } catch {

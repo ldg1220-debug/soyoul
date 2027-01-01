@@ -7,7 +7,7 @@ import sys
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
-from test_award_lock import hold, prepare
+from test_award_lock import NO_LOCKS, hold, hold_database, prepare
 from test_award_retry import settled
 from test_web_build import Quiet, root
 
@@ -16,15 +16,16 @@ def saved(page):
     return page.evaluate("""['soyoul.stars.v1','soyoul.stickers.v1'].map(k=>JSON.parse(localStorage.getItem(k)))""")
 
 
-def reload_waiting(browser,url,timeout=False):
+def reload_waiting(browser,url,timeout=False,*,fallback=False):
     with browser.new_context(has_touch=True,reduced_motion='reduce',offline=url.startswith('file:')) as context:
+        if fallback:context.add_init_script(NO_LOCKS)
         errors=[]
         holder=context.new_page()
         holder.goto(url,timeout=90000)
         page=context.new_page()
         page.on('pageerror',lambda error:errors.append(str(error)))
         prepare(page,url,1)
-        hold(holder)
+        (hold_database if fallback else hold)(holder)
         try:
             page.evaluate('finishWith(.99)')
             assert page.get_attribute('#album','aria-busy')=='true'
@@ -57,7 +58,7 @@ def reload_waiting(browser,url,timeout=False):
         page.tap('[data-view=stickers]')
         assert page.locator('.book .sticker').count()==1
         assert not errors,errors
-    print(url,'waiting reload, second reload, star and sticker passed, timeout:',timeout,flush=True)
+    print(url,'waiting reload, second reload, star and sticker passed, timeout:',timeout,'IndexedDB' if fallback else 'Web Locks',flush=True)
 
 
 def collision(browser,url):
@@ -183,6 +184,8 @@ if __name__=='__main__':
             if arg=='source' or arg.endswith('.html'):
                 reload_waiting(browser,url,timeout=True)
             if arg=='source':
+                reload_waiting(browser,url,fallback=True)
+                reload_waiting(browser,url,timeout=True,fallback=True)
                 collision(browser,url)
                 partial_failure(browser,url)
                 isolation(browser,url)

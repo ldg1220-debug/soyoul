@@ -11,6 +11,36 @@ from test_award_retry import settled
 from test_web_build import Quiet, root
 
 
+def hold_database(page):
+    # Keep a real read/write transaction active without adding any record.
+    page.evaluate("""()=>new Promise((resolve,reject)=>{
+        const open=indexedDB.open('soyoul.awards.v1',1);
+        open.onupgradeneeded=()=>open.result.createObjectStore('queue');
+        open.onerror=()=>reject(open.error);
+        open.onsuccess=()=>{
+            const db=open.result;
+            const tx=db.transaction('queue','readwrite');
+            const store=tx.objectStore('queue');
+            let held=true;
+            window.releaseAwards=()=>held=false;
+            tx.onabort=()=>reject(tx.error);
+            tx.oncomplete=()=>db.close();
+            function wait(){
+                const count=store.count();
+                count.onsuccess=()=>{
+                    if(count.result!==0)return reject(Error('unexpected record'));
+                    resolve();
+                    if(held)wait();
+                };
+            }
+            wait();
+        };
+    })""")
+
+
+NO_LOCKS="Object.defineProperty(navigator,'locks',{value:undefined})"
+
+
 def hold(page):
     page.evaluate("""()=>new Promise((resolve,reject)=>{
         navigator.locks.request('soyoul.awards.v1',()=>new Promise(release=>{
@@ -39,8 +69,9 @@ def prepare(page,url,level):
     }""")
 
 
-def concurrent(browser,url,draw=.99,near_full=False):
+def concurrent(browser,url,draw=.99,near_full=False,*,fallback=False):
     with browser.new_context(has_touch=True,reduced_motion='reduce',offline=url.startswith('file:')) as context:
+        if fallback:context.add_init_script(NO_LOCKS)
         pages=[context.new_page(),context.new_page()]
         errors=[]
         for i,page in enumerate(pages):
@@ -51,7 +82,7 @@ def concurrent(browser,url,draw=.99,near_full=False):
         if near_full:
             first.evaluate("ids=>localStorage.setItem('soyoul.stickers.v1',JSON.stringify(ids))",initial)
             second.wait_for_function('readAwards()[1]?.length===11')
-        hold(first)
+        (hold_database if fallback else hold)(first)
         try:
             first.evaluate('finishWith(.99)')
             second.evaluate('draw=>finishWith(draw)',draw)
@@ -75,7 +106,7 @@ def concurrent(browser,url,draw=.99,near_full=False):
         first.tap('[data-view=stickers]')
         assert first.locator('.book .sticker').count()==(12 if near_full else 2)
         assert not errors,errors
-        print(url,'queued stars and stickers passed',draw,near_full,flush=True)
+        print(url,'queued stars and stickers passed',draw,near_full,'IndexedDB' if fallback else 'Web Locks',flush=True)
 
 
 def holder_closed(browser,url):
@@ -99,25 +130,32 @@ def holder_closed(browser,url):
         print('holder closed while the other tab opened the album passed',flush=True)
 
 
-def recovery(browser,url):
+def recovery(browser,url,*,fallback=False):
     with browser.new_context(has_touch=True,reduced_motion='reduce') as context:
         page=context.new_page()
+        if fallback:page.add_init_script(NO_LOCKS)
         prepare(page,url,0)
-        hold(page)
+        (hold_database if fallback else hold)(page)
         try:
             page.evaluate('finishWith(.99)')
             page.locator('.award-recovery button').wait_for()
             assert page.evaluate('readAwards()')==[None,None]
         finally:
             page.evaluate('releaseAwards()')
+        if fallback:
+            # A request finally admitted after timeout must not save on its own.
+            hold_database(page)
+            page.evaluate('releaseAwards()')
+            assert page.evaluate('readAwards()')==[None,None]
         page.tap('.award-recovery button')
         settled(page)
         assert page.evaluate('readAwards()')==[['bubbles-0'],[0]]
         assert '저장했어요' in page.inner_text('.award-recovery')
-        print('lock timeout and retry passed',flush=True)
+        print('lock timeout and retry passed',fallback,flush=True)
+    if not fallback:return
     with browser.new_context(has_touch=True,reduced_motion='reduce') as context:
         page=context.new_page()
-        page.add_init_script("Object.defineProperty(navigator,'locks',{value:undefined})")
+        page.add_init_script(NO_LOCKS+";Object.defineProperty(window,'indexedDB',{value:undefined})")
         prepare(page,url,1)
         page.evaluate('finishWith(.99)')
         settled(page)
@@ -134,10 +172,12 @@ if __name__=='__main__':
             if arg=='source':
                 concurrent(browser,base,0)
                 concurrent(browser,base,near_full=True)
+                recovery(browser,base,fallback=True)
                 recovery(browser,base)
                 holder_closed(browser,base)
                 url=base
             else:
                 url=Path(arg).resolve().as_uri() if arg.endswith('.html') else base+arg+'/'
+            concurrent(browser,url,fallback=True)
             concurrent(browser,url)
         browser.close()
