@@ -11,16 +11,27 @@ const reefLines={
   "reef-back": "방울 놀이로 돌아왔어."
 };
 const reefGames=[
-  {title:'진주 왕관',intro:'reef-crown',end:'reef-crowned',count:[3,4,5],unit:'진주',hint:'다음 진주'},
-  {title:'산호 짝꿍',intro:'reef-pairs',end:'reef-together',count:[2,3,4],unit:'짝꿍',hint:'살짝 보기'},
-  {title:'보물 항로',intro:'reef-chart',end:'reef-treasure',count:[3,4,5],unit:'항로',hint:'길 안내'}
+  {title:'진주 왕관',intro:'reef-crown',short:'조개를 톡톡',idea:'종이에 왕관을 그려요. 아이가 고른 모양을 한 칸씩 함께 그려 넣어요.',end:'reef-crowned',count:[3,4,5],unit:'진주',hint:'다음 진주'},
+  {title:'산호 짝꿍',intro:'reef-pairs',short:'같은 친구 찾기',idea:'같은 양말 두 짝을 나란히 놓아요. 섞은 뒤 무늬가 같은 짝을 함께 찾아요.',end:'reef-together',count:[2,3,4],unit:'짝꿍',hint:'살짝 보기'},
+  {title:'보물 항로',intro:'reef-chart',short:'잠수함 길 찾기',idea:'별과 하트를 그려요. 아이가 가리킨 순서대로 손가락 잠수함을 움직여요.',end:'reef-treasure',count:[3,4,5],unit:'항로',hint:'길 안내'}
 ];
 const reefMarks=['별','하트','물방울','세모','달','꽃'];
 
+function reefGold(){
+  return `<svg viewBox="0 0 260 100" preserveAspectRatio="none">
+        <path d="M23 90 5 18 70 52 84 12 110 46 130 4 150 46 176 12 190 52 255 18 237 90Z" stroke="#985524" stroke-linejoin="round" stroke-width="5" fill="#ffd856"/>
+        <path d="M25 86Q130 67 235 86" stroke="#fff0a9" fill="none" stroke-width="11"/>
+      </svg>`;
+}
+
+function reefCover(age){
+  return age===2?reefSub():oceanArt(age===0?3:10);
+}
+
 function reefEntry(age){
   const game=reefGames[age];
-  const art=age===2?reefSub():oceanArt(age===0?3:10);
-  const hint=['조개를 톡톡','같은 친구 찾기','잠수함 길 찾기'][age];
+  const art=reefCover(age);
+  const hint=game.short;
   return `<div class="reef-link reef-tone-${age}">
     <button class="reef-entry" data-line="${game.intro}">
       <span class="reef-bay" aria-hidden="true">${art}</span>
@@ -108,6 +119,7 @@ function bindReef(trigger,run,leaveRoom){
   function close(){
     stop();
     if(leaveRoom)return leaveRoom();
+    opened(run.item.title,playIdeas.bubbles);
     panel.hidden=true;
     room.hidden=false;
     trigger.focus({preventScroll:true});
@@ -115,6 +127,7 @@ function bindReef(trigger,run,leaveRoom){
     speak(['reef-back']);
   }
   trigger.onclick=()=>{
+    if(!leaveRoom)opened(game.title,game.idea);
     if(!panel){
       panel=document.createElement('div');
       panel.className='reef-room';
@@ -199,10 +212,7 @@ function reefCrown({board,n,help,progress,practice}){
   const jewels=practice?[0,1]:takeQuestions('reef-jewels',rangeOf(6),n);
   board.insertAdjacentHTML('beforeend',`<div class="reef-royal">
     <div class="reef-gold" aria-hidden="true">
-      <svg viewBox="0 0 260 100" preserveAspectRatio="none">
-        <path d="M23 90 5 18 70 52 84 12 110 46 130 4 150 46 176 12 190 52 255 18 237 90Z" stroke="#985524" stroke-linejoin="round" stroke-width="5" fill="#ffd856"/>
-        <path d="M25 86Q130 67 235 86" stroke="#fff0a9" fill="none" stroke-width="11"/>
-      </svg>
+      ${reefGold()}
       <div>${jewels.map(id=>`<span>${reefJewel(id)}</span>`).join('')}</div>
     </div>${oceanArt(3)}</div>
     <div class="reef-shells">${jewels.map(id=>`<button aria-label="${reefMarks[id]} 진주" aria-pressed="false">
@@ -355,4 +365,40 @@ function reefChart({board,n,help,progress,practice}){
   ports.forEach(b=>b.onclick=()=>move(b));
   reefInput(board,[...ports,pilot],ports,move);
   draw();
+}
+
+// Two guided taps use fixed pictures and never draw from the live decks.
+function reefDemo(age,stage,done,target){
+  const game=reefGames[age];
+  const scene=html=>`<div class="reef-demo reef-tone-${age}">${html}</div>`;
+  const tile=html=>`<span class="reef-tile">${html}</span>`;
+  const row=html=>`<div class="reef-row">${html}</div>`;
+  function turn(first){
+    let art='',pieces='';
+    if(age===0){
+      const crown=`<div class="reef-mini-gold">${reefGold()}${row([0,1].map(i=>
+        tile(i===first||first===2?reefJewel(i):'')).join(''))}</div>`;
+      art=crown;
+    }else if(age===2){
+      art=row([0,1].map(i=>tile(reefJewel(i))).join(''));
+    }
+    for(const i of [0,1]){
+      const seen=first===i || first===2;
+      if(age===0){
+        const shell=tile(reefShell()+(seen?'':reefJewel(i)));
+        pieces+=seen?shell:target(shell,i,reefMarks[i]+' 진주');
+      }else if(age===1){
+        pieces+=seen?tile(oceanArt(10)):target(tile(reefShell()),i,(i+1)+'번 조개');
+      }else{
+        const next=first===null?0:1;
+        pieces+=seen?tile(reefSub()):i===next?target(tile(reefJewel(i)),i,reefMarks[i]):tile(reefJewel(i));
+      }
+    }
+    const finished=first===2;
+    if(finished && age!==1)pieces=tile(age===0?oceanArt(3):reefChest());
+    const body=scene(art+row(pieces));
+    if(finished)return done(body,game.end);
+    stage(first===null?game.intro:'reef-light',body,i=>turn(first===null?Number(i):2));
+  }
+  turn(null);
 }

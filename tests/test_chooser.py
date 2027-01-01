@@ -106,6 +106,7 @@ def check(browser, url):
               for(const item of littleMenu[mode])check(seen.has(item.id),item.id);
               check(![...activities,...classics].some(item=>seen.has(item.id)),'shared play only');
             }else if(mode==='fun'){
+              check(seen.has(reefGames[age].intro),'missing sea activity');
               check(playground.flat().every(item=>seen.has(item.id)) && seen.has('voyage') && seen.has('choose-pond'),'all play');
             }else if(mode==='tale' && ['short','full'].includes(filters.shelf)){
               check(seen.size===25 && [...classics,book].every(item=>seen.has(item.id)), 'all tales');
@@ -202,7 +203,8 @@ def check(browser, url):
                     'choose-talk':'.pond-dialogue',
                     sequence:'.order-picker'
                   }[id];
-                  check(target?el(target):el('main h1').textContent===name,[key,name,el('main h1').textContent]);
+                  const heading=el(id.startsWith('reef-')?'.reef-head h1':'main h1');
+                  check(target?el(target):heading?.textContent===name,[key,name,heading?.textContent]);
                   if(mode==='tale' && el('.reader'))check(el((filters.shelf==='short'?'.short':'.long')+'[aria-pressed=true]'),'edition '+id);
                   click('#home');
                 }

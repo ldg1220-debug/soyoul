@@ -1,0 +1,76 @@
+"""Cover-to-game rehearsal and home activity suggestions in all three classrooms."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+from shutil import which
+from threading import Thread
+import sys
+
+from playwright.sync_api import sync_playwright
+from test_web_build import Quiet,root
+
+
+def check(browser,url,path,shots=None):
+    page=browser.new_page(has_touch=True,viewport=dict(width=320,height=568),reduced_motion='reduce')
+    page.set_default_timeout(8000)
+    errors=[]
+    page.on('pageerror',lambda error:errors.append(str(error)))
+    if path.endswith('.html'):
+        page.context.set_offline(True)
+        page.evaluate('window.parts=[]')
+        with open(path) as f:
+            while chunk:=f.read(512*1024):
+                page.evaluate('s=>parts.push(s)',chunk)
+        page.evaluate("()=>{const s=parts.join('');delete window.parts;document.open();document.write(s);document.close()}")
+    else:
+        page.goto(url+('' if path=='source' else path+'/'))
+    page.tap('.change-shelf')
+    for age,(title,idea) in enumerate([('진주 왕관','왕관'),('산호 짝꿍','양말'),('보물 항로','잠수함')]):
+        page.tap('#age-'+str(age))
+        page.tap('.find-grid')
+        page.get_by_role('button',name=title,exact=True).tap()
+        box=page.locator('.cover-pick:has(.located)')
+        assert box.locator('.start-pick').inner_text().endswith(title)
+        box.locator('.listen').tap()
+        assert box.locator('.listen').get_attribute('aria-label')=='멈추기'
+        if path=='source':
+            page.evaluate("""window.snapshot=()=>JSON.stringify([recent,suggestion,[...courseDecks],
+                [...stars],[...earned],localStorage]);window.initial=snapshot()""")
+        box.locator('.rehearse').press('Enter')
+        for step in range(2):
+            page.wait_for_selector('.reef-demo')
+            if shots:page.screenshot(path=shots/f'pair-{age}-{step}.png')
+            assert page.evaluate("""()=>{
+                const root=document.querySelector('#tutorial');
+                return root.scrollWidth<=root.clientWidth+1 && [...root.querySelectorAll('[data-pick]')].every(b=>
+                    b.offsetHeight>=44 && b.offsetWidth>=44);
+            }""")
+            page.locator('.reef-demo [data-pick]').last.tap()
+        page.wait_for_selector('.use-demo')
+        if shots:page.screenshot(path=shots/f'pair-{age}-done.png')
+        page.tap('.repeat-demo')
+        page.keyboard.press('Escape')
+        assert page.evaluate("document.activeElement.matches('.rehearse')")
+        if path=='source':assert page.evaluate('snapshot()===initial')
+        box.locator('.start-pick').tap()
+        page.wait_for_selector('.reef-head')
+        assert page.inner_text('.reef-head h1')==title
+        if path=='source':
+            assert page.evaluate('([t,i])=>recent[0]===t && suggestion.includes(i)',[title,idea])
+        page.tap('.reef-return')
+        if path=='source':assert page.evaluate("recent[0]==='바닷속 톡톡' && suggestion===playIdeas.bubbles")
+        page.tap('.reef-enter')
+        if path=='source':assert page.evaluate('([t,i])=>recent[0]===t && suggestion.includes(i)',[title,idea])
+        page.tap('#home')
+        assert page.evaluate("document.activeElement.matches('.start-pick')")
+        assert not errors,errors
+    page.close()
+    print(path,'reef grid, audio, two steps, reset, direct launch, return passed')
+
+
+if __name__=='__main__':
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=root)) as server,sync_playwright() as pw:
+        Thread(target=server.serve_forever,daemon=True).start()
+        browser=pw.chromium.launch(executable_path=which('chromium'))
+        for arg in sys.argv[1:] or ['source']:
+            check(browser,'http://127.0.0.1:%s/'%server.server_port,arg)
+        browser.close()

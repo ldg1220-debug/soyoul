@@ -50,7 +50,7 @@ function openTutorial(kind, details) {
   function stage(line, content, next, clips=[]) {
     stopAudio();
     const how = 'how-'+line;
-    prompt.textContent = line.startsWith('juice-') ? juiceLines[line] : tutorialLines[line] ?? littleLines[line] ?? courseLines[line] ?? shoreLines[line] ?? arcadeLines[line] ?? boardLines[line] ?? forestLines[line] ?? notebookLines[line] ?? leafLines[line] ?? walletLines[line] ?? expressLines[line];
+    prompt.textContent = line.startsWith('reef-') ? reefLines[line] : line.startsWith('juice-') ? juiceLines[line] : tutorialLines[line] ?? littleLines[line] ?? courseLines[line] ?? shoreLines[line] ?? arcadeLines[line] ?? boardLines[line] ?? forestLines[line] ?? notebookLines[line] ?? leafLines[line] ?? walletLines[line] ?? expressLines[line];
     const lines = [tutorialLines[line]?how:line,...clips];
     replay.innerHTML = icon('sound');
     replay.onclick = ()=>speak(lines,replay);
@@ -124,6 +124,7 @@ function openTutorial(kind, details) {
   const symbol = value=>`<span class="demo-symbol">${value}</span>`;
   const chip = text=>`<span class="demo-chip">${text}</span>`;
   function sample(id, data) {
+    if(id==='reef')return reefDemo(data,stage,done,target);
     if(id==='juice')return juiceDemo(stage,done);
     if(id==='messages'){
       const cards=messageCards.slice(0,4);

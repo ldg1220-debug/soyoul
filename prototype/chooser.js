@@ -95,6 +95,10 @@ function pairedItems(items){
       ['함께 만들기','과일 섞기','친구의 주문','기억 놀이'][theme]);
   }
   if(mode==='fun' && !little){
+    const sea=reefGames[age];
+    add(sea.intro,sea.title,()=>badge(reefCover(age),'reef-cover reef-tone-'+age),
+      ()=>startActivity(activities.find(item=>item.id==='bubbles'),age,age,true),
+      ()=>['reef',age],sea.short);
     add('voyage',voyage.title,()=>`<img alt="" class="island-cover" src="${coverCache[age] ||= arcadeCover(age)}">`,
       ()=>startActivity(voyage,age,age),()=>['voyage'],'모험 놀이');
     add('choose-pond','연못 놀이터',()=>pondPicture([1,10,11][age]),()=>openPond(age),()=>['pond-hub']);
@@ -175,7 +179,7 @@ function drawPairs(items){
         <span class="pick-title">${hint?`<small>${hint}</small>`:''}${title}</span>
       </button>
       <div class="pick-tools">
-        ${listen(line,title+' 제목')}
+        ${listen(line,title+(id.startsWith('reef-')?' 놀이 방법':' 제목'))}
         <button class="rehearse" aria-haspopup="dialog" aria-label="${title} 연습">${icon('tap')}연습</button>
       </div>
     </div>`).join('');

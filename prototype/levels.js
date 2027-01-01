@@ -43,8 +43,7 @@ const missions = {
 };
 
 function startActivity(item, age, level, reef=false) {
-  if(reef)opened(reefGames[age].title,playIdeas.bubbles);
-  else opened(item.title,item.subject ? subjectIdea(item, level) : playIdeas[item.id] || talkIdea);
+  if(!reef)opened(item.title,item.subject ? subjectIdea(item, level) : playIdeas[item.id] || talkIdea);
   const mission = missions[item.id];
   const target = mission.targets[level];
   const run = { item, age, level, reef, mission, target, count: 0, started: false, won: false, fresh: false };
