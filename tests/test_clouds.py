@@ -33,10 +33,38 @@ def check(browser,url,path,shots=None):
             return n;
         };
     }""")
+    page.clock.install()
     page.tap('#age-little')
     page.tap('.cloud-entry')
     pads=page.locator('.cloud-pad')
     assert pads.count()==3
+    tip=page.locator('.cloud-tip')
+    assert tip.is_hidden()
+    page.tap('#sound')
+    page.clock.fast_forward(4100)
+    assert tip.is_visible() and tip.get_attribute('aria-hidden')=='true'
+    assert tip.evaluate("t=>!t.getAnimations().length && getComputedStyle(t).pointerEvents==='none'")
+    assert not page.locator('.cloud-plant g').count() and page.evaluate('!drips.length')
+    rect=tip.bounding_box()
+    page.touchscreen.tap(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+    assert pads.nth(1).locator('.cloud-plant g ellipse').count()==6
+    page.clock.fast_forward(5000)
+    assert tip.is_hidden()
+    for control in ['.cloud-night','#rest','#home']:
+        page.tap('.cloud-tools .more')
+        page.tap('.cloud-entry')
+        page.evaluate("window.oldTip=document.querySelector('.cloud-tip')")
+        page.tap(control)
+        page.clock.fast_forward(4100)
+        assert page.evaluate('oldTip.hidden')
+        if control=='#rest':page.keyboard.press('Escape')
+        if control=='.cloud-night':
+            page.tap(control)
+            page.clock.fast_forward(4100)
+            assert tip.is_hidden()
+    assert page.evaluate('!oldTip.isConnected')
+    page.tap('.cloud-entry')
+    page.tap('#sound')
     for w,h in [(320,568),(568,320),(768,1024)]:
         page.set_viewport_size(dict(width=w,height=h))
         assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
@@ -61,6 +89,16 @@ def check(browser,url,path,shots=None):
             x=rect['x']+rect['width']/2,y=rect['y']+30,clickCount=1))
     assert pads.first.locator('.cloud-plant g ellipse').count()==8
     page.emulate_media(reduced_motion='no-preference')
+    # Turning off OS motion reduction does not override the app's quiet mode.
+    assert page.evaluate("""()=>{
+        const field=document.querySelector('.cloud-field');
+        field.querySelectorAll('button')[1].click();
+        return !field.getAnimations({subtree:true}).length
+    }""")
+    page.tap('#rest')
+    page.tap('.rest-motion')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('body:not(.calm)')
     assert page.evaluate("""()=>{
         const field=document.querySelector('.cloud-field');
         field.querySelector('button').click();
@@ -93,6 +131,12 @@ def check(browser,url,path,shots=None):
     page.tap('.use-demo')
     page.wait_for_selector('.cloud-field')
     assert not page.locator('.cloud-plant g').count()
+    page.clock.fast_forward(4100)
+    assert tip.is_visible()
+    assert tip.evaluate("t=>getComputedStyle(t).animationName==='cloud-tap' && getComputedStyle(t).animationIterationCount==='2'")
+    page.tap('#rest')
+    assert tip.is_hidden()
+    page.keyboard.press('Escape')
     page.tap('#home')
     page.wait_for_selector('.start-pick:focus')
     assert not errors,errors

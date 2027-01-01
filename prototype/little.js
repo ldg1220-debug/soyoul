@@ -237,6 +237,7 @@ function playClouds(){
       ${cloudFriends.map(({name},i)=>`<button class="cloud-pad" aria-label="${name} 구름">
         ${cloudFace(i)}<span class="cloud-rain" aria-hidden="true"><i></i><i></i><i></i></span>
         ${cloudPlant(i,0)}</button>`).join('')}
+      <span class="cloud-tip" aria-hidden="true" hidden>${icon('tap')}</span>
       <span class="cloud-ghost" hidden></span>
     </div>
     <p class="cloud-report" role="status"></p>
@@ -258,6 +259,7 @@ function playClouds(){
     }
     field.getAnimations({subtree:true}).forEach(a=>a.cancel());
   }
+  field.addEventListener('silence',quiet);
   field.addEventListener('interrupt',quiet);
   render.session.signal.addEventListener('abort',quiet,{once:true});
   function drip(pitch){
@@ -279,7 +281,17 @@ function playClouds(){
       sound.stop(time+.38);
     }catch{ /* The garden remains playable when audio is unavailable. */ }
   }
+  const tip=field.querySelector('.cloud-tip');
+  let waitForTap;
+  function dismissTip(){
+    clearTimeout(waitForTap);
+    tip.hidden=true;
+  }
+  field.addEventListener('interrupt',dismissTip);
+  field.addEventListener('pointerdown',dismissTip,{once:true});
+  render.session.signal.addEventListener('abort',dismissTip,{once:true});
   function night(asleep){
+    dismissTip();
     const prompt=app.querySelector('.cloud-room .prompt');
     const key=asleep?'clouds-night':'clouds-ask';
     if(prompt.dataset.line!==key){
@@ -311,7 +323,7 @@ function playClouds(){
       const {name,pitch}=cloudFriends[i];
       report.textContent=name+' 구름이 '+['톡!','퐁!','똑!'][i]+' '+(steps[i]===1?'꽃이 피었어요.':'꽃잎이 '+(5+steps[i])+'장이에요.');
       drip(pitch*(1+.08*(steps[i]-1)));
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(effectsOn && !motionPreference.matches){
         const pulse=(node,frames,ms)=>node.animate(frames,{duration:ms,easing:'ease-out'});
         pulse(button.firstElementChild,[{transform:'scale(.91)'},{transform:'scale(1.04)'},{transform:'none'}],320);
         pulse(button.querySelector('.cloud-rain'),[{opacity:1,transform:'translateY(-40%)'},{opacity:0,transform:'translateY(80%)'}],410);
@@ -320,4 +332,8 @@ function playClouds(){
     };
   });
   speak(['clouds-ask']);
+  // One silent suggestion. Never move the focus or choose a cloud for the child.
+  waitForTap=setTimeout(()=>{
+    if(!document.hidden && !document.querySelector('dialog[open]'))tip.hidden=false;
+  },4000);
 }

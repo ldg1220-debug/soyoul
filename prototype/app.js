@@ -281,7 +281,7 @@ sound.onclick = () => {
 };
 
 function stopAudio() {
-  document.querySelector('.cloud-field')?.dispatchEvent(new Event('interrupt'));
+  document.querySelector('.cloud-field')?.dispatchEvent(new Event('silence'));
   playback++;
   endTitlePreview();
   activeSpeech=null;
