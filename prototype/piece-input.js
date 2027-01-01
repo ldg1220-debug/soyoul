@@ -1,6 +1,6 @@
 // One active piece per board. A resting finger outside a piece may already
 // own the browser's primary pointer when the child starts playing.
-function bindPieceInput(field,{buttons,ghost,targets,draw,over='receiving',drop,miss,lift}) {
+function bindPieceInput(field,{buttons,ghost,targets,draw,over='receiving',drop,miss,lift,ignoreTap}) {
   let hold=null;
   const hideWhenEmpty=ghost.hidden;
   // Practice buttons belong to their dialog. Mail routes park and restore
@@ -36,6 +36,10 @@ function bindPieceInput(field,{buttons,ghost,targets,draw,over='receiving',drop,
     if(!up || drag)button.dataset.skipNative='1';
     if(!up || button.disabled)return;
     if(!drag){
+      if(ignoreTap?.(button,e)){
+        button.dataset.skipNative='1';
+        return;
+      }
       if(manual)button.click();
     }else if(target)drop(button,target);
     else if(targets.length)miss?.(targets);
@@ -47,6 +51,10 @@ function bindPieceInput(field,{buttons,ghost,targets,draw,over='receiving',drop,
     button.addEventListener('click',e=>{
       if(e.detail && button.dataset.skipNative)e.stopImmediatePropagation();
     },{capture:true,signal});
+    // A held Enter must not undo the selection it just made.
+    button.addEventListener('keydown',e=>{
+      if(e.repeat && e.key==='Enter')e.preventDefault();
+    },{signal});
     button.addEventListener('pointerdown',e=>{
       if(button.disabled || e.button!==0)return;
       if(hold){

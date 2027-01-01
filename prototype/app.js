@@ -185,7 +185,23 @@ function openRest() {
   restPanel.showModal();
   restPanel.scrollTop = 0;
 }
-rest.onclick = openRest;
+rest.onclick = ()=>{if(!restPanel.open)openRest();};
+// Secondary touches do not always produce a click. Allow a second finger
+// to pause while the first is still holding a piece, but not on a slide off.
+rest.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch' || e.isPrimary)return;
+  const id=e.pointerId;
+  const release=event=>{
+    if(event.pointerId!==id)return;
+    rest.removeEventListener('pointerup',release);
+    rest.removeEventListener('lostpointercapture',release);
+    rest.removeEventListener('pointercancel',release);
+    if(event.type==='pointerup' && rest.contains(document.elementFromPoint(event.clientX,event.clientY)))rest.click();
+  };
+  rest.addEventListener('pointerup',release);
+  rest.addEventListener('lostpointercapture',release);
+  rest.addEventListener('pointercancel',release);
+});
 restPanel.querySelector('.rest-express').onclick = openMessages;
 guide.querySelector('.guide-settings').onclick = () => {
   guide.close();

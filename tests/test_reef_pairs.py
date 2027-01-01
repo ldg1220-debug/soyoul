@@ -36,8 +36,15 @@ def check(browser,url,path,shots=None):
             page.evaluate("""window.snapshot=()=>JSON.stringify([recent,suggestion,[...courseDecks],
                 [...stars],[...earned],localStorage]);window.initial=snapshot()""")
         box.locator('.rehearse').press('Enter')
+        prompt=page.locator('#tutorial [role=status]')
+        initial=prompt.aria_snapshot()
+        assert ['별 진주와 하트 진주','조개 두 개','별 다음은 하트'][age] in initial,initial
         for step in range(2):
             page.wait_for_selector('.reef-demo')
+            if step:
+                message=prompt.aria_snapshot()
+                assert ['하트 진주를 넣었어','2번 조개에서 문어','별에 도착'][age] in message,message
+                assert ['별 진주를 눌러','1번 조개를 눌러','하트를 눌러'][age] in message,message
             if shots:page.screenshot(path=shots/f'pair-{age}-{step}.png')
             assert page.evaluate("""()=>{
                 const root=document.querySelector('#tutorial');
@@ -47,8 +54,13 @@ def check(browser,url,path,shots=None):
             page.locator('.reef-demo [data-pick]').last.tap()
         page.wait_for_selector('.use-demo')
         if shots:page.screenshot(path=shots/f'pair-{age}-done.png')
+        assert ['복어','문어 두 마리','보물 상자'][age] in prompt.aria_snapshot()
         page.tap('.repeat-demo')
+        assert prompt.aria_snapshot()==initial
+        page.locator('.reef-demo [data-pick]').first.press('Enter')
+        assert ['별 진주를 넣었어','1번 조개에서 문어','별에 도착'][age] in prompt.aria_snapshot()
         page.keyboard.press('Escape')
+        assert not prompt.text_content()
         assert page.evaluate("document.activeElement.matches('.rehearse')")
         if path=='source':assert page.evaluate('snapshot()===initial')
         def deck():

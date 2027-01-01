@@ -33,6 +33,7 @@ function openTutorial(kind, details) {
   function leave() {
     stopAudio();
     tutorial.close();
+    prompt.replaceChildren();
     document.body.classList.remove('resting');
     board.replaceChildren();
     actions.replaceChildren();
@@ -47,10 +48,16 @@ function openTutorial(kind, details) {
   function target(html, value=0, label='') {
     return `<button data-pick="${value}" ${label?`aria-label="${label}"`:''}>${html}</button>`;
   }
-  function stage(line, content, next, clips=[]) {
+  function stage(line, content, next, clips=[], description="") {
     stopAudio();
     const how = 'how-'+line;
     prompt.textContent = line.startsWith('reef-') ? reefLines[line] : line.startsWith('juice-') ? juiceLines[line] : tutorialLines[line] ?? littleLines[line] ?? courseLines[line] ?? shoreLines[line] ?? arcadeLines[line] ?? boardLines[line] ?? forestLines[line] ?? notebookLines[line] ?? leafLines[line] ?? walletLines[line] ?? expressLines[line];
+    if(description){
+      const detail=document.createElement('span');
+      detail.className='reef-announcement';
+      detail.textContent=' '+description;
+      prompt.append(detail);
+    }
     const lines = [tutorialLines[line]?how:line,...clips];
     replay.innerHTML = icon('sound');
     replay.onclick = ()=>speak(lines,replay);
@@ -63,8 +70,8 @@ function openTutorial(kind, details) {
     prompt.focus({preventScroll:true});
     speak(lines);
   }
-  function done(content, line='done', clips=[]) {
-    stage(line,content,null,clips);
+  function done(content, line='done', clips=[], description='') {
+    stage(line,content,null,clips,description);
     actions.innerHTML = `<button class="pill repeat-demo">${icon('replay')}한 번 더</button>
       <button class="primary use-demo">${start?'직접 해 보기':'돌아가기'}${icon('next')}</button>`;
     actions.querySelector('.repeat-demo').onclick = restart;

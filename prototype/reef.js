@@ -211,13 +211,13 @@ function bindReef(trigger,run,{leaveRoom,showBubbles}){
 
 // Share the forgiving touch handling with the orchard. Bind before the board
 // is mounted, so parked boards own their handlers, just like the post office.
-function reefInput(board,buttons,targets=[],drop){
+function reefInput(board,buttons,targets=[],drop,ignoreTap){
   const ghost=document.createElement('span');
   ghost.className='reef-ghost';
   ghost.hidden=true;
   ghost.setAttribute('aria-hidden','true');
   board.append(ghost);
-  bindPieceInput(board,{buttons,ghost,targets:b=>b.matches('.reef-pilot')?targets:[],
+  bindPieceInput(board,{buttons,ghost,ignoreTap,targets:b=>b.matches('.reef-pilot')?targets:[],
     draw:reefSub,drop:(_,target)=>drop(target),lift:stopAudio});
 }
 
@@ -278,6 +278,7 @@ function reefPairs({board,n,help,progress,mark,practice}){
       mark(b,label,cue && deck[i]===deck[face[0]] && i!==face[0] && '같은 짝');
     });
     progress(found.size);
+    help.disabled=found.size===n;
     help.textContent=peek?'다시 덮기':'살짝 보기';
   }
   help.onclick=()=>{
@@ -329,7 +330,7 @@ function reefChart({board,n,help,progress,mark,practice}){
   const ports=[...board.querySelectorAll('.reef-port')],pilot=board.querySelector('.reef-pilot');
   const map=[...board.querySelectorAll('.reef-map span')];
   const steps=[origin];
-  let misses=0;
+  let misses=0,arrived=-Infinity;
   function draw(){
     const k=steps.length-1,complete=k===n;
     const guide=misses>=2 || help.ariaPressed==='true';
@@ -354,10 +355,11 @@ function reefChart({board,n,help,progress,mark,practice}){
   }
   function move(port){
     const i=ports.indexOf(port),k=steps.length-1;
-    if(k===n)return;
+    if(k===n || port.matches('.visited'))return;
     stopAudio();
     if(tokens[i]===route[k]){
       popSound();
+      arrived=performance.now();
       steps.push(points[i]);
       misses=0;
     }else{
@@ -375,7 +377,10 @@ function reefChart({board,n,help,progress,mark,practice}){
   };
   pilot.onclick=()=>help.click();
   ports.forEach(b=>b.onclick=()=>move(b));
-  reefInput(board,[...ports,pilot],ports,move);
+  // A follow-up tap can land on the submarine covering the last stop.
+  // Keep keyboard activation, explicit help, drags and the next port available.
+  reefInput(board,[...ports,pilot],ports,move,
+    button=>button===pilot && performance.now()-arrived<700);
   draw();
 }
 
@@ -409,8 +414,21 @@ function reefDemo(age,stage,done,target){
     const finished=first===2;
     if(finished && age!==1)pieces=tile(age===0?oceanArt(3):reefChest());
     const body=scene(art+row(pieces));
-    if(finished)return done(body,game.end);
-    stage(first===null?game.intro:'reef-light',body,i=>turn(first===null?Number(i):2));
+    if(finished)return done(body,game.end,[],[
+      '별과 하트로 꾸민 왕관 아래 복어가 있어.',
+      '문어 두 마리가 나란히 있어.',
+      '별과 하트를 지나 보물 상자를 열었어.'
+    ][age]);
+    const description=first===null?[
+      '별 진주와 하트 진주 중 하나를 골라 봐.',
+      '조개 두 개 중 하나를 열어 봐.',
+      '별 다음은 하트야. 먼저 별을 눌러 봐.'
+    ][age]:[
+      `왕관에 ${reefMarks[first]} 진주를 넣었어. ${reefMarks[1-first]} 진주를 눌러 봐.`,
+      `${first+1}번 조개에서 문어가 나왔어. ${2-first}번 조개를 눌러 봐.`,
+      '잠수함이 별에 도착했어. 하트를 눌러 봐.'
+    ][age];
+    stage(first===null?game.intro:'reef-light',body,i=>turn(first===null?Number(i):2),[],description);
   }
   turn(null);
 }
