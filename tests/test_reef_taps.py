@@ -14,13 +14,23 @@ from test_reef_contacts import Board
 from test_web_build import Quiet, root
 
 
+def release_clock(b):
+    b.page.evaluate("""()=>{
+        window.tapTime=0;
+        performance.now=()=>window.tapTime;
+        document.addEventListener('pointerup',e=>{
+            Object.defineProperty(e,'timeStamp',{value:window.tapTime});
+        },true);
+    }""")
+
+
 def mash(make,motion='reduce'):
     """A run of quick taps on one stop is one answer, however long it lasts."""
     b=make(2,motion=motion)
     at=b.center('.reef-port')
     # Keep real touch events and CSS travel. Advance the tap clock explicitly
     # so a busy runner cannot turn a burst into a deliberate help request.
-    b.page.evaluate('window.tapTime=0; performance.now=()=>window.tapTime')
+    release_clock(b)
     b.tap(at)
     seen=set()
     for _ in range(8):
@@ -46,7 +56,7 @@ def realtime(make,motion='reduce'):
     b.page.evaluate("""()=>{
         window.tapLog=[];
         document.addEventListener('pointerup',e=>{
-            window.tapLog.push([performance.now(),e.target.closest('button')?.className]);
+            window.tapLog.push([e.timeStamp,e.target.closest('button')?.className]);
         },true);
     }""")
     b.tap(at)
@@ -146,7 +156,8 @@ def held_resume(make):
 def in_transit(make):
     """Second tap hits the port before the pilot arrives. Third hits the pilot."""
     b=make(2,motion='no-preference')
-    clock=lambda t:b.page.evaluate('t=>performance.now=()=>t',t)
+    release_clock(b)
+    clock=lambda t:b.page.evaluate('t=>window.tapTime=t',t)
     at=b.center('.reef-port')
     pilot=b.page.locator('.reef-pilot')
     pilot.evaluate("b=>b.style.transitionDelay='10s'")
@@ -163,7 +174,21 @@ def in_transit(make):
     return b,(quick,b.chart()),((1,'false'),(1,'true'))
 
 
-cases=[in_transit,held_resume,mash,mash_moving,asked,asked_moving,pen,pause_cancelled,resume]
+def delayed_dispatch(make):
+    """A release at 691 ms is still a repeat even when processed at 741 ms."""
+    b=make(2)
+    release_clock(b)
+    at=b.center('.reef-port')
+    b.tap(at)
+    b.page.evaluate('window.tapTime=691; performance.now=()=>741')
+    b.tap(at)
+    quick=b.chart()
+    b.page.evaluate('window.tapTime=1391; performance.now=()=>1391')
+    b.tap(at)
+    return b,(quick,b.chart()),((1,'false'),(1,'true'))
+
+
+cases=[delayed_dispatch,in_transit,held_resume,mash,mash_moving,asked,asked_moving,pen,pause_cancelled,resume]
 
 
 if __name__=='__main__':

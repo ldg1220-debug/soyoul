@@ -398,8 +398,10 @@ function reefChart({board,n,help,progress,mark,practice}){
     targets:button=>button===pilot?ports:[],
     draw:reefSub,
     drop:(_,target)=>move(target),
-    ignoreTap:button=>{
-      const now=performance.now();
+    ignoreTap:(button,event)=>{
+      // A stalled frame can delay this handler past the 700 ms boundary.
+      // Compare release times, not the time spent dispatching the events.
+      const now=event.timeStamp;
       // During travel the same finger can still hit the port under the pilot.
       const sameStop=button===pilot || points[ports.indexOf(button)]===steps.at(-1);
       if(!sameStop || now-lastPortTap>=700)return false;
