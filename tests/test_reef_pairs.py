@@ -127,6 +127,15 @@ def check(browser,url,path,shots=None):
         check_landscape(page)
         if shots:page.screenshot(path=shots/f'pair-{age}-done.png')
         assert ['복어','문어 두 마리','보물 상자'][age] in prompt.aria_snapshot()
+        if age==2:
+            chest=page.locator('.reef-demo .reef-chest')
+            assert chest.is_visible()
+            assert chest.evaluate("""el=>{
+                const style=part=>getComputedStyle(el.querySelector('.reef-'+part));
+                return !el.getAnimations({subtree:true}).length &&
+                    style('shut').visibility==='hidden' && style('lid').transform==='none' &&
+                    style('loot').opacity==='1' && style('loot').visibility==='visible';
+            }""")
         page.tap('.repeat-demo')
         assert prompt.aria_snapshot()==initial
         page.locator('.reef-demo [data-pick]').first.press('Enter')

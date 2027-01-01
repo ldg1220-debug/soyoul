@@ -323,6 +323,15 @@ def check(browser,url,target):
                 p.tap('.reef-help')
                 for _ in range(n-p.locator('.reef-port.visited').count()):
                     p.tap('.reef-port.reef-cue')
+                chest=p.locator('.reef-board .reef-chest')
+                assert chest.evaluate("""el=>{
+                    const r=el.getBoundingClientRect();
+                    return r.width>=44 && r.height>=44 &&
+                        [...el.closest('.reef-board').querySelectorAll('.reef-port')].every(port=>{
+                            const q=port.getBoundingClientRect();
+                            return q.right<=r.left || r.right<=q.left || q.bottom<=r.top || r.bottom<=q.top;
+                        });
+                }""")
                 assert p.is_visible('.reef-chest') and not p.is_visible('.reef-pilot')
                 assert p.locator('.reef-help').is_disabled()
                 assert p.get_attribute('.reef-help','aria-pressed')=='false'
@@ -335,6 +344,8 @@ def check(browser,url,target):
                 assert p.locator('.reef-redo').is_disabled()
                 p.tap('.reef-shells button')
             p.tap('.reef-redo')
+            if age==2:
+                assert p.locator('.reef-board .reef-chest').is_hidden()
             assert p.locator('.reef-redo').is_disabled()
             assert not p.locator('.reef-board .set,.reef-card.revealed,.reef-port.visited').count()
         p.tap('#sound')
