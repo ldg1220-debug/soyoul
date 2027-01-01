@@ -32,6 +32,7 @@ function openTutorial(kind, details) {
   const source=kind==='cover'?details.button.parentElement.querySelector('.rehearse'):null;
   function leave() {
     stopAudio();
+    board.querySelector('.reef-demo')?.dispatchEvent(new Event('interrupt'));
     tutorial.close();
     prompt.replaceChildren();
     document.body.classList.remove('resting');

@@ -2,7 +2,7 @@
 const reefLines={
   "reef-crown": "진주를 톡! 왕관으로 끌어도 돼.",
   "reef-pairs": "같은 친구 둘을 찾아볼까?",
-  "reef-chart": "지도에 나온 모양을 차례로 눌러 봐.",
+  "reef-chart": "지도대로 눌러 봐. 잠수함을 끌어도 돼.",
   "reef-crowned": "우와, 왕관이 반짝반짝해!",
   "reef-together": "짝꿍을 모두 만났어!",
   "reef-treasure": "보물 상자가 열렸어!",
@@ -407,20 +407,33 @@ function reefChart({board,n,help,progress,mark,practice}){
   draw();
 }
 
-// Two guided taps use fixed pictures and never draw from the live decks.
+// The drag is optional. The destination button serves tap, keyboard and switches.
+function bindRouteDemo(scene){
+  const pilot=scene.querySelector('.reef-mini-pilot');
+  const port=scene.querySelector('[data-pick]');
+  reefInput(scene,[pilot,port],{
+    targets:piece=>piece===pilot?[port]:[],
+    draw:reefSub,
+    drop:()=>port.click()
+  });
+}
+
+// Two guided moves use fixed pictures and never draw from the live decks.
 function reefDemo(age,stage,done,target,board){
   const game=reefGames[age];
   const scene=html=>`<div class="reef-demo reef-tone-${age}">${html}</div>`;
   const tile=html=>`<span class="reef-tile">${html}</span>`;
   const row=html=>`<div class="reef-row">${html}</div>`;
   function turn(first){
+    const pilot=`<span class="reef-mini-pilot" aria-hidden="true">${reefSub()}</span>`;
     let art='',pieces='';
     if(age===0){
       const crown=`<div class="reef-mini-gold">${reefGold()}${row([0,1].map(i=>
         tile(i===first||first===2?reefJewel(i):'')).join(''))}</div>`;
       art=crown;
     }else if(age===2){
-      art=row([0,1].map(i=>tile(reefJewel(i))).join(''));
+      art=row(tile(reefJewel(0))+icon('next')+tile(reefJewel(1)));
+      pieces=first===null?pilot:'<span class="reef-wake" aria-hidden="true"></span>';
     }
     for(const i of [0,1]){
       const seen=first===i || first===2;
@@ -431,7 +444,8 @@ function reefDemo(age,stage,done,target,board){
         pieces+=seen?tile(oceanArt(10)):target(tile(reefShell()),i,(i+1)+'번 조개');
       }else{
         const next=first===null?0:1;
-        pieces+=seen?tile(reefSub()):i===next?target(tile(reefJewel(i)),i,reefMarks[i]):tile(reefJewel(i));
+        if(seen)pieces+=pilot;
+        else pieces+=i===next?target(tile(reefJewel(i)),i,reefMarks[i]):tile(reefJewel(i));
       }
     }
     const finished=first===2;
@@ -452,6 +466,7 @@ function reefDemo(age,stage,done,target,board){
       '잠수함이 별에 도착했어. 하트를 눌러 봐.'
     ][age];
     stage(first===null?game.intro:'reef-light',body,i=>turn(first===null?Number(i):2),[],description);
+    if(age===2)bindRouteDemo(board.querySelector('.reef-demo'));
     if(age===0)bindCrownDrag(board.querySelector('.reef-demo'),board.querySelectorAll('[data-pick]'));
   }
   turn(null);

@@ -167,3 +167,32 @@
 
 /* Keep the current picture hint in the same live region as the count. */
 .reef-announcement {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+
+/* Keep the start and both ports in fixed columns throughout the rehearsal. */
+.reef-demo.reef-tone-2 {background:linear-gradient(#314682,#14698a);}
+.reef-demo.reef-tone-2 .reef-row:first-child {background:#fff4d4; padding:3px 10px; border-radius:24px; color:#603e66;}
+.reef-demo.reef-tone-2 .reef-row:first-child .reef-tile {width:34px;}
+.reef-demo.reef-tone-2 .reef-row:nth-child(2) {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:min(100%,310px);
+  justify-items:center; gap:5px; min-height:68px;
+}
+.reef-demo.reef-tone-2 .reef-row:nth-child(2):has(.reef-chest) {display:flex;}
+.reef-demo.reef-tone-2 button[data-pick] {touch-action:none; padding:3px; border:4px solid #ffdd61; min-width:44px;}
+.reef-demo.reef-tone-2 button.receiving {background:#e1fff1; box-shadow:0 0 0 4px white;}
+.reef-mini-pilot {display:grid; place-items:center; width:100%; min-height:58px; touch-action:none; cursor:grab;}
+.reef-mini-pilot.piece-held {filter:brightness(1.16);}
+.reef-mini-pilot.carrying {opacity:.3;}
+.reef-wake {width:80%; height:12px; background:radial-gradient(circle,#acedef 3px,transparent 4px) 0 0/14px 12px;}
+@media (orientation:landscape) and (max-height:480px) and (min-width:500px) {
+  #tutorial[open]:has(.reef-demo) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+    align-items:center; gap:5px 10px; padding:10px; width:min(96vw,770px);
+  }
+  #tutorial:has(.reef-demo) .demo-board {grid-area:1/2/5/3; padding:4px;}
+  #tutorial:has(.reef-demo) :is(.demo-line,.demo-topic,.demo-actions,.guide-head) {margin:0; gap:5px;}
+  #tutorial:has(.reef-demo) .demo-line {padding:6px;}
+  #tutorial:has(.reef-demo) :is(.demo-line p,.demo-actions button) {font-size:1rem;}
+  #tutorial:has(.reef-demo) .demo-actions button {padding:0 6px; min-height:44px;}
+  #tutorial:has(.reef-demo) h2 {font-size:1.2rem;}
+  .reef-demo .reef-tile {width:52px;}
+}

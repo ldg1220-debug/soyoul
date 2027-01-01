@@ -1,7 +1,7 @@
 [
   {"id":"reef-crown","text":"진주를 톡! 왕관으로 끌어도 돼.","sid":0},
   {"id":"reef-pairs","text":"같은 친구 둘을 찾아볼까?","sid":0},
-  {"id":"reef-chart","text":"지도에 나온 모양을 차례로 눌러 봐.","sid":0},
+  {"id":"reef-chart","text":"지도대로 눌러 봐. 잠수함을 끌어도 돼.","sid":0},
   {"id":"reef-crowned","text":"우와, 왕관이 반짝반짝해!","sid":0},
   {"id":"reef-together","text":"짝꿍을 모두 만났어!","sid":0},
   {"id":"reef-treasure","text":"보물 상자가 열렸어!","sid":0},
