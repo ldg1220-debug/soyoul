@@ -44,7 +44,7 @@ const readingSets = {
       ['It is raining. I have my boots, but I cannot find my umbrella.','아이가 찾고 있는 물건은 무엇인가요?','장화는 있고 우산을 찾을 수 없다고 했어요.','An umbrella','Some boots','A hat','A coat'],
       ['We have lunch at twelve. After lunch, we read books. Then we play outside.','점심을 먹고 바로 무엇을 하나요?','점심을 먹은 바로 뒤에는 책을 읽고 그다음에 밖에서 놀아요.','We read books.','We play outside.','We eat breakfast.','We go to bed.'],
       ["Let's meet at the park at four. Sorry, I have a class at four. How about five?",'두 번째 친구가 새로 제안한 시간을 찾아요.','네 시에는 수업이 있어서 다섯 시를 제안했어요.',"Five o'clock","Four o'clock","Two o'clock","Six o'clock"],
-      ['My bag is blue. The red bag is not mine. It is my sister’s bag.','빨간 가방은 누구의 것인가요?','내 가방은 파란색이고 빨간 가방은 자매의 것이라고 했어요.',"My sister's","My brother's",'Mine',"My friend's"],
+      ["My bag is blue. The red bag is not mine. It is my little sister's bag.",'빨간 가방은 누구의 것인가요?',"내 가방은 파란색이고 빨간 가방은 여동생의 것이에요.","My sister's","My brother's",'Mine',"My friend's"],
       ['Please be quiet. My baby brother is sleeping in the next room.','조용히 해 달라고 한 까닭을 찾아요.','옆방에서 어린 남동생이 자고 있기 때문이에요.','The baby is sleeping.','The baby is hungry.','The dog is running.','It is cold.'],
       ['Today is Friday. We will visit the zoo tomorrow. Please bring your lunch.','동물원에 가는 날은 언제인가요?','오늘이 금요일이고 동물원은 내일 가니까 토요일이에요.','Saturday','Friday','Sunday','Monday'],
     ],
@@ -54,7 +54,7 @@ const readingSets = {
   [
     ['밤하늘에 별이 반짝여요.','무엇이 반짝이나요?','밤하늘에 반짝이는 것은 별이에요.','별','우산'],
     ['토끼가 긴 당근을 먹어요.','토끼가 먹는 것은 무엇인가요?','토끼가 긴 당근을 먹는다고 했어요.','당근','포도'],
-    ['엄마가 문을 살짝 열어요.','누가 문을 열었나요?','문을 연 사람은 엄마예요.','엄마','선생님'],
+    ['엄마가 문을 살짝 열어요.',"누가 문을 여나요?","문을 여는 사람은 엄마예요.",'엄마','선생님'],
     ['파란 컵 옆에 숟가락이 있어요.','숟가락은 어디에 있나요?','숟가락은 컵 옆에 있어요.','컵 옆','컵 안'],
     ['새가 하늘 높이 날아요.','새는 무엇을 하나요?','하늘 높이 난다고 했어요.','날아요','헤엄쳐요'],
     ['아침에 민호가 이를 닦아요.','민호는 언제 이를 닦나요?','글 첫머리에 아침이라고 했어요.','아침','저녁'],
@@ -83,11 +83,11 @@ const readingSets = {
     ['What is this?','책이라고 알려 주고 싶어요.','책이라는 뜻의 낱말이 들어간 문장이에요.','It is a book.','It is a ball.'],
     ['Can you swim?','수영할 수 있다고 대답해요.','할 수 있는 일을 물어봐서 할 수 있다고 답해요.','Yes, I can.',"No, I can't."],
   ],[
-    ['My sister likes blue. I like yellow.','말하는 친구가 좋아하는 색은 무엇인가요?','자매가 좋아하는 파란색과 달리 말하는 친구는 노란색을 좋아해요.','Yellow','Blue','Red'],
+    ['My sister likes blue. I like yellow.','말하는 친구가 좋아하는 색은 무엇인가요?',"말하는 친구는 노란색을 좋아한다고 했어요.",'Yellow','Blue','Red'],
     ['Please close the window. It is cold.','무엇을 닫아 달라는 말인가요?','추워서 창문을 닫아 달라고 했어요.','The window','The door','The book'],
     ['I ride my bike to school.','학교에 어떻게 가나요?','자전거를 타고 학교에 간다고 했어요.','By bike','By bus','On foot'],
     ['I see a rabbit. It has long ears.','긴 귀를 가진 동물을 찾아요.','긴 귀를 가진 토끼를 보았다고 했어요.','A rabbit','A bear','A frog'],
-    ['Let us draw a tree. I need a green pencil.','그림을 그리려면 무엇이 필요한가요?','나무를 그릴 초록색 연필이 필요하다고 했어요.','A green pencil','A blue pen','A red pencil'],
+    ["Let's draw a tree. I need a green pencil.",'그림을 그리려면 무엇이 필요한가요?','나무를 그릴 초록색 연필이 필요하다고 했어요.','A green pencil','A blue pen','A red pencil'],
     ['Can we play outside? Yes, after lunch.','언제 밖에서 놀기로 했나요?','점심을 먹은 다음에 밖에서 놀기로 했어요.','After lunch','Before lunch','Before breakfast'],
   ],[
     ['I have a red kite and a green ball. It is windy today. I will fly my kite in the park.','오늘 공원에서 쓸 물건은 무엇인가요?','바람이 부는 날이라 빨간 연을 날리겠다고 했어요.','A red kite','A green kite','A red ball','A green ball'],

@@ -258,6 +258,8 @@ const choiceReadings = [
   ["5쪽","오 쪽"],
   ["25쪽","이십오 쪽"],
   ["30쪽","삼십 쪽"],
+  ["넓은","넓은"],
+  ["마당에","마당에"],
 ];
 const choiceAudio = new Map([
   ...pictureWords.flat().map(({word,sound})=>[word,sound]),

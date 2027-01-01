@@ -1,0 +1,13 @@
+[
+  {"id":"reading-0-8","sid":0,"text":"누가 문을 여나요?"},
+  {"id":"reading-0-8-why","sid":0,"text":"문을 여는 사람은 엄마예요."},
+  {"id":"usage-2-13","sid":0,"text":"할머니께 자리를 권하려고 해요. 어떤 말이 가장 공손한가요?"},
+  {"id":"usage-2-14","sid":0,"text":"넓은 마당에 잔디가 푸르다. 잔디의 빛깔을 나타내는 말은 무엇인가요?"},
+  {"id":"choice-ko-257","sid":0,"text":"넓은."},
+  {"id":"choice-ko-258","sid":0,"text":"마당에."},
+  {"id":"usage-1-14","sid":0,"text":"고무줄을 양쪽으로 잡아당겼어요. 길이가 전보다 어떻게 되었나요?"},
+  {"id":"talkEn-1-6-why","sid":0,"text":"말하는 친구는 노란색을 좋아한다고 했어요."},
+  {"id":"talkEn-2-3-text","sid":0,"lang":"en","text":"My bag is blue. The red bag is not mine. It is my little sister's bag."},
+  {"id":"talkEn-2-3-why","sid":0,"text":"내 가방은 파란색이고 빨간 가방은 여동생의 것이에요."},
+  {"id":"talkEn-1-10-text","sid":0,"lang":"en","text":"Let's draw a tree. I need a green pencil."}
+]
