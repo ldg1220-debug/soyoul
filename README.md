@@ -89,3 +89,9 @@
 - [개발 계획과 진행 점검표](DEVELOPMENT_PLAN.md)
 - [실행 방법과 콘텐츠 구조](prototype/README.md)
 - [출시 전 검토 및 자산 출처](prototype/RELEASE.md)
+
+## 보물함과 일일 점검
+
+저장 공간이 부족하면 결과 화면이나 보물함의 **다시 저장하기**를 이용하세요. 저장 완료가 나올 때까지 창을 열어 두세요. 새로고침하면 아직 저장하지 못한 별과 스티커가 사라질 수 있습니다.
+
+[어린이와 보호자 관점별 검토 기록](DAILY_REVIEWS.md)에는 가상 사용성 검토와 조치 내용을 정리합니다. 매일 두 역할의 자동 검사는 [GitHub Actions](https://github.com/ldg1220-debug/soyoul/actions/workflows/daily-ux.yml)에서 실행합니다. 로컬에서는 Chromium과 Python Playwright를 설치한 뒤 각각 `python3 tools/daily_review.py child`, `python3 tools/daily_review.py guardian`으로 확인할 수 있습니다.
