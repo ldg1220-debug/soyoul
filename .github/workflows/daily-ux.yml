@@ -1,0 +1,33 @@
+name: Daily child and guardian checks
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: daily-ux
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [child, guardian]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/soyoul-play-review
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Review synthetic journeys
+        env:
+          TZ: Asia/Seoul
+        run: python tools/daily_review.py ${{ matrix.role }} >> "$GITHUB_STEP_SUMMARY"
