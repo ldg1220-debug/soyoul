@@ -58,6 +58,12 @@
 .reef-card .sea-animal,.reef-card.revealed .reef-shell {display:none;}
 .reef-card.revealed {background:#fcf8eecf; border:3px solid #fff9d2;}
 .reef-card.revealed .sea-animal {display:block; width:96%; height:96%;}
+.reef-card .reef-jewel {display:none;}
+.reef-card[aria-pressed=true] {border-color:#ad2652; background:#fff2f5;}
+.reef-card[aria-pressed=true] .reef-jewel {
+  position:absolute; display:block; top:-6%; left:-4%; width:clamp(20px,8cqw,42px); height:auto;
+  border-radius:50%; background:white; padding:2px; box-shadow:0 1px 3px #28305666;
+}
 .reef-card.paired {border-color:#ffdf65; background:#fcf5c9;}
 .reef-card.paired:after {
   content:"★"; position:absolute; right:-4%; top:-6%; background:#ffda47; color:#75400d;

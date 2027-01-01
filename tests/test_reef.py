@@ -11,6 +11,17 @@ from playwright.sync_api import sync_playwright
 from test_web_build import Quiet, root
 
 
+def check_selection(p,index=None):
+    cards=p.locator('.reef-card')
+    expected=[i==index for i in range(cards.count())]
+    assert cards.evaluate_all("bs=>bs.map(b=>b.ariaPressed)")==[str(v).lower() for v in expected]
+    assert cards.evaluate_all("""bs=>bs.map(b=>!!b.querySelector('.reef-jewel').getClientRects().length)""")==expected
+    if index is not None:
+        assert '[pressed]' in cards.nth(index).aria_snapshot()
+    for card in p.locator('.reef-card:not(.revealed)').all():
+        assert ',' not in card.get_attribute('aria-label').replace(', 같은 짝','')
+
+
 def check_hint(p,kind=None):
     board=p.locator('.reef-board')
     cue=board.locator('.reef-cue')
@@ -183,13 +194,23 @@ def check(browser,url,target):
                 assert not p.locator('.reef-card.revealed').count()
                 p.tap('.reef-help')
                 cards=p.locator('.reef-card')
+                check_selection(p)
                 names=cards.evaluate_all("a=>a.map(b=>b.ariaLabel.split(', ')[1])")
                 assert len(set(names))==n and all(names.count(k)==2 for k in names)
                 p.tap('.reef-help')
+                cards.first.press('Space')
+                check_selection(p,0)
+                p.tap('.reef-help')
+                assert p.locator('.reef-card.revealed').count()==2*n
+                check_selection(p,0)
+                p.tap('.reef-help')
+                assert p.locator('.reef-card.revealed').count()==1
+                check_selection(p,0)
                 other=next(i for i,name in enumerate(names) if name!=names[0])
                 for _ in range(2):
                     cards.first.tap()
                     cards.nth(other).tap()
+                    check_selection(p)
                     assert p.locator('.revealed').count()==2 and not p.locator('.paired').count()
                 cards.first.tap()
                 assert p.locator('.reef-card.reef-cue').count()==1
@@ -223,7 +244,9 @@ def check(browser,url,target):
                 for b in p.locator('.reef-shells button').all()[1:]:
                     b.press('Space')
             elif age==1:
+                check_selection(p,0)
                 p.tap('.reef-card.reef-cue')
+                check_selection(p)
                 p.tap('.reef-help')
                 for name in dict.fromkeys(names[1:]):
                     if name!=names[0]:
@@ -231,6 +254,7 @@ def check(browser,url,target):
                             if k==name:
                                 cards.nth(i).tap()
                 assert p.locator('.paired').count()==n*2
+                check_selection(p)
             else:
                 p.tap('.reef-help')
                 for _ in range(n-p.locator('.reef-port.visited').count()):

@@ -261,7 +261,7 @@ function reefPairs({board,n,help,progress,mark,practice}){
   const ids=practice?[2,10]:takeQuestions('reef-friends',rangeOf(oceanFriends.length),n);
   const deck=practice?[2,10,2,10]:shuffled([...ids,...ids]);
   board.insertAdjacentHTML('beforeend',`<div class="reef-cards" style="--pairs:${n}">${deck.map(
-    (id,i)=>`<button class="reef-card" aria-label="${i+1}번 조개">${reefShell()}${oceanArt(id)}</button>`
+    (id,i)=>`<button class="reef-card" aria-label="${i+1}번 조개">${reefShell()}${oceanArt(id)}${reefJewel(1)}</button>`
   ).join('')}</div>`);
   const buttons=[...board.querySelectorAll('button')];
   const found=new Set();
@@ -274,6 +274,8 @@ function reefPairs({board,n,help,progress,mark,practice}){
       const visible=done||face.includes(i)||peek;
       b.classList.toggle('revealed',visible);
       b.classList.toggle('paired',done);
+      // Peeking reveals the deck without changing which shell awaits a partner.
+      b.setAttribute('aria-pressed',String(face.length===1 && face[0]===i));
       const label=(i+1)+'번 조개'+(visible?', '+oceanFriends[deck[i]][0]:'')+(done?', 짝꿍':'');
       mark(b,label,cue && deck[i]===deck[face[0]] && i!==face[0] && '같은 짝');
     });

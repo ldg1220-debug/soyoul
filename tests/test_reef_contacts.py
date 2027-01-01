@@ -150,6 +150,31 @@ def completed_pairs(make):
     return b,(b.page.locator('.paired').count(),b.page.is_disabled('.reef-help')),(4,True)
 
 
+def pair_after_switch(make):
+    """The pen choice survives a pause but belongs only to the current game."""
+    b=make(1,level=2)
+    p=b.page
+    x,y=b.center('.reef-card',7)
+    for action in ['Pressed','Released']:
+        b.cdp.send('Input.dispatchMouseEvent',dict(type='mouse'+action,x=x,y=y,button='left',
+            buttons=int(action=='Pressed'),pointerType='pen',clickCount=1))
+    selected=p.locator('.reef-card[aria-pressed=true]')
+    p.tap('.reef-help')
+    p.tap('#rest')
+    p.keyboard.press('Escape')
+    p.wait_for_selector('#rest-panel',state='hidden')
+    old=selected.evaluate_all("bs=>bs.map(b=>b.ariaLabel.split(',')[0])")
+    p.tap('#home')
+    p.tap('#age-0')
+    p.tap('.reef-entry')
+    away=selected.count()
+    p.tap('#home')
+    p.tap('#age-1')
+    p.tap('.reef-entry')
+    p.locator('.reef-levels button').last.tap()
+    return b,(old,away,selected.count(),p.locator('.reef-card.revealed').count()),(['8번 조개'],0,0,0)
+
+
 def pilot_controls(make):
     # A rapid keyboard activation is intentional. The dedicated button,
     # the next port and a later tap on the submarine must still work.
@@ -189,7 +214,7 @@ def rest_slide_off(make):
     return b,b.page.is_visible('#rest-panel'),False
 
 
-cases=[travel,double,passed,repeat,second_up_first,first_up_first,rest,completed_pairs,
+cases=[travel,double,passed,repeat,second_up_first,first_up_first,rest,completed_pairs,pair_after_switch,
        pilot_controls,rest_at_edge,rest_slide_off]
 
 
