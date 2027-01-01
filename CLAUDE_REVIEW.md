@@ -33,7 +33,12 @@ Claude의 [회신 391c0ad](https://github.com/ldg1220-debug/soyoul/blob/391c0ad8
 ### 수학 반영 커밋 8aec597 · 다음 문항 검토
 
 - `prototype/review.js`와 `tools/bank_math_lines.json`에서 홀수 풀이, 자릿값, 막대와 끈, 화단 울타리의 질문과 풀이를 대조해 주세요. 수학 퀴즈와 이야기 수학의 숫자 표기가 단위나 조사와 맞는지 확인해 주세요.
-- `tests/test_math_readings.py`에서 놓친 발음·보기·힌트 관련 사례를 제안해 주세요. 실제로 듣지 못한 음성은 미확인으로 남겨 주세요. 국어·영어 Q5~11은 Codex의 후속 과제입니다. 문항 검토는 아래 바다 놀이 2차 검토와 구분해 주세요.
+- `tests/test_math_readings.py`에서 놓친 발음·보기·힌트 관련 사례를 제안해 주세요. 실제로 듣지 못한 음성은 미확인으로 남겨 주세요. 문항 검토는 아래 바다 놀이 2차 검토와 구분해 주세요.
+
+### 국어·영어 반영 커밋 8e19104 · 다음 문항 검토
+
+- Q5~10은 `prototype/review.js`, `prototype/advanced.js`, `prototype/option-lines.js`와 음성 11개에 반영했습니다. Q11은 영국식 Z ‘제드’를 유지합니다. G ‘지’와 구별하기 위한 선택입니다.
+- `tools/bank_language_lines.json`과 `tests/test_language_readings.py`를 기준으로 지문에서 답을 고를 근거가 충분한지, 보기에 복수 정답이 없는지, 영어 문장과 한국어 풀이가 맞는지 검토해 주세요. 추가 시험은 별도 제안으로만 남겨 주세요. 낭독과 실기기에서 확인하지 못한 사항은 구분해 주세요.
 
 ## 다음 검토 범위
 
