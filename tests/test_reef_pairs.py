@@ -9,6 +9,20 @@ from playwright.sync_api import sync_playwright
 from test_web_build import Quiet,root
 
 
+def drag_demo_pearl(page,cancel=False):
+    c=page.context.new_cdp_session(page)
+    def touch(action,box=None):
+        points=[] if not box else [dict(id=1,x=box['x']+box['width']/2,y=box['y']+box['height']/2)]
+        c.send('Input.dispatchTouchEvent',dict(type='touch'+action,touchPoints=points))
+    touch('Start',page.locator('.reef-demo [data-pick]').last.bounding_box())
+    touch('Move',page.locator('.reef-mini-gold').bounding_box())
+    page.wait_for_selector('.reef-mini-gold.receiving')
+    assert page.is_visible('.reef-demo .reef-ghost .reef-jewel')
+    touch('Cancel' if cancel else 'End')
+    page.wait_for_selector('.reef-demo .receiving,.reef-demo .carrying',state='detached')
+    c.detach()
+
+
 def check(browser,url,path,shots=None):
     page=browser.new_page(has_touch=True,viewport=dict(width=320,height=568),reduced_motion='reduce')
     page.set_default_timeout(8000)
@@ -51,7 +65,13 @@ def check(browser,url,path,shots=None):
                 return root.scrollWidth<=root.clientWidth+1 && [...root.querySelectorAll('[data-pick]')].every(b=>
                     b.offsetHeight>=44 && b.offsetWidth>=44);
             }""")
-            page.locator('.reef-demo [data-pick]').last.tap()
+            if age==0:
+                if not step:
+                    drag_demo_pearl(page,cancel=True)
+                    assert prompt.aria_snapshot()==initial
+                drag_demo_pearl(page)
+            else:
+                page.locator('.reef-demo [data-pick]').last.tap()
         page.wait_for_selector('.use-demo')
         if shots:page.screenshot(path=shots/f'pair-{age}-done.png')
         assert ['복어','문어 두 마리','보물 상자'][age] in prompt.aria_snapshot()

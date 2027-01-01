@@ -671,7 +671,7 @@ function lineRow(id, text, type) {
 // A pointer held across a dialog, rotation or app switch is no longer a
 // valid drop. Each activity keeps its last committed work in its own units.
 function interruptContact(){
-  for(const el of document.querySelectorAll('.sketch-pad,.playfield,.cloud-field,.reef-board,.demo-decorations,.carriages,.orchard,.snack-board,.post-game,.freight,.juice-field'))el.dispatchEvent(new Event('interrupt'));
+  for(const el of document.querySelectorAll('.sketch-pad,.playfield,.cloud-field,.reef-board,.reef-demo,.demo-decorations,.carriages,.orchard,.snack-board,.post-game,.freight,.juice-field'))el.dispatchEvent(new Event('interrupt'));
 }
 window.addEventListener('blur',interruptContact);
 window.addEventListener('resize',interruptContact);

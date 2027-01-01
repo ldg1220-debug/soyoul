@@ -19,7 +19,7 @@ const files=[...page.matchAll(script)].map(m=>m[1]).filter(path=>path!=='prototy
 const groups={
   juice:['openJuice','juiceWeather','juiceScenery','bindJuiceDrag','juiceSpark'],
   arcade:['startArcade','islandWalk','islandBlocks','tile'],
-  bubbles:['bubblePlay','fillBubbles','seaFloor','showOceanBook','bindReef','reefInput','reefCrown','reefPairs','reefChart'],
+  bubbles:['bubblePlay','fillBubbles','seaFloor','showOceanBook','bindReef','reefCrown','reefPairs','reefChart'],
   pixels:['pixelPlay','artReset','pictureWalk','walkBackdrop'],
   rocket:['starPlay','skyBackdrop'],
   cake:['bakeryPlay','cakeBase','showCakeParty','candle'],

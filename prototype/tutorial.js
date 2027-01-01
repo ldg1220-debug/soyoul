@@ -136,7 +136,7 @@ function openTutorial(kind, details) {
       return stage('clouds-ask',scene(target(cloudFace(0),0,'하트 구름'),0),()=>
         done(scene(cloudFace(0),1),'clouds-bloom'));
     }
-    if(id==='reef')return reefDemo(data,stage,done,target);
+    if(id==='reef')return reefDemo(data,stage,done,target,board);
     if(id==='juice')return juiceDemo(stage,done);
     if(id==='messages'){
       const cards=messageCards.slice(0,4);

@@ -220,6 +220,16 @@ function reefInput(board,buttons,options={}){
   bindPieceInput(board,{buttons,ghost,targets:()=>[],lift:stopAudio,...options});
 }
 
+// Both the cover rehearsal and the game accept drops anywhere on the crown.
+function bindCrownDrag(board,buttons){
+  const crown=board.querySelector('.reef-gold,.reef-mini-gold');
+  reefInput(board,buttons,{
+    targets:button=>button.ariaPressed==='true'?[]:[crown],
+    draw:button=>button.querySelector('.reef-jewel').outerHTML,
+    drop:button=>{if(button.ariaPressed!=='true')button.click();}
+  });
+}
+
 function reefCrown({board,n,help,progress,mark,practice}){
   const jewels=practice?[0,1]:takeQuestions('reef-jewels',rangeOf(6),n);
   board.insertAdjacentHTML('beforeend',`<div class="reef-royal">
@@ -231,13 +241,7 @@ function reefCrown({board,n,help,progress,mark,practice}){
       ${reefShell()}${reefJewel(id)}</button>`).join('')}</div>`);
   const places=board.querySelectorAll('.reef-gold span');
   const buttons=[...board.querySelectorAll('button')];
-  // The whole crown accepts each loose jewel. A drag never removes one.
-  const crown=board.querySelector('.reef-gold');
-  reefInput(board,buttons,{
-    targets:button=>button.ariaPressed==='true'?[]:[crown],
-    draw:(_,i)=>reefJewel(jewels[i]),
-    drop:button=>{if(button.ariaPressed!=='true')button.click();}
-  });
+  bindCrownDrag(board,buttons);
   function guide(){
     help.disabled=buttons.every(b=>b.ariaPressed==='true');
     const next=help.ariaPressed==='true' && buttons.find(b=>b.ariaPressed==='false');
@@ -404,7 +408,7 @@ function reefChart({board,n,help,progress,mark,practice}){
 }
 
 // Two guided taps use fixed pictures and never draw from the live decks.
-function reefDemo(age,stage,done,target){
+function reefDemo(age,stage,done,target,board){
   const game=reefGames[age];
   const scene=html=>`<div class="reef-demo reef-tone-${age}">${html}</div>`;
   const tile=html=>`<span class="reef-tile">${html}</span>`;
@@ -448,6 +452,7 @@ function reefDemo(age,stage,done,target){
       '잠수함이 별에 도착했어. 하트를 눌러 봐.'
     ][age];
     stage(first===null?game.intro:'reef-light',body,i=>turn(first===null?Number(i):2),[],description);
+    if(age===0)bindCrownDrag(board.querySelector('.reef-demo'),board.querySelectorAll('[data-pick]'));
   }
   turn(null);
 }

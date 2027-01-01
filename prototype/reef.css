@@ -49,11 +49,13 @@
 .reef-shells button {flex:1; max-width:26%; height:100%;}
 .reef-shells button[aria-pressed=true] .reef-shell {transform:scaleY(.63); opacity:.85;}
 .reef-shells button[aria-pressed=true] .reef-jewel {opacity:.32;}
-.reef-shells .carrying .reef-jewel {opacity:.22;}
+.reef-demo .carrying .reef-jewel,.reef-shells .carrying .reef-jewel {opacity:.22;}
 .reef-ghost .reef-jewel {aspect-ratio:1; height:auto; filter:drop-shadow(0 3px 2px #4a265c55);}
+.reef-demo:has(.carrying) .reef-mini-gold,
 .reef-board:has(.reef-shells .carrying) .reef-gold {
   outline:3px dashed white; outline-offset:3px; border-radius:20%;
 }
+.reef-demo .reef-mini-gold.receiving,
 .reef-board .reef-gold.receiving {
   outline:4px solid #fff; background:#ffef9b99; box-shadow:0 0 0 2cqw #ffdc57;
 }
@@ -156,6 +158,8 @@
 .reef-tile .reef-shell + svg {position:absolute; inset:25%; width:50%; height:50%;}
 .reef-demo .reef-tile .sea-animal,.reef-demo .reef-chest {position:static; width:100%; height:100%; visibility:visible;}
 .reef-demo button {padding:5px; border:4px solid #ffe17c; box-shadow:0 0 0 2px #7f591d;}
+.reef-demo.reef-tone-0 button[data-pick] {touch-action:none;}
+.reef-demo .reef-ghost[hidden] {display:none;}
 .reef-mini-gold {position:relative; width:140px; height:54px;}
 .reef-mini-gold > svg {display:block; width:100%;}
 .reef-mini-gold .reef-row {position:absolute; inset:19px 0 0;}
