@@ -11,6 +11,27 @@ from playwright.sync_api import sync_playwright
 from test_web_build import Quiet, root
 
 
+def check_hint(p,kind=None):
+    board=p.locator('.reef-board')
+    cue=board.locator('.reef-cue')
+    current=board.locator('[aria-current="step"]')
+    status=p.locator('.reef-status [role=status]')
+    if kind is None:
+        assert not cue.count() and not current.count()
+        assert not status.locator('.reef-announcement').text_content()
+        return
+    assert cue.count()==current.count()==1 and cue.get_attribute('aria-current')=='step'
+    name=cue.get_attribute('aria-label')
+    assert name.endswith(', '+kind),name
+    assert board.get_by_role('button',name=name,exact=True).count()==1
+    assert name in status.aria_snapshot()
+    if kind=='같은 짝':
+        for card in board.locator('.reef-card:not(.revealed)').all():
+            number=card.evaluate("b=>[...b.parentElement.children].indexOf(b)+1")
+            expected=f'{number}번 조개'+(', 같은 짝' if card.get_attribute('aria-current') else '')
+            assert card.get_attribute('aria-label')==expected
+
+
 def contacts(p,age):
     c=p.context.new_cdp_session(p)
     def center(el):
@@ -151,6 +172,11 @@ def check(browser,url,target):
                 layout(p,age,level)
             if age==0:
                 assert p.locator('.reef-shells button').count()==n
+                p.tap('.reef-help')
+                check_hint(p,'다음 진주')
+                p.tap('.reef-help')
+                check_hint(p)
+                p.tap('.reef-help')
                 p.tap('.reef-shells button')
             elif age==1:
                 assert p.locator('.reef-card').count()==2*n
@@ -167,6 +193,7 @@ def check(browser,url,target):
                     assert p.locator('.revealed').count()==2 and not p.locator('.paired').count()
                 cards.first.tap()
                 assert p.locator('.reef-card.reef-cue').count()==1
+                check_hint(p,'같은 짝')
                 assert '짝꿍' not in cards.first.get_attribute('aria-label')
             else:
                 assert p.locator('.reef-port').count()==n+1
@@ -178,8 +205,10 @@ def check(browser,url,target):
                     for _ in range(2):
                         p.tap(f'.reef-port[aria-label="{label}"]')
                     assert p.locator('.reef-port.reef-cue').count()==1
+                    check_hint(p,'다음 길')
                     assert not p.locator('.reef-port.visited').count()
                     p.tap('.reef-port.reef-cue')
+            check_hint(p,['다음 진주','같은 짝',None][age])
             before=p.inner_html('.reef-board')
             p.tap('.reef-try')
             assert p.inner_text('.reef-head h1')=='따라 해 보기'
@@ -207,6 +236,7 @@ def check(browser,url,target):
                 for _ in range(n-p.locator('.reef-port.visited').count()):
                     p.tap('.reef-port.reef-cue')
                 assert p.is_visible('.reef-chest') and not p.is_visible('.reef-pilot')
+            check_hint(p)
             assert p.inner_text('.reef-status span')=='다 했어요!'
             assert p.get_attribute('.reef-prompt .listen','aria-label')!='멈추기'
             assert p.locator('.reef-redo').is_enabled()

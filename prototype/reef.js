@@ -155,7 +155,7 @@ function bindReef(trigger,run,{leaveRoom,showBubbles}){
         `<button class="pill" aria-pressed="${i===which}">${name}</button>`).join('')}</div>`}
       <div class="reef-prompt" aria-live="polite"></div>
       <div class="reef-board" role="group" aria-label="${game.title}">${seaFloor(age,'reef-'+which)}</div>
-      <div class="reef-status"><span role="status"></span>
+      <div class="reef-status"><span role="status" aria-atomic="true"><span class="reef-count"></span><span class="reef-announcement"></span></span>
         <button class="pill reef-help" aria-pressed="false">${game.hint}</button></div>
       <div class="reef-actions">
         <button class="pill reef-return">${practice?'돌아가기':leaveRoom?'놀이 고르기':'방울 놀이'}</button>
@@ -177,6 +177,14 @@ function bindReef(trigger,run,{leaveRoom,showBubbles}){
       const button=line.querySelector('.listen');
       button.onclick=()=>speak([id],button);
     }
+    const count=status.querySelector('.reef-count');
+    const announcement=status.querySelector('.reef-announcement');
+    function mark(button,label,hint){
+      button.classList.toggle('reef-cue',!!hint);
+      if(hint)button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+      button.setAttribute('aria-label',hint?label+', '+hint:label);
+    }
     function progress(k){
       const complete=k===n;
       if(board.classList.contains('reef-finished')!==complete){
@@ -184,13 +192,17 @@ function bindReef(trigger,run,{leaveRoom,showBubbles}){
         if(complete)speak([game.end]);
       }
       board.classList.toggle('reef-finished',complete);
-      status.textContent=complete?'다 했어요!':game.unit+' '+k+' / '+n;
+      const message=complete?'다 했어요!':game.unit+' '+k+' / '+n;
+      const cue=board.querySelector('.reef-cue');
+      const next=cue?' · '+cue.getAttribute('aria-label'):'';
+      if(count.textContent!==message)count.textContent=message;
+      if(announcement.textContent!==next)announcement.textContent=next;
       redo.classList.toggle('ready',complete);
       redo.disabled=!complete && !practice;
     }
     prompt(game.intro);
     progress(0);
-    const config={board,n,help,progress,practice,level:which};
+    const config={board,n,help,progress,mark,practice,level:which};
     [reefCrown,reefPairs,reefChart][age](config);
     if(practice && !help.matches('[aria-pressed=true]'))help.click();
     return section;
@@ -209,7 +221,7 @@ function reefInput(board,buttons,targets=[],drop){
     draw:reefSub,drop:(_,target)=>drop(target),lift:stopAudio});
 }
 
-function reefCrown({board,n,help,progress,practice}){
+function reefCrown({board,n,help,progress,mark,practice}){
   const jewels=practice?[0,1]:takeQuestions('reef-jewels',rangeOf(6),n);
   board.insertAdjacentHTML('beforeend',`<div class="reef-royal">
     <div class="reef-gold" aria-hidden="true">
@@ -224,7 +236,8 @@ function reefCrown({board,n,help,progress,practice}){
   function guide(){
     help.disabled=buttons.every(b=>b.ariaPressed==='true');
     const next=help.ariaPressed==='true' && buttons.find(b=>b.ariaPressed==='false');
-    buttons.forEach(b=>b.classList.toggle('reef-cue',b===next));
+    buttons.forEach((b,i)=>mark(b,reefMarks[jewels[i]]+' 진주',b===next && '다음 진주'));
+    progress(board.querySelectorAll('.set').length);
   }
   help.onclick=()=>{
     help.ariaPressed=String(help.ariaPressed!=='true');
@@ -241,11 +254,10 @@ function reefCrown({board,n,help,progress,practice}){
     pal.classList.toggle('reef-wiggle',adding);
     pal.classList.toggle('reef-bob',!adding);
     guide();
-    progress(board.querySelectorAll('.set').length);
   });
 }
 
-function reefPairs({board,n,help,progress,practice}){
+function reefPairs({board,n,help,progress,mark,practice}){
   const ids=practice?[2,10]:takeQuestions('reef-friends',rangeOf(oceanFriends.length),n);
   const deck=practice?[2,10,2,10]:shuffled([...ids,...ids]);
   board.insertAdjacentHTML('beforeend',`<div class="reef-cards" style="--pairs:${n}">${deck.map(
@@ -262,9 +274,10 @@ function reefPairs({board,n,help,progress,practice}){
       const visible=done||face.includes(i)||peek;
       b.classList.toggle('revealed',visible);
       b.classList.toggle('paired',done);
-      b.classList.toggle('reef-cue',cue && deck[i]===deck[face[0]] && i!==face[0]);
-      b.setAttribute('aria-label',(i+1)+'번 조개'+(visible?', '+oceanFriends[deck[i]][0]:'')+(done?', 짝꿍':''));
+      const label=(i+1)+'번 조개'+(visible?', '+oceanFriends[deck[i]][0]:'')+(done?', 짝꿍':'');
+      mark(b,label,cue && deck[i]===deck[face[0]] && i!==face[0] && '같은 짝');
     });
+    progress(found.size);
     help.textContent=peek?'다시 덮기':'살짝 보기';
   }
   help.onclick=()=>{
@@ -289,12 +302,11 @@ function reefPairs({board,n,help,progress,practice}){
       }else misses++;
     }
     show();
-    progress(found.size);
     if(found.size<n)speak(['sea-name-'+id]);
   });
 }
 
-function reefChart({board,n,help,progress,practice}){
+function reefChart({board,n,help,progress,mark,practice}){
   const route=practice?[0,1]:takeQuestions('reef-voyage',rangeOf(6),n);
   const spare=shuffled(rangeOf(6).filter(id=>!route.includes(id)))[0];
   const tokens=practice?route:shuffled([...route,spare]);
@@ -329,9 +341,8 @@ function reefChart({board,n,help,progress,practice}){
     });
     ports.forEach((b,i)=>{
       const j=route.indexOf(tokens[i]);
-      b.classList.toggle('reef-cue',guide && k===j);
       b.classList.toggle('visited',j!==-1 && j<k);
-      b.setAttribute('aria-label',reefMarks[tokens[i]]+(b.matches('.visited')?', 지나온 곳':guide&&k===j?', 다음 길':''));
+      mark(b,reefMarks[tokens[i]]+(b.matches('.visited')?', 지나온 곳':''),guide && k===j && '다음 길');
     });
     board.querySelector('polyline').setAttribute('points',steps.map(p=>p.join(',')).join(' '));
     const [x,y]=steps.at(-1);

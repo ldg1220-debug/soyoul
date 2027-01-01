@@ -146,3 +146,6 @@
 .reef-mini-gold > svg {display:block; width:100%;}
 .reef-mini-gold .reef-row {position:absolute; inset:19px 0 0;}
 .reef-mini-gold .reef-tile {width:25px; background:#fff8bf; border-radius:50%;}
+
+/* Keep the current picture hint in the same live region as the count. */
+.reef-announcement {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
