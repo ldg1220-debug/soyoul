@@ -33,6 +33,10 @@ def check(browser,url):
     page.locator('.bubble').first.wait_for()
     page.evaluate("document.querySelectorAll('.bubble').forEach(b=>b.click())")
     page.tap('.done')
+    warning=page.locator('.award-recovery')
+    assert warning.is_visible() and warning.bounding_box()['y']+warning.bounding_box()['height']<=568
+    warning.locator('button').tap()
+    assert '새로고침' in warning.inner_text()
     page.tap('.more')
     assert page.evaluate('raw()')==[None,None]
     assert '저장 필요' in page.get_attribute('#album','aria-label')
@@ -71,6 +75,24 @@ def check(browser,url):
     assert page.locator('.star-row .lit').count()==2
     page.tap('[data-view=stickers]')
     assert page.locator('.book .sticker').count()==len(saved[1])
+    page.evaluate('localStorage.clear()')
+    page.reload()
+    page.evaluate('''()=>{
+        const store=Storage.prototype.setItem;
+        window.noSpace=true;
+        Storage.prototype.setItem=function(k,v){
+            if(noSpace && k==='soyoul.stickers.v1')throw new DOMException('quota','QuotaExceededError');
+            store.call(this,k,v);
+        };
+    }''')
+    page.tap('.card.bubbles')
+    page.locator('.bubble').first.tap()
+    page.tap('.done')
+    page.evaluate('noSpace=false')
+    warning.locator('button').tap()
+    assert '저장했어요' in warning.inner_text() and warning.locator('button').count()==0
+    page.reload()
+    assert len(page.evaluate("JSON.parse(localStorage.getItem('soyoul.stickers.v1'))"))==1
     # Private mode may throw while obtaining storage, before setItem is reached.
     page.add_init_script('''Object.defineProperty(window,'localStorage',{get(){
         throw new DOMException('blocked','SecurityError')
@@ -85,6 +107,10 @@ def check(browser,url):
     retry.tap()
     page.tap('[data-view=stickers]')
     assert '아직' in note.inner_text() and page.locator('.book .sticker').count()==1
+    page.set_viewport_size(dict(width=568,height=320))
+    close=page.locator('#collection form .primary')
+    assert close.bounding_box()['y']+close.bounding_box()['height']<=320
+    close.tap()
     assert not errors,errors
     page.close()
     print(url,'quota, repeated failure, partial retry, merge, focus and reload passed',flush=True)

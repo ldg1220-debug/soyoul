@@ -324,6 +324,8 @@ def check(browser,url,target):
                 for _ in range(n-p.locator('.reef-port.visited').count()):
                     p.tap('.reef-port.reef-cue')
                 assert p.is_visible('.reef-chest') and not p.is_visible('.reef-pilot')
+                assert p.locator('.reef-help').is_disabled()
+                assert p.get_attribute('.reef-help','aria-pressed')=='false'
             check_hint(p)
             assert p.inner_text('.reef-status span')=='다 했어요!'
             assert p.get_attribute('.reef-prompt .listen','aria-label')!='멈추기'

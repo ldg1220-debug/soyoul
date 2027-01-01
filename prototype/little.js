@@ -226,6 +226,13 @@ function cloudEntry(){
     ${listen('clouds-ask','구름 톡톡 놀이 방법')}</div>`;
 }
 
+function skyControl(asleep){
+  const picture=asleep
+    ? '<circle cx="12" cy="12" r="5" fill="#ffd85a"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'
+    : '<path d="M15 2a10 10 0 1 0 7 14A10 10 0 0 1 15 2Z" fill="#ffda71"/>';
+  return `<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">${picture}</svg>${asleep?'일어나':'잘 자'}`;
+}
+
 function playClouds(){
   setScreen(false);
   opened('구름 톡톡','아이가 고른 구름의 표정과 소리를 따라 해요. 꽃을 한 송이씩 피우고 쉬고 싶을 때 함께 잘 자 인사를 해요.');
@@ -241,7 +248,7 @@ function playClouds(){
       <span class="cloud-ghost" hidden></span>
     </div>
     <p class="cloud-report" role="status"></p>
-    <div class="cloud-tools"><button class="pill cloud-night">잘 자</button>
+    <div class="cloud-tools"><button class="pill cloud-night">${skyControl(false)}</button>
     <button class="primary more">${icon('home')}여기까지</button></div>
   </section>`);
   attachTutorial('clouds');
@@ -302,7 +309,7 @@ function playClouds(){
       read.setAttribute('aria-label',read.dataset.listen);
     }
     field.classList.toggle('asleep',asleep);
-    restSky.textContent=asleep?'일어나':'잘 자';
+    restSky.innerHTML=skyControl(asleep);
     pads.forEach(b=>b.classList.remove('singing'));
     report.textContent=asleep?'구름이 잠들었어요.':'';
   }

@@ -78,6 +78,7 @@ def check(browser,url,path,shots=None):
     assert page.evaluate('drips.length===3 && !document.querySelector(".cloud-field").getAnimations({subtree:true}).length')
     page.tap('.cloud-night')
     assert page.locator('.cloud-field.asleep').count()
+    assert page.locator('.cloud-night svg circle').count()==1
     assert page.get_attribute('.prompt .listen','data-play')=='clouds-night'
     pads.first.press('Space')
     assert page.get_attribute('.prompt .listen','data-play')=='clouds-ask'

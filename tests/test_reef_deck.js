@@ -6,7 +6,7 @@ const draw=Function(code+`
   const done={}, board={insertAdjacentHTML(){throw done;}};
   return (age,level,practice)=>{
     const n=practice?2:reefGames[age].count[level];
-    try{[reefCrown,reefPairs,reefChart][age]({board,n,practice});}
+    try{[reefCrown,reefPairs,reefChart][age]({board,n,practice,help:{insertAdjacentHTML(){}}});}
     catch(e){if(e!==done)throw e;}
     const deck=courseDecks.get(['reef-jewels','reef-friends','reef-voyage'][age]);
     return {last:deck?.last,remaining:deck?.remaining.slice()};

@@ -319,6 +319,9 @@ function reefPairs({board,n,help,progress,mark,practice}){
 }
 
 function reefChart({board,n,help,progress,mark,practice}){
+  help.insertAdjacentHTML('afterbegin',`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
+    fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
+    <path stroke-dasharray="2 4" d="M3 20Q3 8 16 8"/><path d="M13 8h8l-5-5m5 5-5 5"/></svg>`);
   const route=practice?[0,1]:takeQuestions('reef-voyage',rangeOf(6),n);
   const spare=shuffled(rangeOf(6).filter(id=>!route.includes(id)))[0];
   const tokens=practice?route:shuffled([...route,spare]);
@@ -362,6 +365,7 @@ function reefChart({board,n,help,progress,mark,practice}){
     pilot.style.top=y+'%';
     pilot.hidden=complete;
     help.disabled=complete;
+    if(complete)help.ariaPressed='false';
     progress(k);
   }
   function move(port){

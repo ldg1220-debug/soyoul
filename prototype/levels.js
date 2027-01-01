@@ -39,6 +39,32 @@ function saveAwards(key,awards){
   } catch { return false; }
 }
 
+function retryAwards(){
+  if(temporaryStars)temporaryStars=!saveAwards(levelKey,stars);
+  if(temporaryStickers)temporaryStickers=!saveAwards(storageKey,earned);
+  updateAlbum();
+}
+
+function showAwardRetry(){
+  if(!temporaryStars && !temporaryStickers)return;
+  const warning=document.createElement('div');
+  warning.className='award-recovery';
+  warning.innerHTML='<span role="status" tabindex="-1">보물함에 저장되지 않았어요.</span><button type="button" class="pill">다시 저장하기</button>';
+  const message=warning.querySelector('span');
+  const button=warning.querySelector('button');
+  button.onclick=()=>{
+    retryAwards();
+    if(temporaryStars || temporaryStickers){
+      message.textContent='창을 닫거나 새로고침하기 전에 다시 시도해 주세요.';
+    }else{
+      message.textContent='보물함을 저장했어요.';
+      button.remove();
+      message.focus({preventScroll:true});
+    }
+  };
+  app.querySelector('.reward').before(warning);
+}
+
 const missions = {
   ...Object.fromEntries(courses.map(({id}) => [id, {
     targets: [3, 4, 5], label: '푼 문제', result: n => `문제 ${n}개를 풀었어요!`,
@@ -212,9 +238,7 @@ function openCollection(view,retried=false) {
     : retried?'보물함을 저장했어요.':'';
   retry.hidden=!pending;
   retry.onclick=()=>{
-    if(temporaryStars)temporaryStars=!saveAwards(levelKey,stars);
-    if(temporaryStickers)temporaryStickers=!saveAwards(storageKey,earned);
-    updateAlbum();
+    retryAwards();
     openCollection(chart.hidden?'stickers':'stars',true);
   };
   choose(view);

@@ -414,6 +414,7 @@ function render(html, focus = true) {
   stopAudio();
   releaseShelf();
   app.innerHTML = html;
+  if(typeof showAwardRetry==='function' && app.querySelector('.reward'))showAwardRetry();
   app.querySelectorAll('[data-play]').forEach(button => {
     button.onclick = () => speak(button.dataset.play.split(' '), button);
   });
