@@ -11,19 +11,25 @@ const starCount = item => levelNames.filter((_, level) => hasStar(item, level)).
 const changeLevel = document.querySelector('#change-level');
 let temporaryStars = false;
 
-try {
-  const saved = JSON.parse(localStorage.getItem(levelKey));
-  if (Array.isArray(saved)) {
-    for (const item of activities) levelNames.forEach((_, level) => {
-      const id = starId(item, level);
-      if (saved.includes(id)) stars.add(id);
-    });
-  }
-} catch { /* Keep playing. Retry only when there is an award to save. */ }
+function mergeSavedStars() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(levelKey));
+    if (Array.isArray(saved)) {
+      for (const item of activities) levelNames.forEach((_, level) => {
+        const id = starId(item, level);
+        if (saved.includes(id)) stars.add(id);
+      });
+    }
+  } catch { /* Keep playing. Retry only when there is an award to save. */ }
+}
+mergeSavedStars();
 
 // A failed write must not replace earlier rewards when storage becomes available.
 // Re-read before writing, including awards already saved from a different tab.
-function saveAwards(key,awards){
+// Track only new, unsaved draws in this tab. A retry is never a new draw.
+const pendingStickerIds=new Set();
+function saveAwards(key,awards,newSticker){
+  if(newSticker!==undefined)pendingStickerIds.add(newSticker);
   try {
     const raw=localStorage.getItem(key);
     const stored=raw===null?[]:JSON.parse(raw);
@@ -33,8 +39,20 @@ function saveAwards(key,awards){
       : stickerIds;
     const prior=valid.filter(id=>stored.includes(id));
     const merged=new Set([...awards,...prior]);
+    if(key===storageKey){
+      // Another tab may have saved the same picture while writes were blocked.
+      // Replace each collision once, without displacing any existing picture.
+      for(const id of pendingStickerIds){
+        if(!prior.includes(id))continue;
+        const missing=stickerIds.find(candidate=>!merged.has(candidate));
+        if(missing===undefined)break;
+        merged.add(missing);
+      }
+    }
     localStorage.setItem(key,JSON.stringify([...merged]));
-    prior.forEach(id=>awards.add(id));
+    // Commit replacements only after a successful write, even on repeated retries.
+    merged.forEach(id=>awards.add(id));
+    if(key===storageKey)pendingStickerIds.clear();
     return true;
   } catch { return false; }
 }
@@ -206,6 +224,10 @@ function finishActivity(run) {
 
 function openCollection(view,retried=false) {
   stopAudio();
+  // Refresh both views without writing or dropping this tab's pending rewards.
+  mergeSavedStars();
+  mergeSavedStickers();
+  updateAlbum();
   const chart = collection.querySelector('.stars-panel');
   const stickers = collection.querySelector('.stickers-panel');
   const switches = collection.querySelectorAll('.album-switch button');

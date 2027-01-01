@@ -467,7 +467,7 @@ function reward() {
   const available = stickerIds.filter(id => !earned.has(id));
   const id = shuffled(available.length ? available : stickerIds)[0];
   earned.add(id);
-  temporaryStickers = !saveAwards(storageKey,earned);
+  temporaryStickers = !saveAwards(storageKey,earned,available.length ? id : undefined);
   updateAlbum();
   const message = available.length ? `${stickerNames[id]} 스티커를 받았어요!` : '스티커를 모두 모았어요!';
   return `<div class="reward" role="status">${sticker(id)}<span>${message}</span></div>`;

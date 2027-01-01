@@ -39,7 +39,7 @@ def build():
            const courses=[];
            function reward(){return '';}
            function updateAlbum(){}""",
-        part('levels.js','','const activities'),part('levels.js','const stars','try {'),levels,
+        part('levels.js','','const activities'),part('levels.js','const stars','let temporaryStars'),levels,
         Path(__file__).with_suffix('.js').read_text()])
     index=(ROOT/'index.html').read_text()
     dialogs=''

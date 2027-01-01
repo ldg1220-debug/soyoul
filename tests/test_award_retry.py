@@ -1,6 +1,7 @@
 """Retry only pending rewards after blocked storage or a quota error."""
 from functools import partial
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 from shutil import which
 from threading import Thread
 import sys
@@ -11,7 +12,7 @@ from test_web_build import Quiet,root
 
 def check_other_tab(browser,url):
     # The first page stays open while another tab fills every slot except the duck.
-    with browser.new_context(has_touch=True,reduced_motion='reduce') as context:
+    with browser.new_context(has_touch=True,reduced_motion='reduce',offline=url.startswith('file:')) as context:
         page=context.new_page()
         page.set_default_timeout(9000)
         page.goto(url)
@@ -34,7 +35,67 @@ def check_other_tab(browser,url):
     print(url,'last missing sticker after another tab saved passed',flush=True)
 
 
+def check_blocked_twins(browser,url):
+    # Two completed games, not two retries of the same game. Both tabs draw apple.
+    with browser.new_context(has_touch=True,reduced_motion='reduce',offline=url.startswith('file:')) as context:
+        first,second=context.new_page(),context.new_page()
+        for p in (first,second):
+            p.set_default_timeout(12000)
+            p.goto(url,timeout=90000)
+            p.tap('#sound')
+            p.tap('.card.bubbles')
+            p.locator('.bubble').first.tap()
+            p.evaluate("""()=>{
+                const store=Storage.prototype.setItem;
+                const key='soyoul.stickers.v1';
+                window.saved=()=>JSON.parse(localStorage.getItem(key));
+                window.blocked=true;
+                Storage.prototype.setItem=function(k,v){
+                    if(blocked && k===key)throw new DOMException('quota','QuotaExceededError');
+                    return store.call(this,k,v);
+                };
+                Math.random=()=>0.99;
+            }""")
+            p.tap('.done')
+            assert '사과 스티커' in p.inner_text('.reward')
+            assert p.is_visible('.award-recovery button') and p.evaluate('saved()') is None
+        first.evaluate('blocked=false')
+        first.tap('.award-recovery button')
+        assert second.evaluate('saved()')==[0]
+        for _ in range(2):
+            second.tap('.award-recovery button')
+            assert second.evaluate('saved()')==[0]
+        second.evaluate('blocked=false')
+        second.tap('.award-recovery button')
+        assert '저장했어요' in second.inner_text('.award-recovery')
+        saved=first.evaluate('saved()')
+        assert len(saved)==len(set(saved))==2 and 0 in saved,saved
+        assert '스티커 2개' in second.get_attribute('#album','aria-label')
+        second.tap('.more')
+        second.tap('.card.bubbles')
+        second.locator('.bubble').first.wait_for()
+        second.evaluate("document.querySelectorAll('.bubble').forEach(b=>b.click())")
+        second.tap('.done')
+        again=first.evaluate('saved()')
+        assert len(again)==len(set(again))==3 and set(saved)<set(again),again
+        # The original tab should show the recovered awards before reloading too.
+        first.tap('.more')
+        first.tap('#album')
+        assert first.locator('.star-row .lit').count()==1
+        assert '별 1개, 스티커 3개' in first.get_attribute('#album','aria-label')
+        first.tap('[data-view=stickers]')
+        assert first.locator('.book .sticker').count()==3,first.inner_text('.stickers-panel p')
+        first.reload(timeout=90000)
+        first.tap('#album')
+        assert first.locator('.star-row .lit').count()==1
+        assert '별 1개, 스티커 3개' in first.get_attribute('#album','aria-label')
+        first.tap('[data-view=stickers]')
+        assert first.locator('.book .sticker').count()==3
+    print(url,'two blocked tabs, repeated collision retry, next game and reload passed',flush=True)
+
+
 def check(browser,url):
+    check_blocked_twins(browser,url)
     check_other_tab(browser,url)
     page=browser.new_page(has_touch=True,viewport=dict(width=320,height=568),reduced_motion='reduce')
     page.set_default_timeout(9000)
@@ -94,7 +155,8 @@ def check(browser,url):
     assert page.is_visible('.stickers-panel') and page.locator('[data-view=stickers]:focus').count()==1
     assert '저장 필요' not in page.get_attribute('#album','aria-label')
     saved=page.evaluate('raw()')
-    assert saved[0]==stars and {0,1,earned_id}==set(saved[1])
+    assert saved[0]==stars and {0,1,earned_id}<=set(saved[1])
+    assert len(saved[1])==len(set(saved[1]))==3
     page.reload()
     page.tap('#album')
     assert not retry.is_visible() and not note.inner_text()
@@ -147,5 +209,8 @@ if __name__=='__main__':
         Thread(target=server.serve_forever,daemon=True).start()
         browser=pw.chromium.launch(executable_path=which('chromium'))
         for arg in sys.argv[1:] or ['source']:
-            check(browser,'http://127.0.0.1:%s/'%server.server_port+('' if arg=='source' else arg+'/'))
+            if arg.endswith('.html'):
+                check_blocked_twins(browser,Path(arg).resolve().as_uri())
+            else:
+                check(browser,'http://127.0.0.1:%s/'%server.server_port+('' if arg=='source' else arg+'/'))
         browser.close()
