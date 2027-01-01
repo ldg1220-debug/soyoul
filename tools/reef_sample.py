@@ -25,7 +25,7 @@ function showHome(){
       setScreen(false);
       opened(reefGames[age].title,ideas[age]);
     });
-    bindReef(trigger,{age,level:age},showHome);
+    bindReef(trigger,{age,level:age},{leaveRoom:showHome});
   });
 }
 """

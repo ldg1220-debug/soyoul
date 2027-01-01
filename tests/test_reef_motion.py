@@ -73,6 +73,7 @@ def check(browser,url,shortcut):
         assert p.get_attribute('.reef-link .listen','aria-label')=='멈추기'
         p.locator('.reef-entry').press('Enter')
         assert p.inner_text('.reef-head h1')==title
+        assert p.locator('.bubble').count()==0
         assert p.evaluate("document.activeElement.matches('.reef-head h1')")
         if age==2:
             crossing(p)
@@ -81,6 +82,8 @@ def check(browser,url,shortcut):
             assert p.evaluate("!document.querySelector('.reef-pilot').getAnimations().length")
         p.tap('.reef-return')
         assert p.is_visible('.bubbles-room')
+        assert p.locator('.bubble').count()==[4,6,9][age]
+        assert p.evaluate("document.activeElement.matches('.reef-enter')")
         p.tap('#home')
         assert p.evaluate("document.activeElement.matches('.reef-entry')")
         assert not errors,errors

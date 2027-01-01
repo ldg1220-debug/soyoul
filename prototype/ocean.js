@@ -67,11 +67,7 @@ function seaFloor(age,prefix='depth') {
 // A bubble is always an invitation. The optional clue suggests which to
 // explore next, but any choice counts and unlocks its name.
 function bubblePlay(area,update,run) {
-  const {target,age}=run;
-  const selection=takeQuestions('ocean',rangeOf(oceanFriends.length),target);
-  const friends=shuffled(selection);
-  const opened=[];
-  const remaining=()=>selection.filter(i=>!opened.includes(i));
+  const {age}=run;
   const guide=document.createElement('div');
   guide.className='ocean-tools';
   guide.innerHTML=`<div class="sea-actions">
@@ -80,6 +76,23 @@ function bubblePlay(area,update,run) {
     <button class="pill sea-log" aria-haspopup="dialog">${icon('tale')}바다 도감</button>
     </div><div class="sea-hint" hidden></div>`;
   area.before(guide);
+  let ready=false;
+  function showBubbles(){
+    if(ready)return;
+    fillBubbles(area,guide,update,run);
+    ready=true;
+  }
+  bindReef(guide.querySelector('.reef-enter'),run,{showBubbles});
+  if(!run.reef)showBubbles();
+}
+
+// A reef shortcut leaves the ocean deck untouched until the first visit.
+function fillBubbles(area,guide,update,run){
+  const {target,age}=run;
+  const selection=takeQuestions('ocean',rangeOf(oceanFriends.length),target);
+  const friends=shuffled(selection);
+  const opened=[];
+  const remaining=()=>selection.filter(i=>!opened.includes(i));
   const search=guide.querySelector('.sea-seek');
   const hint=guide.querySelector('.sea-hint');
   const log=guide.querySelector('.sea-log');
@@ -110,7 +123,6 @@ function bubblePlay(area,update,run) {
     const next=remaining()[0];
     speak(!guided?['sea-free']:next===undefined?['sea-complete']:['sea-help','sea-clue-'+next]);
   };
-  bindReef(guide.querySelector('.reef-enter'),run);
   log.onclick=()=>showOceanBook(log,opened.at(-1)??selection[0]);
   buttons.forEach((b,i)=>{
     const id=friends[i],name=oceanFriends[id][0];

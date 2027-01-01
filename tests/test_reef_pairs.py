@@ -51,15 +51,38 @@ def check(browser,url,path,shots=None):
         page.keyboard.press('Escape')
         assert page.evaluate("document.activeElement.matches('.rehearse')")
         if path=='source':assert page.evaluate('snapshot()===initial')
+        def deck():
+            return page.evaluate("JSON.stringify(courseDecks.get('ocean')??null)")
+        if path=='source':before=deck()
         box.locator('.start-pick').tap()
         page.wait_for_selector('.reef-head')
         assert page.inner_text('.reef-head h1')==title
         if path=='source':
             assert page.evaluate('([t,i])=>recent[0]===t && suggestion.includes(i)',[title,idea])
+            assert deck()==before,'unseen bubble game drew friends'
+        assert page.locator('.bubble').count()==0
         page.tap('.reef-return')
+        if path=='source':
+            after=deck()
+            assert after!=before
+        bubbles=page.locator('.bubble')
+        assert bubbles.count()==[4,6,9][age]
+        page.tap('.sea-seek')
+        bubbles.first.tap()
+        assert bubbles.first.is_disabled()
+        def board():
+            return bubbles.evaluate_all('bs=>bs.map(b=>[b.dataset.friend,b.disabled])')
+        original=board()
+        clue=page.locator('.sea-hint .listen').get_attribute('data-play')
         if path=='source':assert page.evaluate("recent[0]==='바닷속 톡톡' && suggestion===playIdeas.bubbles")
         page.tap('.reef-enter')
         if path=='source':assert page.evaluate('([t,i])=>recent[0]===t && suggestion.includes(i)',[title,idea])
+        page.tap('.reef-return')
+        assert board()==original
+        assert page.get_attribute('.sea-seek','aria-pressed')=='true'
+        assert page.locator('.sea-hint .listen').get_attribute('data-play')==clue
+        if path=='source':assert deck()==after
+        page.tap('.reef-enter')
         page.tap('#home')
         assert page.evaluate("document.activeElement.matches('.start-pick')")
         assert not errors,errors

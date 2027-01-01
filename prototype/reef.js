@@ -93,7 +93,7 @@ function reefChest(){
 
 // The host stays mounted behind the activity. Level switches and the short
 // rehearsal only swap the current board, preserving each unfinished move.
-function bindReef(trigger,run,leaveRoom){
+function bindReef(trigger,run,{leaveRoom,showBubbles}){
   const room=trigger.closest('.bubbles-room');
   const age=run.age,game=reefGames[age];
   const cache=new Map();
@@ -119,6 +119,7 @@ function bindReef(trigger,run,leaveRoom){
   function close(){
     stop();
     if(leaveRoom)return leaveRoom();
+    showBubbles();
     opened(run.item.title,playIdeas.bubbles);
     panel.hidden=true;
     room.hidden=false;
