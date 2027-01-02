@@ -93,8 +93,10 @@ def run(browser, url):
     assert '이어 보기' in p.inner_text('.continuous')
     p.tap('.continuous')
     p.wait_for_function('n=>!player.paused && player.currentTime>n', arg=position)
-    for _ in range(4):
+    for _ in range(3):
         p.tap('.forward')
+    p.wait_for_timeout(370)  # Choose Finish separately from the last turn.
+    p.tap('.forward')
     p.tap('.pond-talk')
     p.locator('.choice').first.tap()
     p.tap('.swap')

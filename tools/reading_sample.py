@@ -47,6 +47,7 @@ def build(sequence=None):
         part('app.js','const player =','function updateSound('),
         part('app.js','function stopAudio(', 'function picture('),
         part('app.js','function render(', 'const stickerIds'),
+        part('talk.js','','// The follow-up'),
         part('library.js','function artCell('),part('bookmarks.js'),part('read-along.js'),reader,extra,
     ])
     files={'Jua.woff2','logo.svg','meadow.webp','young.webp','middle.webp','older.webp',

@@ -1,18 +1,21 @@
-function replacementTapGuard(changed=()=>true) {
+function replacementTapGuard(changed=()=>true,identity=button=>button) {
   // Keep a burst from activating another control that appears under the finger.
   let lastTap;
   function guardTap(e) {
     const button=e.target.closest('button');
     if(!e.detail || !button) return;
-    if(lastTap && lastTap.button!==button && e.timeStamp-lastTap.time<350 &&
+    // A page turn can reuse a button for a new action, or rebuild it
+    // for the same action. Snapshot its identity before the click runs.
+    const key=identity(button);
+    if(lastTap && lastTap.key!==key && e.timeStamp-lastTap.time<350 &&
       Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<24 && changed(lastTap.button,button)) {
       // Keep the original button and position as the anchor. A burst can
       // outlast 350 ms, so require a quiet interval after the last contact.
       lastTap.time=e.timeStamp;
       e.stopPropagation();
-      return true;
+      return lastTap.button;
     }
-    lastTap={button,time:e.timeStamp,x:e.clientX,y:e.clientY};
+    lastTap={button,key,time:e.timeStamp,x:e.clientX,y:e.clientY};
   }
   return guardTap;
 }

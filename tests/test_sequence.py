@@ -77,6 +77,7 @@ def check(browser,url):
     p.tap('.close-along')
     p.tap('.forward')
     assert p.inner_text('.forward')=='다시 보기'
+    p.wait_for_timeout(370)  # Replay is a new action.
     p.tap('.forward')
     assert p.inner_text('.count')=='1 / 3' and p.inner_text('.continuous')=='일시정지'
     p.tap('.resume-game')

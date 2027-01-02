@@ -11,6 +11,11 @@ from playwright.sync_api import sync_playwright
 
 
 def run(browser, url):
+    def turn_or_finish():
+        if "다 읽었어요" in page.inner_text(".forward"):
+            page.wait_for_timeout(370)  # Choose Finish separately from the last turn.
+        page.tap(".forward")
+
     errors = []
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -90,7 +95,7 @@ def run(browser, url):
                 page.tap(".back")
                 assert page.is_visible(".page-0")
                 page.tap(".forward")
-            page.tap(".forward")
+            turn_or_finish()
         page.tap(".again")
         assert page.is_visible(".page-0")
         page.tap("#home")
@@ -291,7 +296,7 @@ def run(browser, url):
     page.tap(".card.snow")
     page.tap(".short")
     for _ in range(4):
-        page.tap(".forward")
+        turn_or_finish()
     page.tap(".order-play")
     page.wait_for_function("!player.paused && player.playbackRate === 1")
     page.tap('.sequence-choice[data-line="snow-0"] .listen')
@@ -310,7 +315,7 @@ def run(browser, url):
     assert page.locator('.sequence-choice[data-line="snow-3"]').count() == 1
     page.tap(".reread")
     for _ in range(4):
-        page.tap(".forward")
+        turn_or_finish()
     page.tap(".order-play")
     assert page.get_attribute(".mission progress", "value") == "1"
     for n in range(1, 4):

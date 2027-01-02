@@ -74,7 +74,7 @@ function littleCover(item) {
     `<span class="little-cover art-${item.id}" aria-hidden="true">${item.cover.map(studyImage).join('')}</span>`;
 }
 
-function playLittle(item, size = 1, page = 0) {
+function playLittle(item, size = 1, page = 0, pageGuard) {
   setScreen(false);
   const {id, title, pages, options, pool} = item;
   const ideas = {
@@ -138,8 +138,12 @@ function playLittle(item, size = 1, page = 0) {
   };
   if (last && id==='puddle') room.querySelector('.pond-talk').onclick=()=>pondConversation('little');
   if (pages) {
-    room.querySelector('.previous').onclick = () => playLittle(item,size,page-1);
-    room.querySelector('.forward').onclick = () => playLittle(item,size,last?0:page+1);
+    // Each turn rebuilds the controls. A second Next is fine, but
+    // returning to page one should take a separate choice.
+    pageGuard ??= replacementTapGuard(undefined,button=>button.textContent);
+    room.querySelector('nav').addEventListener('click',pageGuard,true);
+    room.querySelector('.previous').onclick = () => playLittle(item,size,page-1,pageGuard);
+    room.querySelector('.forward').onclick = () => playLittle(item,size,last?0:page+1,pageGuard);
   }
   if (options) {
     const choose = i => {

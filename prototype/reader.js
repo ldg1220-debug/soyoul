@@ -210,6 +210,23 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
   let frame = 0;
   let voiced = false;
   let held = false;
+  // A sheet can disappear over the page controls or the header. Ignore
+  // follow-up taps there, and separate the last turn from finish/replay.
+  // Normal page turns, pause and a fresh keyboard activation stay immediate.
+  const guardTap=replacementTapGuard(
+    (before,after)=>!before.isConnected || before===after,
+    button=>button===forward && index===pages.length-1 ? 'end' : button);
+  const events={capture:true,signal:render.session.signal};
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.reader,.chapters,.read-along,#home,#sound,#help'))return;
+    const previous=guardTap(e);
+    // Touch can focus the newly exposed button before the click is blocked.
+    if(previous?.closest('.chapters'))restoreControl(chapterButton);
+    if(previous?.closest('.read-along'))restoreControl(narration.querySelector('.reading-zoom'));
+  },events);
+  app.addEventListener('keydown',e=>{
+    if(e.repeat && e.key==='Enter' && e.target.closest('button'))e.preventDefault();
+  },events);
   const listenPage=narration.querySelector('.listen');
   const passage=readAlong(narration,story,expanded,()=>originalPage(index));
   function hold(value){
