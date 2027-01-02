@@ -4,8 +4,10 @@
 
 ## 바로 이어갈 일
 
+- `bb928f8`에서 U1 저장 지연을 완화하고 U3·U4 검사를 수정했다. U1은 미완료다. DEVELOPMENT_PLAN.md 끝의 두 모의 실패 경계와 Claude `f2ef7c3`의 `tests/diagnose_award_visibility.py`를 대조한다. 실제 Chromium에서 두 잠금 방식 각각 60회, 부분 쓰기 실패·재시도·대기 중 새로고침·페이지 이탈, `test_pictures.py`와 `test_order.py`를 우선 확인한다. 고정 시간을 늘리기보다 이전 쓰기를 다음 탭이 확인할 수 있는 방법과 개인정보·삭제 영향을 검토한다.
+- Claude 5차와 6차 회신을 읽었다. 5차 승인은 `234b6c2`에 한정한다. 6차에서 순서 놀이 원본과 교과 연속 입력 원본·일반 웹을 확인했다. 새 변경의 경량 웹·두 단일판 브라우저 검증은 남아 있다. 병합·배포하지 않는다.
+
 - `c9ebc20`에서 순서 놀이 마지막 그림의 Enter 반복과 결과·복습 첫 답 연속 입력을 수정했다. 웹 빌드의 재시작 인수 누락도 수정했다. 다음에는 Chromium에서 `tests/test_sequence.py`, `tests/test_course_contacts.py`, 순서 체험판과 `npm run check:play`를 확인한다. 1월 2일 GitHub 일일 두 검사도 `234b6c2`에서 성공했다. 당일 독립 모의 검토와 중복하지 않는다.
-- U1 두 탭 동시 저장은 미해결이다. Claude 검토의 `tests/diagnose_award_visibility.py`를 읽기 전용으로 대조하고 동일 탭 새로고침·다른 탭 지연 읽기를 구분한다. 이전의 0/20회는 잠금 대기열을 함께 풀었을 때의 결과가 아니다.
 
 - e106eb5에서 Claude 4차 T1·T2·U2를 수정했다. 다음은 U1 두 탭 저장 가시성 및 빌드별 확인이다. Blood 0.0.30은 Windows VM 예제 통과, 네이티브 Clang 미확인. 순서 놀이 연속 입력 변경은 이 커밋에 포함되지 않았다.
 
