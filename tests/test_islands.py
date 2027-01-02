@@ -13,6 +13,46 @@ def point(node, fraction=.5):
     return (box['x'] + fraction * box['width'], box['y'] + .5 * box['height'])
 
 
+def journey_return(browser, url):
+    p = browser.new_page(viewport={'width':390, 'height':844}, has_touch=True, reduced_motion='reduce')
+    p.set_default_timeout(6000)
+    errors = []
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.goto(url)
+    for full in [True, False]:
+        p.evaluate('full=>readBook(1,book,full)', full)
+        p.locator('.forward').press('Enter')
+        if full:
+            p.locator('.continuous').press('Enter')
+        p.wait_for_function('!player.paused && player.currentTime > .35')
+        at, src = p.evaluate("""()=>{
+            const saved=[player.currentTime,player.src];
+            document.querySelector('.enter-journey').click();
+            return saved;
+        }""")
+        p.evaluate("""()=>{
+            const tap=()=>document.querySelector('.trail-go').dispatchEvent(
+                new MouseEvent('click',{bubbles:true,detail:1,clientX:135,clientY:410}));
+            tap();
+            const scene=document.querySelector('.journey');
+            tap();
+            if(!scene.isConnected || document.activeElement!==scene.querySelector('h1'))
+                throw Error('one contact burst advanced twice');
+        }""")
+        p.locator('.trail-return').press('Enter')
+        assert p.evaluate("player.paused && document.activeElement.matches('.enter-journey')")
+        p.evaluate("""()=>{
+            window.resumed=null;
+            player.addEventListener('playing',()=>window.resumed=[player.currentTime,player.src],{once:true});
+        }""")
+        p.locator('.continuous' if full else '.narration .listen').press('Enter')
+        p.wait_for_function('window.resumed !== null')
+        time, actual = p.evaluate('window.resumed')
+        assert actual == src and abs(time-at) < .2, (time, at, actual, src)
+    assert not errors, errors
+    p.close()
+
+
 def run(browser, url):
     p = browser.new_page(viewport={'width':390, 'height':844}, has_touch=True, reduced_motion='reduce')
     errors = []
@@ -195,6 +235,7 @@ if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),handler) as server, sync_playwright() as sw:
         Thread(target=server.serve_forever,daemon=True).start()
         browser=sw.chromium.launch(executable_path=which('chromium'))
+        journey_return(browser,f'http://127.0.0.1:{server.server_port}/')
         run(browser,f'http://127.0.0.1:{server.server_port}/')
         browser.close()
         server.shutdown()

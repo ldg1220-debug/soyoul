@@ -105,7 +105,7 @@ function pairedItems(items){
     add('choose-pond','연못 놀이터',()=>pondPicture([1,10,11][age]),()=>openPond(age),()=>['pond-hub']);
   }
   if(mode==='tale' && (little||shelf==='picks')){
-    add('shore-title',shoreLines['shore-title'],()=>pondPicture(10),()=>startShore(age),()=>['journey'],'내가 고르는 동화');
+    add('shore-title',shoreLines['shore-title'],()=>pondPicture(10),(_,e)=>startShore(age,undefined,e),()=>['journey'],'내가 고르는 동화');
   }
   if(mode==='chat'){
     add('choose-cards','내 마음 카드',()=>badge(forestCue('heart'),'rose'),openMessages,()=>['messages'],'그림으로 말해요');
@@ -187,9 +187,9 @@ function drawPairs(items){
     row.querySelectorAll('.cover-pick').forEach((box,i)=>{
       const entry=shown[i];
       const button=box.querySelector('.start-pick');
-      const start=()=>{
+      const start=e=>{
         if(!['choose-cards','choose-market'].includes(entry.id))rememberChoice(button);
-        entry.launch(button);
+        entry.launch(button,e);
       };
       button.onclick=start;
       const sound=box.querySelector('.listen');

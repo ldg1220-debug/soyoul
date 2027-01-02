@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node tools/web_build.mjs",
-    "check:play": "python3 tools/offline.py --check && node tests/test_picnic_deck.js && node tests/test_reef_deck.js && node tests/test_result_contacts.js && node tests/test_message_intent.js && node tests/test_award_merge.js && node tests/test_award_visibility.js && node tests/test_order_consent.js && node tests/test_class_names.js && python3 tests/test_snack.py source && python3 tests/test_ocean.py && python3 tests/test_reef.py source && python3 tests/test_reef_motion.py && python3 tests/test_reef_pairs.py && python3 tests/test_reef_contacts.py && python3 tests/test_clouds.py && python3 tests/test_reef_taps.py"
+    "check:play": "python3 tools/offline.py --check && node tests/test_picnic_deck.js && node tests/test_reef_deck.js && node tests/test_result_contacts.js && node tests/test_message_intent.js && node tests/test_journey_return.js && node tests/test_award_merge.js && node tests/test_award_visibility.js && node tests/test_order_consent.js && node tests/test_class_names.js && python3 tests/test_snack.py source && python3 tests/test_ocean.py && python3 tests/test_reef.py source && python3 tests/test_reef_motion.py && python3 tests/test_reef_pairs.py && python3 tests/test_reef_contacts.py && python3 tests/test_clouds.py && python3 tests/test_reef_taps.py"
   },
   "devDependencies":{"vite":"7.3.6"}
 }

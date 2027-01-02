@@ -391,6 +391,12 @@ function speak(lines, control, resume=false, targets, excerpt) {
     }
     // A stream can also fail after play() has already succeeded.
     target.onerror = failed;
+    // A side story can replace the paused book's source. Seek the first
+    // line only, after its source is ready to load and before requesting play.
+    if(index===1 && resume?.seconds>0){
+      try { target.currentTime=resume.seconds; }
+      catch { return failed(); }
+    }
     if(excerpt)endExcerpt = playExcerpt(target,excerpt,token,failed);
     target.play().catch(failed);
   }

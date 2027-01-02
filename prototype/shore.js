@@ -111,7 +111,7 @@ function bindShoreLinks(back) {
   const tab = mode==='learn' && support==='math' ? 'digits' :
     mode==='learn' && support==='hangul' ? 'letters' : 'lines';
   app.querySelectorAll('[data-shore]').forEach(button=>{
-    button.onclick = ()=>button.dataset.shore==='story' ? startShore(age,back) : openSketch(age,tab,back);
+    button.onclick = e=>button.dataset.shore==='story' ? startShore(age,back,e) : openSketch(age,tab,back);
   });
 }
 
@@ -141,11 +141,15 @@ function shoreSound(sound) {
   shoreNoise.start();
 }
 
-function startShore(age, back) {
+function startShore(age, back, entryEvent) {
   setScreen(false);
   opened(shoreLines['shore-title'],'친구와 각자 가고 싶은 곳을 짚고, 둘 다 편한 곳을 함께 찾아보세요.');
   const group = age==='little' ? 0 : age+1;
   const visited = [];
+  // Successive forks reuse the same two positions. Only guard a replaced
+  // screen so the current scene's words and audio controls stay responsive.
+  const guardTap=replacementTapGuard(previous=>!previous.isConnected);
+  if(entryEvent?.detail)guardTap(entryEvent);
   function show(page) {
     const {lines,spots,next} = shoreScenes[page];
     const clip = 'shore-line-'+page+'-'+group;
@@ -189,6 +193,10 @@ function startShore(age, back) {
         </div>
       </div>
     </section>`);
+    const journey=app.querySelector('.journey');
+    journey.addEventListener('click',e=>{
+      if(guardTap(e))journey.querySelector('h1').focus({preventScroll:true});
+    },true);
     attachTutorial('journey');
     const found = app.querySelector('.found-word');
     for (const button of app.querySelectorAll('.spot')) {

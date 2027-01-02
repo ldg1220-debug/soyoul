@@ -130,7 +130,7 @@ function storyContent(story, age, expanded) {
   return { pages, audioKey: base + (expanded ? '-book' : ''), shortCount: short.length };
 }
 
-function readBook(age, story = book, expanded = !!pictureBooks[story.id], resumeGame, returnTo) {
+function readBook(age, story = book, expanded = !!pictureBooks[story.id], resumeGame, returnTo, entryEvent) {
   if (!resumeGame) opened(story.title,bookIdea);
   setScreen(false);
   const edition = pictureBooks[story.id];
@@ -210,12 +210,14 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
   let frame = 0;
   let voiced = false;
   let held = false;
+  let returnTime=null;
   // A sheet can disappear over the page controls or the header. Ignore
   // follow-up taps there, and separate the last turn from finish/replay.
   // Normal page turns, pause and a fresh keyboard activation stay immediate.
   const guardTap=replacementTapGuard(
     (before,after)=>!before.isConnected || before===after,
     button=>button===forward && index===pages.length-1 ? 'end' : button);
+  if(entryEvent?.detail)guardTap(entryEvent);
   const events={capture:true,signal:render.session.signal};
   document.addEventListener('click',e=>{
     if(!e.target.closest('.reader,.chapters,.read-along,#home,#sound,#help'))return;
@@ -223,6 +225,7 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
     // Touch can focus the newly exposed button before the click is blocked.
     if(previous?.closest('.chapters'))restoreControl(chapterButton);
     if(previous?.closest('.read-along'))restoreControl(narration.querySelector('.reading-zoom'));
+    if(previous?.closest('.journey'))restoreControl(reader.querySelector('.enter-journey'));
   },events);
   app.addEventListener('keydown',e=>{
     if(e.repeat && e.key==='Enter' && e.target.closest('button'))e.preventDefault();
@@ -237,6 +240,7 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
   reader.addEventListener('readerror',()=>{
     mode='manual';
     voiced=false;
+    returnTime=null;
     hold(false);
     controls();
   });
@@ -287,13 +291,16 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
   function display(number, autoplay = false, returning = false) {
     index = number;
     mode = returning && returnTo.paused ? 'paused' : autoplay ? 'running' : 'manual';
-    elapsed = readingTime = tail = 0;
+    elapsed = tail = 0;
+    readingTime=returning ? returnTo.readingTime??0 : 0;
+    returnTime=returning && soundOn ? returnTo.seconds??null : null;
     const cell = artCell(story, originalPage(index), expanded);
     canvas.parentElement.className = 'picture ' + cell.className + (index % 2 ? ' alternating' : '');
     canvas.parentElement.style.cssText = cell.style;
     narration.dataset.line = `${audioKey}-${originalPage(index)}`;
-    hold(false);
+    hold(returnTime!==null);
     passage.set(pages[index]);
+    if(held)passage.follow(returnTime);
     reader.querySelector('.count').textContent = `${index + 1} / ${pages.length}`;
     strip.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
     chapterButton?.setAttribute('aria-label',`그림 목차, ${pages.length}장 중 ${index+1}장`);
@@ -303,9 +310,14 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
     forward.innerHTML = scenes && index+1===pages.length ? icon('replay')+'다시 보기' :
       (index + 1 === pages.length ? '다 읽었어요' : '다음') + icon('next');
     controls();
-    voiced = soundOn && !returning;
+    voiced = soundOn && (!returning || held);
     if (!returning) speak([narration.dataset.line]);
     animate();
+  }
+  function continuePage(){
+    hold(false);
+    speak([narration.dataset.line],null,returnTime===null?true:{seconds:returnTime});
+    returnTime=null;
   }
   continuous.onclick = () => {
     if (mode === 'running') {
@@ -315,14 +327,11 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
     } else if (mode === 'paused') {
       mode = 'running';
       if (!voiced && soundOn) return display(index, true);
-      if (voiced && !player.ended) speak([narration.dataset.line],null,true);
+      if (voiced && (held || !player.ended)) continuePage();
       animate();
-    } else if (voiced && (held || !player.paused) && !player.ended) {
+    } else if (voiced && (held || (!player.paused && !player.ended))) {
       mode = 'running';
-      if(held){
-        hold(false);
-        speak([narration.dataset.line],null,true);
-      }
+      if(held)continuePage();
       animate();
     } else {
       return display(index, true);
@@ -350,6 +359,7 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
   };
   syncReaderSound = (silent = false) => {
     hold(false);
+    returnTime=null;
     voiced = false;
     if (soundOn && !silent && mode !== 'paused') display(index, mode === 'running');
   };
@@ -361,8 +371,9 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
   };
   listenPage.onclick = () => {
     if(!held)return display(index, mode === 'running');
-    hold(false);
-    speak([narration.dataset.line],null,true);
+    mode='manual';
+    controls();
+    continuePage();
     animate();
   };
   if(chapterButton)chapterButton.onclick = () => showChapters(story,expanded,pages,index,i=>display(i),chapterButton);
@@ -386,9 +397,13 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
     app.querySelector('.again').onclick = () => readBook(age, story, expanded, resumeGame);
     app.querySelector('.more').onclick = () => showHome();
   };
-  if (story===book && !scenes) reader.querySelector('.enter-journey').onclick=()=>{
-    const saved = {index,paused:mode!=='manual'};
-    startShore(age,()=>readBook(age,story,expanded,resumeGame,saved));
+  if (story===book && !scenes) reader.querySelector('.enter-journey').onclick=e=>{
+    // The journey uses the primary player too. Retain only this page's
+    // position, including through another visit before the child resumes.
+    const seconds=returnTime??(voiced && !player.ended && !pendingVoice ? player.currentTime : null);
+    const saved = {index,paused:mode!=='manual',seconds,readingTime};
+    startShore(age,back=>readBook(age,story,expanded,resumeGame,saved,back),e);
   };
   display(returnTo?.index ?? 0,!!scenes,!!returnTo && !returnTo.read);
+  if(entryEvent)restoreControl(reader.querySelector('.enter-journey'));
 }
