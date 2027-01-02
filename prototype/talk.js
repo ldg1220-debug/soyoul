@@ -20,6 +20,12 @@ function replacementTapGuard(changed=()=>true,identity=button=>button) {
   return guardTap;
 }
 
+// Focus moves between the opener and Close while Enter can still be held.
+// Reuse one listener on both sides, including after reopening a sheet.
+function preventTalkRepeat(event) {
+  if(event.key==='Enter' && event.repeat)event.preventDefault();
+}
+
 // The follow-up is a close-up of what happened to the object in the scene.
 // No portraits are substituted, mirrored or stretched.
 function football(x,y,k) {

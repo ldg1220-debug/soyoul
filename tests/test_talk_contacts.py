@@ -41,7 +41,27 @@ def check(browser,url):
         page.evaluate('t=>window.clock=t',ms)
         page.touchscreen.tap(*point)
 
+    def held_enter():
+        page.keyboard.down('Enter')
+        page.keyboard.down('Enter')
+        page.keyboard.up('Enter')
+
+    def check_sheet(trigger,close):
+        page.focus(trigger)
+        held_enter()
+        assert page.is_visible(close) and page.locator(close).evaluate('b=>b===document.activeElement')
+        held_enter()
+        assert not page.is_visible(close)
+        assert page.locator(trigger).evaluate('b=>b===document.activeElement')
+
     page.tap('#mode-chat')
+    check_sheet('.express-entry','.close-express')
+    page.locator('.forest-entry').press('Enter')
+    options=page.locator('.choice').all_inner_texts()
+    check_sheet('.forest-switch','.close-shelf')
+    check_sheet('#quick-message','.close-express')
+    assert options and page.locator('.choice').all_inner_texts()==options
+    page.locator('.forest-end').press('Enter')
     for w,h in [(320,568),(568,320)]:
         page.set_viewport_size(dict(width=w,height=h))
         for age in ['little',0,1,2]:
@@ -77,6 +97,17 @@ def check(browser,url):
             # A tap on the same live control must still stop speech immediately.
             tap(point,2260)
             assert page.inner_text('.express-controls .read')=='말하기'
+            for ms in [2420,2600,2949]:
+                tap(point,ms)
+                assert page.evaluate('plays===1')
+            tap(point,3299)
+            assert page.evaluate('plays===2')
+            page.focus('.express-controls .read')
+            held_enter()
+            assert page.inner_text('.express-controls .read')=='말하기'
+            assert page.evaluate('plays===2')
+            page.keyboard.press('Enter')
+            assert page.evaluate('plays===3')
             page.keyboard.press('Escape')
             assert page.evaluate('records()')==before
         print(url,w,h,'four classes, private speech, intentional play/stop passed',flush=True)

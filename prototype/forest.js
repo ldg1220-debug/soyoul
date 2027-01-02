@@ -95,6 +95,8 @@ function pickForestStory(scenes,index,choose,trigger,guardTap) {
         ${listen('forest-'+s.id,s.title)}
       </div>`).join('')}</nav>`;
   app.append(shelf);
+  trigger.addEventListener('keydown',preventTalkRepeat);
+  shelf.addEventListener('keydown',preventTalkRepeat);
   shelf.addEventListener('click',guardTap,true);
   const release=trackSheetFocus(shelf,shelf.querySelector('.forest-tabs'));
   function close(next=index){

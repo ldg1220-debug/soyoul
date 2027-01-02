@@ -31,6 +31,8 @@ function openMessages(source) {
   const initial=filters.age==='little'?4:[6,8,12][filters.age];
   let limit=initial;
   const protect=replacementTapGuard();
+  trigger.addEventListener('keydown',preventTalkRepeat);
+  panel.addEventListener('keydown',preventTalkRepeat);
   const release=trackSheetFocus(panel,content);
   function leave() {
     release();
@@ -102,7 +104,17 @@ function openMessages(source) {
       </div>`,'.message-strip');
     const read=content.querySelector('.read');
     const targets=[...content.querySelectorAll('.big-message')];
-    read.onclick=()=>speak(lines,read,false,targets);
+    // Stop immediately, even if a clip is still loading. The same button
+    // now means Speak, so a burst must not start a private message again.
+    let stoppedAt;
+    read.onclick=e=>{
+      if(currentControl===read)stoppedAt=e.timeStamp;
+      else if(e.detail && stoppedAt!==undefined && e.timeStamp-stoppedAt<350){
+        stoppedAt=e.timeStamp;
+        return;
+      }
+      speak(lines,read,false,targets);
+    };
     content.querySelector('.pick-again').onclick=()=>grid(first);
     content.querySelector('.add-message').onclick=()=>grid(second,first);
     if(paired)content.querySelector('.keep-one').onclick=()=>choose(first);
