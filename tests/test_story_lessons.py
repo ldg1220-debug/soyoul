@@ -155,10 +155,14 @@ def run(browser, url):
           } else if(id==='phrase') click('.option[data-line="'+row.sample.join('-')+'"] .pick');
           else click('.pick .'+row.scene);
           check(!one('.advance').hidden,id+' advance');
+          if(id==='build')click('.reveal'); // looking after solving must not add a review
           click('.advance');
         }
         for(const [i,n] of batch.entries()){
-          if(!i){click('.see-panel');click('.lesson-page .pill');}
+          if(!i){
+            if(id==='build'){click('.reveal');click('.reveal');}
+            else {click('.see-panel');click('.lesson-page .pill');}
+          }
           if(i===1){
             const row=pool[n];
             const wrong=id==='build'?all('.tiles button').find(b=>b.textContent!==row.pieces[0]):
@@ -173,6 +177,7 @@ def run(browser, url):
         click('.revisit');
         check(one('progress').max===2,id+' review size');
         for(const n of batch.slice(0,2))answer(pool[n]);
+        check(!one('.revisit'),id+' no extra review');
         check(saved===localStorage[orderKey] && stars.size===starsBefore,id+' review writes');
         // A sticker for each completed activity, a star once per difficulty.
         check(earned.size===stickersBefore+1,id+' practice sticker');

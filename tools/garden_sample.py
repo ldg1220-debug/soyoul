@@ -31,6 +31,7 @@ def build():
         part('app.js','const paths =','home.innerHTML ='),part('app.js','const playIdeas','const talkIdea'),
         part('app.js','const player =','function updateSound('),part('app.js','function stopAudio(','function picture('),
         part('app.js','function render(','const stickerNames'),part('app.js','function lineRow(','updateSound();'),
+        part('talk.js','function replacementTapGuard','// Focus moves'),
         part('games.js','','function utterance('),part('study.js','let activeOrder','// Four sets'),
         part('forest-art.js','','function forestBackground('),part('piece-input.js'),part('bakery.js'),
         part('garden.js'),part('playground.js'),part('tutorial-lines.js'),tutorial,

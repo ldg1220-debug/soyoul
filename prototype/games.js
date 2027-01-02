@@ -133,7 +133,7 @@ function findMatch(type, answer, choices, { area, next, feedback }) {
   });
 }
 
-function buildSentence(row, { area, feedback, status }, run, lead) {
+function buildSentence(row, { area, feedback, status, next }, run, lead) {
   const model = utterance(row.buildSample || row.sample);
   const parts = row.pieces;
   const tiles = shuffled(parts);
@@ -156,7 +156,10 @@ function buildSentence(row, { area, feedback, status }, run, lead) {
       reveal.setAttribute('aria-expanded', visible);
     }
     showModel(false);
-    reveal.onclick = () => showModel(sentence.hidden);
+    reveal.onclick = () => {
+      if(sentence.hidden && next.hidden)run.review.add(row);
+      showModel(sentence.hidden);
+    };
   }
   let placed = 0;
   const tilesOnBoard = [...area.querySelectorAll('.tiles button')];

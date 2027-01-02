@@ -9,6 +9,44 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 
 
+def review_levels(page):
+    # A clue counts for review even when closed without submitting an answer.
+    page.evaluate("startActivity(courses.find(item=>item.id==='count'),1,0)")
+    page.locator('.clue').press('Enter')
+    page.locator('.clue').press('Enter')
+    change = page.locator('[data-level="2"]')
+    dialog = page.locator('#change-level')
+    change.focus()
+    page.keyboard.down('Enter')
+    page.keyboard.down('Enter')
+    page.keyboard.up('Enter')
+    assert dialog.is_visible()
+    assert page.evaluate("document.activeElement.matches('#change-level .secondary')")
+    page.keyboard.press('Escape')
+    page.wait_for_function("!changeLevel.open && !changeLevel.onclose")
+    assert page.inner_text('.goal-count') == '0 / 3'
+    page.evaluate("""()=>{
+      for(const row of batch){
+        const pick=[...document.querySelectorAll('.answer')].find(b=>b.textContent===String(row.answer));
+        pick.click();
+        document.querySelector('.advance').click();
+      }
+    }""")
+    assert '1개' in page.inner_text('.revisit')
+    page.locator('.revisit').press('Enter')
+    answers = page.locator('.answer').all_text_contents()
+    change.press('Enter')
+    dialog.locator('.secondary').press('Enter')
+    page.wait_for_function("!changeLevel.open && !changeLevel.onclose")
+    assert page.inner_text('.goal-count') == '0 / 1'
+    assert page.locator('.answer').all_text_contents() == answers
+    change.press('Enter')
+    dialog.locator('.primary').press('Enter')
+    page.wait_for_selector('[data-level="2"][aria-pressed="true"]')
+    assert page.inner_text('.goal-count') == '0 / 5'
+    page.locator('#home').press('Enter')
+
+
 def run(browser, url):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
     errors = []
@@ -101,6 +139,7 @@ def run(browser, url):
     assert page.inner_text('.goal-count') == '0 / 4'
     page.tap('#sound')
     page.tap('#home')
+    review_levels(page)
     page.evaluate("""() => {
       const click = s=>document.querySelector(s).click();
       const check = ok=>{if(!ok)throw Error(document.querySelector('h1').textContent)};

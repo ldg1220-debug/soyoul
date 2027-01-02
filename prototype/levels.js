@@ -377,14 +377,31 @@ function levelHeading({ item, level, mission, target, count }) {
 }
 
 function bindLevels(run) {
+  // The dialog takes focus from the level button and gives it back on
+  // cancel. A held Enter must not activate either newly focused control.
+  function preventRepeat(e){
+    if(e.key==='Enter' && e.repeat)e.preventDefault();
+  }
   app.querySelectorAll('.level').forEach((button, level) => {
-    button.onclick = () => {
+    button.onkeydown=preventRepeat;
+    button.onclick = event => {
       if (level === run.level) return;
       const switchTo = () => startActivity(run.item, run.age, level);
-      if (!run.started) return switchTo();
+      // A hint can put the first question on the review list before a pick.
+      if (!run.started && !run.review?.size) return switchTo();
+      const guard=replacementTapGuard();
+      guard(event);
+      changeLevel.onkeydown=preventRepeat;
+      changeLevel.onclick=e=>{
+        if(!guard(e))return;
+        // Stopping propagation alone does not cancel a dialog form submit.
+        e.preventDefault();
+        changeLevel.querySelector('.secondary').focus({preventScroll:true});
+      };
       changeLevel.querySelector('.primary').textContent = levelNames[level] + '으로 바꾸기';
       changeLevel.returnValue = 'stay';
       changeLevel.onclose = () => {
+        changeLevel.onclick=changeLevel.onkeydown=changeLevel.onclose=null;
         stopAudio();
         if (changeLevel.returnValue === 'change') switchTo();
       };
@@ -459,8 +476,9 @@ function finishActivity(run) {
   }
   if (run.review?.size) app.querySelector('.revisit').onclick = () => {
     const practice = [...run.review];
+    // Switching levels loses the selected questions even before the first pick.
     const again = { item, age, level, mission, guardTap:run.guardTap, count: 0, target: practice.length,
-      started: false, won: false, fresh: false };
+      started: true, won: false, fresh: false };
     if (item.subject) playCourse(again, spreadChoices(practice.map(r=>({...r,choices:shuffled(r.choices)}))));
     else playGame(again,practice);
   };
