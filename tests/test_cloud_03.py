@@ -64,10 +64,14 @@ def damaged_save(make):
     p.tap('.card.bubbles')
     p.locator('.bubble').first.wait_for()
     p.evaluate("document.querySelectorAll('.bubble').forEach(b=>b.click())")
+    settled="typeof awardTask==='undefined' || !awardTask"
     p.tap('.done')
+    # Saving may wait for another tab, so let each attempt finish.
+    p.wait_for_function(settled)
     retry=p.locator('.award-recovery button')
     if retry.count():
         retry.tap()
+        p.wait_for_function(settled)
     saved=p.evaluate("""()=>{try{return JSON.parse(localStorage.getItem('soyoul.stickers.v1')).length}
       catch{return 'unreadable'}}""")
     return b,saved,1
