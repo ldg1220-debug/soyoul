@@ -109,6 +109,40 @@ def check(browser,url):
         assert p.locator('.revisit').count()==int(not right)
         if not right:assert '1개' in p.inner_text('.revisit')
         p.wait_for_function("!el('#album').hasAttribute('aria-busy')")
+        if not right:
+            # Hold coordinates constant across layouts, using the actual
+            # buttons, capture listeners, grading, focus and storage.
+            p.evaluate("""()=>{
+                window.contact=(button,ms)=>{
+                    window.clock=ms;
+                    button.focus();
+                    button.dispatchEvent(new MouseEvent('click',{
+                        bubbles:true,cancelable:true,detail:1,clientX:90,clientY:160
+                    }));
+                };
+                window.stickers=()=>JSON.parse(localStorage.getItem('soyoul.stickers.v1')).length;
+            }""")
+            saved=p.evaluate('store()')
+            previous=p.evaluate('stickers()')
+            p.evaluate("contact(el('.revisit'),4000)")
+            for ms in (4090,4350,4699):
+                assert p.evaluate("""([key,ms])=>{
+                    contact(answer(key),ms);
+                    return count()===0 && el('.mission progress').max===1 &&
+                        el('.advance').hidden && document.activeElement===el('.game h1');
+                }""",[keys[1],ms]),case
+            assert p.evaluate('store()')==saved
+            p.evaluate('key=>contact(answer(key),5049)',keys[1])
+            assert p.is_visible('.advance')
+            p.evaluate("contact(el('.advance'),5399)")
+            p.wait_for_function("!el('#album').hasAttribute('aria-busy')")
+            assert p.evaluate('stickers()')==previous+1
+            assert '이번 복습' in p.text_content('.family-note')
+            assert not p.locator('.revisit').count()
+            for ms in (5500,5750,6099):
+                p.evaluate("ms=>contact(el('.again'),ms)",ms)
+                assert p.evaluate("document.activeElement===el('.activity-result h1')")
+                assert p.evaluate('stickers()')==previous+1
         p.evaluate("el('.more').click()")
         print(url,case,'solution, next question, held Enter and review count passed',flush=True)
 

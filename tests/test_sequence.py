@@ -56,10 +56,17 @@ def check(browser,url):
     p.tap('.resume-game')
     assert cards()==layout and p.is_disabled('.order-pick[data-page="0"]')
     pick(b)
-    pick(c)
+    p.focus(f'.order-pick[data-page="{c}"]')
+    p.keyboard.down('Enter')
+    try:
+        assert p.evaluate("document.activeElement.matches('.play-scenes')")
+        p.keyboard.down('Enter')
+        assert p.is_visible('.play-scenes') and not p.is_visible('.scene-reel')
+    finally:
+        p.keyboard.up('Enter')
     assert cards()==[a,b,c]
     assert p.evaluate('stars.size===1 && !earned.size && !readingPlace')
-    p.tap('.play-scenes')
+    p.keyboard.press('Enter')
     p.wait_for_function("player.src.endsWith('/race-book-0.mp3') && !player.paused")
     assert p.is_visible('.scene-reel.still')
     p.tap('.continuous')

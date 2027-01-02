@@ -24,6 +24,7 @@ def scripts():
         "function updateAlbum(){}",
         "function mergeSavedStickers(){}",
         part('games.js','function shuffled','function utterance'),
+        part('games.js','function bindQuestionAdvance','function findMatch'),
         part('study.js','const rangeOf','// Keep exact IDs'),
         part('app.js','function lineRow','// A pointer'),
         part('app.js','const stickerIds','const storageKey'),

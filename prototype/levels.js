@@ -255,11 +255,11 @@ const missions = {
   build: { targets: [3, 4, 5], label: '만든 문장', result: n => `문장 ${n}개를 완성했어요!` },
 };
 
-function startActivity(item, age, level, reef=false) {
+function startActivity(item, age, level, reef=false, guardTap) {
   if(!reef)opened(item.title,item.subject ? subjectIdea(item, level) : playIdeas[item.id] || talkIdea);
   const mission = missions[item.id];
   const target = mission.targets[level];
-  const run = { item, age, level, reef, mission, target, count: 0, started: false, won: false, fresh: false };
+  const run = { item, age, level, reef, guardTap, mission, target, count: 0, started: false, won: false, fresh: false };
   setScreen(false);
   if (item===voyage) startArcade(run);
   else if (item.id==='boats') playBoats(run);
@@ -358,17 +358,24 @@ function finishActivity(run) {
     <button class="${nextLevel ? 'secondary' : 'primary'} again">${icon('replay')}${run.review?'다른 문제 풀기':'한 번 더'}</button>
     <button class="secondary more">${icon('home')}${filters.mode === 'tale' ? '다른 동화' : filters.mode==='learn'?'다른 배움':'다른 놀이'}</button>
   </section>`);
-  if(run.guardTap)app.querySelector('.activity-result').addEventListener('click',run.guardTap,true);
+  // Keep one contact history from the last answer through the result to
+  // the first question of a replay. A blocked touch can still steal focus.
+  if(run.guardTap){
+    const result=app.querySelector('.activity-result');
+    result.addEventListener('click',e=>{
+      if(run.guardTap(e))result.querySelector('h1').focus({preventScroll:true});
+    },true);
+  }
   if (run.review?.size) app.querySelector('.revisit').onclick = () => {
     const practice = [...run.review];
-    const again = { item, age, level, mission, count: 0, target: practice.length,
+    const again = { item, age, level, mission, guardTap:run.guardTap, count: 0, target: practice.length,
       started: false, won: false, fresh: false };
     if (item.subject) playCourse(again, spreadChoices(practice.map(r=>({...r,choices:shuffled(r.choices)}))));
     else playGame(again,practice);
   };
   if (item.pondPage!==undefined) app.querySelector('.back-pond').onclick=()=>openPond(age);
-  if (nextLevel) app.querySelector('.harder').onclick = () => startActivity(item, age, level + 1);
-  app.querySelector('.again').onclick = () => startActivity(item, age, level);
+  if (nextLevel) app.querySelector('.harder').onclick = () => startActivity(item, age, level + 1, false, run.guardTap);
+  app.querySelector('.again').onclick = () => startActivity(item, age, level, false, run.guardTap);
   if (item.id==='sequence') bindSequenceReplay(run);
   app.querySelector('.more').onclick = () => showHome();
   speak(['say-finish']);

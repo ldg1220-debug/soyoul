@@ -143,6 +143,8 @@ function playSequence(run) {
   reread.onclick = () => readBook(age, story, expanded, () => playSequence(run));
   next.onclick = () => finishActivity(run);
   const watch=app.querySelector('.play-scenes');
+  // Completing the order reflows the pictures and moves focus to playback.
+  bindQuestionAdvance(run,app.querySelector('.sequence-game'),watch);
   watch.onclick=()=>readBook(age,story,expanded,()=>playSequence(run),{scenes:order,read:true});
 
   function complete(){

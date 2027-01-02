@@ -86,8 +86,8 @@ function loadGame(id,run){
   });
 }
 function openJuice(age){loadGame('juice',()=>loadedGames.juice(age));}
-function startActivity(item,age,level,reef){
-  loadGame(['voyage','bounce'].includes(item.id)?'arcade':item.id,()=>beginActivity(item,age,level,reef));
+function startActivity(item,...args){
+  loadGame(['voyage','bounce'].includes(item.id)?'arcade':item.id,()=>beginActivity(item,...args));
 }
 `;
 code.set('main',loader+main.join('\n')+"\nwindow.addEventListener('soyoul-recovery',suspendActivity);\nexport {"+shared.join(',')+'};');
