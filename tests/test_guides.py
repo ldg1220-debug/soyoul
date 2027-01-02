@@ -9,6 +9,38 @@ from playwright.sync_api import sync_playwright
 DEFAULTS = ['앵두반','자두반','사과반','포도반']
 CUSTOM = ['무지개꽃잎반','초록하늘별반','햇살반','WWWWWW']
 
+def concurrent_names(browser, url):
+    with browser.new_context(viewport={'width':320,'height':568},has_touch=True) as context:
+        first,second=context.new_page(),context.new_page()
+        key='soyoul.class-names.v1'
+        first.goto(url)
+        first.evaluate('([key,names])=>localStorage.setItem(key,JSON.stringify(names))',[key,CUSTOM])
+        first.reload()
+        second.goto(url)
+        for page in (first,second):
+            page.tap('main .edit-classes')
+        second.tap('.defaults')
+        second.tap('.save')
+        first.wait_for_function('key=>localStorage.getItem(key)===null',arg=key)
+        first.tap('.save')
+        inputs=first.locator('.name-list input')
+        assert '다른 창' in first.inner_text('.name-status')
+        assert inputs.evaluate_all('els=>els.map(el=>el.value)')==DEFAULTS
+        assert inputs.first.evaluate('el=>el===document.activeElement')
+        assert first.evaluate('key=>localStorage.getItem(key)',key) is None
+        inputs.first.fill('꽃반')
+        second.tap('main .edit-classes')
+        second.locator('.name-list input').last.fill('나무반')
+        second.tap('.save')
+        first.wait_for_function("key=>JSON.parse(localStorage.getItem(key))?.[3]==='나무반'",arg=key)
+        first.tap('.save')
+        expected=['꽃반',*DEFAULTS[1:3],'나무반']
+        assert inputs.evaluate_all('els=>els.map(el=>el.value)')==expected
+        first.tap('.save')
+        first.reload()
+        assert first.locator('.age-tabs [role=tab]').all_inner_texts()==expected
+        print('Reset, concurrent name edits, focus and reload passed')
+
 def run(browser, url):
     p = browser.new_page(viewport={'width':390,'height':844}, has_touch=True, reduced_motion='reduce')
     errors = []
@@ -225,6 +257,7 @@ if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),handler) as server, sync_playwright() as sw:
         Thread(target=server.serve_forever,daemon=True).start()
         browser=sw.chromium.launch(executable_path=which('chromium'))
+        concurrent_names(browser,f'http://127.0.0.1:{server.server_port}/')
         run(browser,f'http://127.0.0.1:{server.server_port}/')
         browser.close()
         server.shutdown()

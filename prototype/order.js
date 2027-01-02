@@ -124,8 +124,14 @@ const questionOrder = (() => {
     return questions;
   }
 
+  // The same control can enable persistence, erase an order or clear a
+  // damaged record. Never infer the user's intent from a newer tab's state.
+  const actionFor=({blocked,invalid,decks})=>blocked?'blocked':invalid?'clear':decks?'erase':'enable';
+  let shown='enable',pressed,lastTap;
   function render(message) {
-    const {blocked,decks,invalid}=read();
+    const state=read();
+    const {blocked,decks,invalid}=state;
+    shown=actionFor(state);
     button.disabled=!!blocked;
     button.textContent=invalid?'저장된 순서 지우기':decks?'끄고 순서 지우기':'순서 기억 켜기';
     status.textContent=message || (blocked?'이 브라우저는 저장을 막고 있어요. 이 창에서만 이어 가요.':
@@ -139,9 +145,31 @@ const questionOrder = (() => {
     render();
   }
 
-  button.onclick=()=>{
-    const {blocked,decks,invalid}=read();
+  button.onpointerdown=()=>{pressed=shown;};
+  button.onpointercancel=()=>{pressed=undefined;};
+  button.onkeydown=e=>{
+    if(e.key!=='Enter' && e.key!==' ')return;
+    if(e.repeat){
+      if(e.key==='Enter')e.preventDefault();
+      return;
+    }
+    pressed=shown;
+  };
+  button.onclick=e=>{
+    const intent=pressed??shown;
+    pressed=undefined;
+    // A second touch can land on the opposite action, even after reflow.
+    // A fresh key press or assistive activation stays immediate.
+    if(e.detail){
+      const burst=lastTap!==undefined && e.timeStamp-lastTap<350;
+      lastTap=e.timeStamp;
+      if(burst)return;
+    }
+    const current=read();
+    const {blocked,decks,invalid}=current;
     if(blocked) return render();
+    if(intent!==shown || intent!==actionFor(current))
+      return render('순서 기억 설정이 바뀌었어요. 버튼을 확인하고 다시 선택해 주세요.');
     try {
       if(decks || invalid){
         localStorage.removeItem(storageKey);

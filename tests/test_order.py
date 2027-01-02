@@ -27,6 +27,31 @@ def settings(page, expected):
     assert box['width'] >= 44 and box['height'] >= 44
 
 
+def consent(browser, url):
+    with browser.new_context(viewport={'width':320,'height':568},has_touch=True) as context:
+        page, other = context.new_page(), context.new_page()
+        for tab in (page,other):
+            tab.goto(url)
+        settings(page, '꺼짐')
+        button = page.locator('#remember-order')
+        button.tap()
+        button.tap()
+        assert saved(page) is not None
+        button.focus()
+        page.keyboard.down('Enter')
+        page.keyboard.down('Enter')
+        page.keyboard.up('Enter')
+        assert saved(page) is None
+        page.keyboard.down('Space')
+        other.evaluate('key=>localStorage.setItem(key,JSON.stringify({enabled:true,decks:[]}))',KEY)
+        page.wait_for_function("document.querySelector('#remember-order').textContent.includes('끄고')")
+        page.keyboard.up('Space')
+        assert saved(page) is not None and '바뀌' in page.inner_text('#order-status')
+        button.press('Enter')
+        assert saved(page) is None
+        print('Touch burst, held Enter and another tab changing consent during Space passed')
+
+
 def run(browser, url):
     context = browser.new_context(viewport={'width':320, 'height':568},has_touch=True)
     errors = []
@@ -234,7 +259,9 @@ def run(browser, url):
     settings(page, '저장하지 못')
     assert '저장하지 못' in page.inner_text('#order-status')
     page.tap('#remember-order')
-    page.tap('#remember-order')
+    assert saved(page) is None
+    # A separate affirmative action, not a second tap in the erase burst.
+    page.locator('#remember-order').press('Enter')
     assert '켜지 못' in page.inner_text('#order-status')
     page.keyboard.press('Escape')
     page.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('denied')}})")
@@ -256,6 +283,7 @@ if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=which('chromium'))
+        consent(browser, f'http://127.0.0.1:{server.server_port}/')
         run(browser, f'http://127.0.0.1:{server.server_port}/')
         browser.close()
         server.shutdown()

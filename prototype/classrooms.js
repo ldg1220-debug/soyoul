@@ -83,13 +83,21 @@ function fillNames(values) {
   statusNames.textContent = '';
 }
 
-function initClassSettings() {
-  let names = originalNames;
+// null means storage could not be read. It is not an empty set of names.
+function readClassNames() {
+  let raw;
+  try { raw=localStorage.getItem(namesKey); }
+  catch { return null; }
   try {
-    const saved = JSON.parse(localStorage.getItem(namesKey));
-    if (Array.isArray(saved) && saved.length===names.length && invalidName(saved)===-1) names=saved;
-  } catch { /* The editor can still change names in memory. */ }
-  applyNames(names);
+    const saved=JSON.parse(raw);
+    if(Array.isArray(saved) && saved.length===originalNames.length && invalidName(saved)===-1)return saved;
+  } catch { /* Ignore malformed labels, as on first use. */ }
+  return originalNames;
+}
+
+let editingNames,temporaryNameBase;
+function initClassSettings() {
+  applyNames(readClassNames() || originalNames);
   const fruits = ['앵두','자두','사과','포도'];
   nameForm.querySelector('.name-list').innerHTML = classrooms.map(({fruit},i)=>`
     <label>${fruitIcon(fruit)}<span>${fruits[i]}</span>
@@ -111,7 +119,11 @@ function initClassSettings() {
 
 function editClassNames() {
   stopAudio();
-  fillNames(classrooms.map(room=>room.name));
+  editingNames=readClassNames();
+  // Keep temporary edits after a quota failure only while the stored
+  // names have not been changed or cleared elsewhere.
+  const useLocal=!editingNames || temporaryNameBase?.every((name,i)=>name===editingNames[i]);
+  fillNames(useLocal ? classrooms.map(room=>room.name) : editingNames);
   classSettings.showModal();
   classSettings.scrollTop = 0;
 }
@@ -128,11 +140,26 @@ function saveClassNames(event) {
     statusNames.textContent = '서로 다른 이름을 한글이나 영문으로 1~6글자씩 적어 주세요.';
     return;
   }
-  let saved = true;
-  try {
+  const latest=readClassNames();
+  if(latest && latest.some((name,i)=>name!==editingNames?.[i])){
+    // Keep edits to unaffected rooms, but never silently restore deleted
+    // nicknames. Revalidate all four together on the next submission.
+    const changed=latest.findIndex((name,i)=>name!==editingNames?.[i]);
+    fillNames(latest.map((name,i)=>name===editingNames?.[i]?next[i]:name));
+    statusNames.textContent=editingNames
+      ? '다른 창에서 바꾼 반 이름을 불러왔어요. 확인한 뒤 다시 저장해 주세요.'
+      : '저장된 반 이름을 다시 읽었어요. 확인한 뒤 다시 저장해 주세요.';
+    editingNames=latest;
+    fields[changed].focus();
+    return;
+  }
+  let saved=false;
+  if(latest)try {
     if (next.every((name,i)=>name===originalNames[i])) localStorage.removeItem(namesKey);
     else localStorage.setItem(namesKey, JSON.stringify(next));
-  } catch { saved = false; }
+    saved=true;
+  } catch { /* Apply to this tab only. */ }
+  temporaryNameBase=saved?null:latest;
   applyNames(next);
   classSettings.close();
   if (!home.hidden) {
