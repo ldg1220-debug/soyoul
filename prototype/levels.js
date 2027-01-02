@@ -29,7 +29,7 @@ mergeSavedStars();
 // Track only new, unsaved draws in this tab. A retry is never a new draw.
 const pendingStickerIds=new Set();
 const pendingStarIds=new Set();
-function saveAwards(key,awards){
+function saveAwards(key,awards,minimum=0){
   try {
     const raw=localStorage.getItem(key);
     // A failed read must never overwrite an inaccessible album. Only
@@ -45,6 +45,9 @@ function saveAwards(key,awards){
       ? activities.flatMap(item=>levelNames.map((_,i)=>starId(item,i)))
       : stickerIds;
     const prior=valid.filter(id=>stored.includes(id));
+    // Another writer has confirmed more awards than this tab can read.
+    // Leave the draw pending, including its original collision check.
+    if(prior.length<minimum)return null;
     const merged=new Set([...awards,...prior]);
     if(key===storageKey){
       // Another tab may have saved the same picture while writes were blocked.
@@ -185,21 +188,82 @@ function withAwardTransaction(write){
   });
 }
 
-async function withAwardLock(write){
+// A queued tab can see a stale localStorage snapshot even after the grant.
+// Exchange only successful counts, never IDs, answers or the album itself.
+// Keep an unmet minimum through manual retries, but never persist it.
+const awardMinimum=new Map();
+window.addEventListener('storage',event=>{
+  if(!event.isTrusted || event.newValue!==null || event.storageArea!==localStorage)return;
+  if(event.key===null)awardMinimum.clear();
+  else awardMinimum.delete(event.key);
+});
+
+function watchAwardCounts(){
   try {
-    if(!navigator.locks?.request){
-      await withAwardTransaction(write);
-      return;
+    const channel=new BroadcastChannel('soyoul.awards.counts.v1');
+    channel.onmessage=({data})=>{
+      const {key,count}=data??{};
+      if(!awardWrites.has(key))return;
+      const limit=key===levelKey?activities.length*levelNames.length:stickerIds.length;
+      if(Number.isInteger(count) && count>0 && count<=limit)
+        awardMinimum.set(key,Math.max(count,awardMinimum.get(key)??0));
+    };
+    return channel;
+  } catch { return null; } // Blocking messages must not block local saves.
+}
+
+function commitAwards(channel){
+  let stale=false;
+  let saved=false;
+  for(const key of awardWrites){
+    const awards=key===levelKey?stars:earned;
+    const result=saveAwards(key,awards,awardMinimum.get(key));
+    if(result===null){
+      stale=true;
+      continue;
     }
-    const options=typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(4000)}:{};
-    await navigator.locks.request('soyoul.awards.v1',options,()=>{
-      if(write())return waitForAwardHandoff();
-    });
+    awardWrites.delete(key);
+    if(key===levelKey)temporaryStars=!result;
+    else temporaryStickers=!result;
+    if(!result)continue;
+    saved=true;
+    awardMinimum.delete(key);
+    try { channel?.postMessage({key,count:awards.size}); }
+    catch { /* The local write already succeeded. */ }
+  }
+  return {saved,stale};
+}
+
+async function withAwardLock(){
+  const channel=watchAwardCounts();
+  try {
+    for(let attempt=0;;attempt++){
+      let result;
+      const commit=()=>{
+        result=commitAwards(channel);
+        return result.saved;
+      };
+      if(!navigator.locks?.request){
+        await withAwardTransaction(commit);
+      }else{
+        const options=typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(4000)}:{};
+        await navigator.locks.request('soyoul.awards.v1',options,()=>{
+          if(commit())return waitForAwardHandoff();
+        });
+      }
+      if(!result.stale || !awardWrites.size)return;
+      // Release the lock before retrying, and never repeat a successful key.
+      if(attempt===4)throw new Error('Previous awards not visible');
+      await new Promise(resolve=>setTimeout(resolve,25*2**attempt));
+      if(!awardWrites.size)return;
+    }
   } catch {
     // A rejected or timed-out lock must not bypass the other tab's write.
     if(awardWrites.has(levelKey))temporaryStars=true;
     if(awardWrites.has(storageKey))temporaryStickers=true;
     awardWrites.clear();
+  } finally {
+    channel?.close();
   }
 }
 
@@ -217,14 +281,7 @@ function flushAwards(){
       reward.before(status);
     }
   },250);
-  awardTask=withAwardLock(()=>{
-    const saveStars=awardWrites.has(levelKey);
-    const saveStickers=awardWrites.has(storageKey);
-    if(saveStars)temporaryStars=!saveAwards(levelKey,stars);
-    if(saveStickers)temporaryStickers=!saveAwards(storageKey,earned);
-    awardWrites.clear();
-    return (saveStars && !temporaryStars) || (saveStickers && !temporaryStickers);
-  }).then(()=>{
+  awardTask=withAwardLock().then(()=>{
     clearTimeout(slow);
     app.querySelector('.award-saving')?.remove();
     awardTask=null;
