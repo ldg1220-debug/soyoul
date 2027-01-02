@@ -29,22 +29,26 @@ mergeSavedStars();
 // Track only new, unsaved draws in this tab. A retry is never a new draw.
 const pendingStickerIds=new Set();
 const pendingStarIds=new Set();
+function validAwardIds(key){
+  return key===levelKey
+    ? activities.flatMap(item=>levelNames.map((_,i)=>starId(item,i)))
+    : stickerIds;
+}
+
+function parseStoredAwards(key,raw){
+  if(raw===null)return [];
+  let parsed;
+  try { parsed=JSON.parse(raw); }
+  catch { return []; }
+  return Array.isArray(parsed)?validAwardIds(key).filter(id=>parsed.includes(id)):[];
+}
+
 function saveAwards(key,awards,minimum=0){
   try {
     const raw=localStorage.getItem(key);
     // A failed read must never overwrite an inaccessible album. Only
     // rebuild a successfully read but malformed value from this session.
-    let stored=[];
-    if(raw!==null){
-      try {
-        const parsed=JSON.parse(raw);
-        if(Array.isArray(parsed))stored=parsed;
-      } catch { /* invalid JSON has no usable prior awards */ }
-    }
-    const valid=key===levelKey
-      ? activities.flatMap(item=>levelNames.map((_,i)=>starId(item,i)))
-      : stickerIds;
-    const prior=valid.filter(id=>stored.includes(id));
+    const prior=parseStoredAwards(key,raw);
     // Another writer has confirmed more awards than this tab can read.
     // Leave the draw pending, including its original collision check.
     if(prior.length<minimum)return null;
@@ -68,12 +72,20 @@ let awardTask=null;
 // answers or classroom settings. A cached page keeps its own in-memory queue.
 const reloadAwardsKey='soyoul.pending-awards.v1';
 window.addEventListener('pagehide',event=>{
-  if(!event.isTrusted || event.persisted || !awardWrites.size)return;
-  const levels=awardWrites.has(levelKey)?[...pendingStarIds]:[];
-  const pictures=awardWrites.has(storageKey)?[...pendingStickerIds]:[];
+  if(!event.isTrusted || event.persisted)return;
+  // Failed writes leave the active queue but keep their pending IDs until
+  // a successful write. Never replay the successful half of a partial save.
+  const levels=[...pendingStarIds];
+  const pictures=[...pendingStickerIds];
   if(!levels.length && !pictures.length)return;
   try {
-    sessionStorage.setItem(reloadAwardsKey,JSON.stringify({levels,pictures}));
+    const handoff={levels,pictures};
+    const minimum=[
+      levels.length ? awardMinimum.get(levelKey)??0 : 0,
+      pictures.length ? awardMinimum.get(storageKey)??0 : 0
+    ];
+    if(minimum.some(Boolean))handoff.minimum=minimum;
+    sessionStorage.setItem(reloadAwardsKey,JSON.stringify(handoff));
     // The next document owns these draws, even if the lock is released now.
     awardWrites.clear();
   } catch { /* Tab storage can also be unavailable. */ }
@@ -87,10 +99,15 @@ function resumeAwardWrites(){
     // not replay an earlier draw, including when another tab has saved it.
     sessionStorage.removeItem(reloadAwardsKey);
     if(performance.getEntriesByType('navigation')[0]?.type!=='reload')return;
-    const {levels,pictures}=JSON.parse(raw);
-    const valid=activities.flatMap(item=>levelNames.map((_,i)=>starId(item,i)));
+    const {levels,pictures,minimum=[0,0]}=JSON.parse(raw);
+    const valid=validAwardIds(levelKey);
     if(!Array.isArray(levels) || levels.length>valid.length || !levels.every(id=>valid.includes(id)) ||
        !Array.isArray(pictures) || pictures.length>stickerIds.length || !pictures.every(id=>stickerIds.includes(id)))return;
+    if(!Array.isArray(minimum) || minimum.length!==2 ||
+       !minimum.every(n=>Number.isInteger(n) && n>=0) ||
+       minimum[0]>(levels.length?valid.length:0) || minimum[1]>(pictures.length?stickerIds.length:0))return;
+    if(minimum[0])awardMinimum.set(levelKey,minimum[0]);
+    if(minimum[1])awardMinimum.set(storageKey,minimum[1]);
     for(const id of levels){
       stars.add(id);
       pendingStarIds.add(id);
@@ -182,12 +199,29 @@ function withAwardTransaction(write){
 
 // A queued tab can see a stale localStorage snapshot even after the grant.
 // Exchange only successful counts, never IDs, answers or the album itself.
-// Keep an unmet minimum through manual retries, but never persist it.
+// Only a pending reload can carry an unmet minimum to the next document.
 const awardMinimum=new Map();
+function hasPendingAward(key){
+  return awardWrites.has(key) || (key===levelKey && pendingStarIds.size>0) ||
+    (key===storageKey && pendingStickerIds.size>0);
+}
+function noteAwardCount(key,count){
+  if(!hasPendingAward(key))return;
+  const limit=key===levelKey?activities.length*levelNames.length:stickerIds.length;
+  if(Number.isInteger(count) && count>0 && count<=limit)
+    awardMinimum.set(key,Math.max(count,awardMinimum.get(key)??0));
+}
 window.addEventListener('storage',event=>{
-  if(!event.isTrusted || event.newValue!==null || event.storageArea!==localStorage)return;
-  if(event.key===null)awardMinimum.clear();
-  else awardMinimum.delete(event.key);
+  if(!event.isTrusted)return;
+  try { if(event.storageArea!==localStorage)return; }
+  catch { return; }
+  if(event.newValue===null){
+    if(event.key===null)awardMinimum.clear();
+    else awardMinimum.delete(event.key);
+  } else if(hasPendingAward(event.key)){
+    // Storage events can arrive even when BroadcastChannel is unavailable.
+    noteAwardCount(event.key,parseStoredAwards(event.key,event.newValue).length);
+  }
 });
 
 function watchAwardCounts(){
@@ -195,10 +229,7 @@ function watchAwardCounts(){
     const channel=new BroadcastChannel('soyoul.awards.counts.v1');
     channel.onmessage=({data})=>{
       const {key,count}=data??{};
-      if(!awardWrites.has(key))return;
-      const limit=key===levelKey?activities.length*levelNames.length:stickerIds.length;
-      if(Number.isInteger(count) && count>0 && count<=limit)
-        awardMinimum.set(key,Math.max(count,awardMinimum.get(key)??0));
+      noteAwardCount(key,count);
     };
     return channel;
   } catch { return null; } // Blocking messages must not block local saves.

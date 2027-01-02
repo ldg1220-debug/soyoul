@@ -129,6 +129,12 @@ def partial_failure(browser,url):
             holder.evaluate('releaseAwards()')
         settled(page)
         assert saved(page)==[['bubbles-2'],None]
+        # Reload again after a completed failure, not just during lock wait.
+        # The successful star must not be requested again.
+        page.reload()
+        settled(page)
+        assert page.evaluate('writes')==['soyoul.stickers.v1']
+        assert saved(page)==[['bubbles-2'],None]
         assert '저장 필요' in page.get_attribute('#album','aria-label')
         page.tap('#album')
         note=page.locator('.award-note')
@@ -146,6 +152,47 @@ def partial_failure(browser,url):
         settled(page)
         assert saved(page)==[['bubbles-2'],[0]] and page.evaluate('writes')==[]
     print('partial failure after reload, repeated retry and no second star write passed',flush=True)
+
+
+def stale_reload(browser,url):
+    # Use real storage notifications without BroadcastChannel. Delay only the
+    # second document's reads, so the holder can detect any stale overwrite.
+    with browser.new_context(has_touch=True,reduced_motion='reduce') as context:
+        context.add_init_script("Object.defineProperty(window,'BroadcastChannel',{value:undefined})")
+        holder=context.new_page()
+        holder.goto(url)
+        page=context.new_page()
+        prepare(page,url,0)
+        page.add_init_script("""{
+            const get=Storage.prototype.getItem;
+            window.lag=true;
+            Storage.prototype.getItem=function(key){
+                if(lag && this===localStorage && ['soyoul.stars.v1','soyoul.stickers.v1'].includes(key))return null;
+                return get.call(this,key);
+            };
+        }""")
+        hold(holder)
+        try:
+            page.evaluate('finishWith(.99)')
+            holder.evaluate("""()=>{
+                localStorage.setItem('soyoul.stars.v1','["bubbles-1"]');
+                localStorage.setItem('soyoul.stickers.v1','[0]');
+            }""")
+            page.wait_for_function("awardMinimum.get(levelKey)===1 && awardMinimum.get(storageKey)===1")
+            page.reload()
+        finally:
+            holder.evaluate('releaseAwards()')
+        settled(page)
+        assert saved(holder)==[['bubbles-1'],[0]]
+        assert '저장 필요' in page.get_attribute('#album','aria-label')
+        page.evaluate('lag=false')
+        page.tap('#album')
+        page.tap('.retry-awards')
+        settled(page)
+        stars,stickers=saved(page)
+        assert sorted(stars)==['bubbles-0','bubbles-1'] and stickers==[0,1]
+        assert page.evaluate('sessionStorage.length')==0
+    print('reload retained peer counts until both records became visible',flush=True)
 
 
 def isolation(browser,url):
@@ -188,5 +235,6 @@ if __name__=='__main__':
                 reload_waiting(browser,url,timeout=True,fallback=True)
                 collision(browser,url)
                 partial_failure(browser,url)
+                stale_reload(browser,url)
                 isolation(browser,url)
         browser.close()
