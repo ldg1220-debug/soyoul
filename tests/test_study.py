@@ -137,6 +137,7 @@ def run(browser, url):
         click('.more');
       }
     }""")
+    page.wait_for_function('!awardTask')
     assert page.evaluate("Object.keys(localStorage).sort().join() === [levelKey,storageKey].sort().join()")
     print("Counter taps, optional review, activity summaries and storage boundaries passed")
     page.tap('#sound')

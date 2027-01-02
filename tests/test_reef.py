@@ -251,7 +251,7 @@ def check(browser,url,target):
             p.tap('#rest-panel [value=resume]')
         p.tap('#sound')
         assert p.get_attribute('#sound','aria-pressed')=='false'
-        if age==2 and not sample:
+        if not sample:
             p.tap('#rest')
             assert '처음부터' in p.inner_text('#rest-panel p')
             p.tap('#rest-panel [value=resume]')

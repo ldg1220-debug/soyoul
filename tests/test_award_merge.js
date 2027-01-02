@@ -1,7 +1,7 @@
 const fs=require('node:fs'), assert=require('node:assert/strict');
 const src=fs.readFileSync('prototype/levels.js','utf8');
 // Use the real merge code with a fresh, isolated store per case.
-const init=Function('localStorage','levelKey','storageKey','stickerIds',
+const init=Function('localStorage','levelKey','storageKey','stickerIds','activities','levelNames','starId',
   src.slice(src.indexOf('const pendingStickerIds'),src.indexOf('const awardWrites'))+';return {saveAwards,pendingStickerIds};');
 const ids=Array.from({length:12},(_,i)=>i);
 // Two draw orders cover both maximum and minimum overlap. A full album
@@ -33,3 +33,19 @@ for(const order of [ids.slice(initial),ids.slice(initial).reverse()]){
   n++;
 }
 console.log(n,'recovery cases passed');
+
+for(const raw of ['{broken','null','{}','42','"bad"']){
+  for(const [key,id] of [['stars','cake-0'],['stickers',3]]){
+    let value=raw, unreadable=true;
+    const store={getItem(){if(unreadable)throw Error('blocked');return value;},
+      setItem(k,v){assert.equal(k,key);value=v;}};
+    const {saveAwards}=init(store,'stars','stickers',ids,[{id:'cake'}],['easy'],(item,i)=>item.id+'-'+i);
+    const earned=new Set([id]);
+    assert.equal(saveAwards(key,earned),false);
+    assert.equal(value,raw);
+    unreadable=false;
+    assert.equal(saveAwards(key,earned),true);
+    assert.deepEqual(JSON.parse(value),[id]);
+  }
+}
+console.log('Damaged records recovered and blocked reads preserved for stars and stickers');

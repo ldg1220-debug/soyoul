@@ -143,8 +143,7 @@ function restControls() {
     button.setAttribute('aria-pressed',value);
   }
   restContinue.hidden=!soundOn || !interruptedSpeech;
-  const route=app.querySelector('.reef-room:not([hidden]) .reef-2');
-  if(route){
+  if(app.querySelector('.reef-room:not([hidden])')){
     restNote.textContent=restContinue.hidden?
       '돌아가면 이어서 해요. 마치면 다음엔 처음부터 해요.':
       '돌아가면 소리는 멈춰요. 마치면 다음엔 처음부터 해요.';

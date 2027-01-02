@@ -32,8 +32,15 @@ const pendingStarIds=new Set();
 function saveAwards(key,awards){
   try {
     const raw=localStorage.getItem(key);
-    const stored=raw===null?[]:JSON.parse(raw);
-    if(!Array.isArray(stored))return false;
+    // A failed read must never overwrite an inaccessible album. Only
+    // rebuild a successfully read but malformed value from this session.
+    let stored=[];
+    if(raw!==null){
+      try {
+        const parsed=JSON.parse(raw);
+        if(Array.isArray(parsed))stored=parsed;
+      } catch { /* invalid JSON has no usable prior awards */ }
+    }
     const valid=key===levelKey
       ? activities.flatMap(item=>levelNames.map((_,i)=>starId(item,i)))
       : stickerIds;
