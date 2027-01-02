@@ -348,7 +348,7 @@ function readBook(age, story = book, expanded = !!pictureBooks[story.id], resume
     speak([narration.dataset.line],null,true);
     animate();
   };
-  if(chapterButton)chapterButton.onclick = () => showChapters(story,expanded,pages,index,i=>display(i));
+  if(chapterButton)chapterButton.onclick = () => showChapters(story,expanded,pages,index,i=>display(i),chapterButton);
   back.onclick = () => display(index - 1);
   forward.onclick = () => {
     if (index + 1 < pages.length) return display(index + 1);

@@ -36,7 +36,7 @@ function readingLink(age,mode) {
 
 // A separate modal keeps the book, the pause point and any game that led to
 // it in place. Its help clip uses the secondary player, like a message card.
-function showChapters(story,expanded,pages,index,onPick) {
+function showChapters(story,expanded,pages,index,onPick,trigger) {
   pauseReader();
   stopAudio();
   const panel=document.createElement('dialog');
@@ -58,6 +58,7 @@ function showChapters(story,expanded,pages,index,onPick) {
     panel.close();
     panel.remove();
     syncReaderEffects();
+    restoreControl(trigger);
   }
   panel.oncancel=e=>{e.preventDefault();close();};
   panel.querySelector('.close-chapters').onclick=close;
