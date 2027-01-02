@@ -69,21 +69,7 @@ function gameBoard(run, line, prompt) {
     if (pick && !(e.detail && pick.dataset.skipDrop)) run.started = true;
   }, true);
   const next = app.querySelector('.advance');
-  // Reuse the guard across questions. Only a solved board or a replaced
-  // screen needs protection. Adjacent answers and retries stay available.
-  run.guardTap ??= replacementTapGuard(previous=>
-    !previous.isConnected || (previous.disabled && previous.closest('.game')?.querySelector('.advance:not([hidden])')));
-  const screen=area.closest('.game');
-  screen.addEventListener('click',e=>{
-    if(run.guardTap(e)){
-      // Touch can move focus before the click reaches this listener.
-      (next.hidden?screen.querySelector('h1'):next).focus({preventScroll:true});
-    }
-  },true);
-  // Grading moves focus here while Enter can still be held on the answer.
-  next.onkeydown=e=>{
-    if(e.key==='Enter' && e.repeat)e.preventDefault();
-  };
+  bindQuestionAdvance(run,area.closest('.game'),next);
   const status = app.querySelector('.result [role=status]');
   const board = {area, next, feedback, status};
   function feedback(success, voice = 'correct', sample) {
@@ -100,6 +86,24 @@ function gameBoard(run, line, prompt) {
     speak(sample ? [sample, audio].flat() : [audio]);
   }
   return board;
+}
+
+function bindQuestionAdvance(run,screen,next) {
+  // Reuse the guard across questions. Only a solved board or a replaced
+  // screen needs protection. Adjacent answers and retries stay available.
+  run.guardTap ??= replacementTapGuard(previous=>
+    !previous.isConnected || (previous.disabled &&
+      previous.closest('.game,.table-practice')?.querySelector('.advance:not([hidden]),.drill-next:not([hidden])')));
+  screen.addEventListener('click',e=>{
+    if(run.guardTap(e)){
+      // Touch can move focus before the click reaches this listener.
+      (next.hidden?screen.querySelector('h1'):next).focus({preventScroll:true});
+    }
+  },true);
+  // Grading moves focus here while Enter can still be held on the answer.
+  next.onkeydown=e=>{
+    if(e.key==='Enter' && e.repeat)e.preventDefault();
+  };
 }
 
 function findMatch(type, answer, choices, { area, next, feedback }) {

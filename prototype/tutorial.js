@@ -35,7 +35,7 @@ function openTutorial(kind, details) {
   const {age} = filters;
   const little = age==='little';
   let start;
-  const source=kind==='cover'?details.button.parentElement.querySelector('.rehearse'):null;
+  const source=kind==='cover'?details.button.parentElement.querySelector('.rehearse'):app.querySelector('.try-how');
   function leave() {
     stopAudio();
     board.querySelector('.reef-demo')?.dispatchEvent(new Event('interrupt'));
@@ -45,7 +45,7 @@ function openTutorial(kind, details) {
     board.replaceChildren();
     actions.replaceChildren();
     syncReaderEffects();
-    source?.focus({preventScroll:true});
+    restoreControl(source);
   }
   tutorial.oncancel = event=>{ event.preventDefault(); leave(); };
   tutorial.querySelector('.close-how').onclick = leave;

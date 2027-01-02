@@ -86,8 +86,8 @@ function writingReturn(trigger) {
     render.session?.abort();
     stopAudio();
     app.replaceChildren(...saved);
-    trigger.focus({preventScroll:true});
     window.scrollTo(0,top);
+    restoreControl(trigger);
   };
 }
 const writingLines=Object.fromEntries(practiceSyllables.map((c,i)=>['write-'+i,c+'.']));

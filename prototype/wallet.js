@@ -65,7 +65,7 @@ function openWallet(trigger,initial,problem){
     stopAudio();
     panel.close();
     panel.remove();
-    trigger.focus({preventScroll:true});
+    restoreControl(trigger);
   };
   panel.oncancel=e=>{e.preventDefault();close();};
   document.body.append(panel);

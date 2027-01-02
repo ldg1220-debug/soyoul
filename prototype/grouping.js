@@ -49,7 +49,7 @@ function tableExample(age,a){
     <figcaption>${a}개씩 세 줄 · ${a} × 3 = ${a*3} ${listen('fact-'+a+'-3',a+'단 예시')}</figcaption>
   </figure>`;
 }
-function tablePractice(age,table,mode) {
+function tablePractice(age,table,mode,guardTap) {
   const {a}=table;
   const methods={product:'곱셈',blank:'빈칸 찾기',divide:'나눗셈'};
   const back=()=>{
@@ -73,7 +73,7 @@ function tablePractice(age,table,mode) {
     return;
   }
   const rows=tableRound(a,mode);
-  const run={age,item:{id:age===0?'train':'times'},count:0,target:rows.length};
+  const run={age,item:{id:age===0?'train':'times'},count:0,target:rows.length,guardTap};
   function show(){
     const q=rows[run.count],ask='bundle-'+mode;
     const audio=[ask,...q.audio];
@@ -92,6 +92,7 @@ function tablePractice(age,table,mode) {
       <button class="pill drill-method" hidden>다른 방법</button></section>`);
     const select=s=>app.querySelector(s);
     const area=select('.board'),result=select('.drill-result'),next=select('.drill-next');
+    bindQuestionAdvance(run,select('.table-practice'),next);
     mountRide(run,area);
     select('.back-table').onclick=back;
     const help=select('.show-bundles');
@@ -124,7 +125,7 @@ function tablePractice(age,table,mode) {
         select('.drill-method').onclick=()=>tablePractice(age,table);
       }
       next.onclick=()=>{
-        if(last)return tablePractice(age,table,mode);
+        if(last)return tablePractice(age,table,mode,run.guardTap);
         run.count++;
         show();
       };
@@ -219,7 +220,7 @@ function openGroups(trigger,{age,width,lines,divide,remainder=0,expression}) {
     stopAudio();
     panel.close();
     panel.remove();
-    trigger.focus({preventScroll:true});
+    restoreControl(trigger);
   }
   panel.oncancel=e=>{e.preventDefault();close();};
   el('.group-close').onclick=close;

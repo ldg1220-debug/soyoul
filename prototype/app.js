@@ -403,6 +403,18 @@ function listen(line, text) {
     aria-label="${text} 듣기">${icon('sound')}</button>`;
 }
 
+// The old scroll position may leave a restored button outside the viewport
+// after rotation. A dialog can already have focused it without scrolling.
+function restoreControl(button) {
+  if(!button?.isConnected)return;
+  button.focus({preventScroll:true});
+  const r=button.getBoundingClientRect();
+  if(r.top<0 || r.left<0 || r.bottom>innerHeight || r.right>innerWidth ||
+     !button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))){
+    button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  }
+}
+
 function picture(story) {
   if (story.id === 'wait') return talkPicture(story,-1);
   if (story.id === 'sequence') {

@@ -129,7 +129,7 @@ function openFreight(trigger,row,level,session) {
     stopAudio();
     panel.close();
     panel.remove();
-    trigger.focus({preventScroll:true});
+    restoreControl(trigger);
   }
   panel.oncancel=e=>{e.preventDefault();close();};
   get('.freight-close').onclick=close;
