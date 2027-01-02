@@ -4,7 +4,7 @@
 
 ## 바로 이어갈 일
 
-- `bb928f8`에서 U1 저장 지연을 완화하고 U3·U4 검사를 수정했다. U1은 미완료다. DEVELOPMENT_PLAN.md 끝의 두 모의 실패 경계와 Claude `f2ef7c3`의 `tests/diagnose_award_visibility.py`를 대조한다. 실제 Chromium에서 두 잠금 방식 각각 60회, 부분 쓰기 실패·재시도·대기 중 새로고침·페이지 이탈, `test_pictures.py`와 `test_order.py`를 우선 확인한다. 고정 시간을 늘리기보다 이전 쓰기를 다음 탭이 확인할 수 있는 방법과 개인정보·삭제 영향을 검토한다.
+- `e3c27c6`에서 U1 두 지연 조건을 모의 재검증했다. 다른 탭의 저장 개수 알림을 받은 경우에 한해 누락을 방지한다. 1월 2일 독립 검토와 일일 자동 검사는 끝났다. 실제 Chromium에서 Claude `f2ef7c3`의 `tests/diagnose_award_visibility.py`로 두 잠금 방식 각 60회, 알림 지연·미지원, 부분 실패 후 새로고침과 페이지 이탈을 확인한다. Node 작업자 60회와 구분한다. 브라우저 미지원 시 교과·친구 대화·동화의 진행과 저장 결함을 별도로 재현해 개선한다. U3·U4의 `test_pictures.py`·`test_order.py`도 남았다.
 - Claude 5차와 6차 회신을 읽었다. 5차 승인은 `234b6c2`에 한정한다. 6차에서 순서 놀이 원본과 교과 연속 입력 원본·일반 웹을 확인했다. 새 변경의 경량 웹·두 단일판 브라우저 검증은 남아 있다. 병합·배포하지 않는다.
 
 - `c9ebc20`에서 순서 놀이 마지막 그림의 Enter 반복과 결과·복습 첫 답 연속 입력을 수정했다. 웹 빌드의 재시작 인수 누락도 수정했다. 다음에는 Chromium에서 `tests/test_sequence.py`, `tests/test_course_contacts.py`, 순서 체험판과 `npm run check:play`를 확인한다. 1월 2일 GitHub 일일 두 검사도 `234b6c2`에서 성공했다. 당일 독립 모의 검토와 중복하지 않는다.
