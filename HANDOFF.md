@@ -4,6 +4,8 @@
 
 ## 바로 이어갈 일
 
+- `9581c47` DATA-03 · U1. 저장 실패 후 새로고침 때 미저장 보상만 복구하고 다른 탭에서 확인한 저장 개수를 유지한다. 별 87종 재시도는 모의 검사 완료. 다음은 Chromium에서 tests/test_award_reload.py와 tests/test_album_rule.py 재검사, 개수가 같은 다른 목록과 두 알림 모두 늦는 경우의 재현, BLOOD-02 별 계산 이식 전 비교다. 1월 2일 독립 검토와 일일 검사는 완료됐다.
+
 - `7fc2305` BLOOD-01 스티커 계산만 이식했다. Windows Blood 0.0.30에서 빌드했고 Chromium으로 다섯 형태의 저장 실패·재시도·새로고침을 확인했다. 앞선 472f456 교과·75164ef 동화 브라우저 미확인 항목 중 test_study.py, test_story_lessons.py, test_islands.py는 원본 통과. 다음에는 U1과 별 병합의 유효 ID·손상 기록·재시도 비교를 독립적으로 준비한다. 원래 스티커 규칙은 tests/fixtures에 유지한다. 실기기와 Claude의 새 승인 미확인.
 
 - `472f456` LEVEL-01 · REPLAY-02. 첫 힌트·복습 진입 후 난이도를 바꿀 때 확인하고, 도전 단계의 문장 보기로 도움받은 문항도 복습에 포함한다. Chromium이 있으면 tests/test_study.py와 tests/test_story_lessons.py에서 변경 취소·실제 폼 제출·선택 복습을 확인한다. 다음 독립 과제는 네 반 친구 대화의 중단·선택 변경 또는 앵두반 놀이에서 쉬기 뒤 잘못된 진행이 생기는지 재현하는 일이다. 1월 2일 독립 검토와 일일 자동 검사는 완료됐다.
