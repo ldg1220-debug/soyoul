@@ -31,19 +31,9 @@ function openMessages(source) {
   const initial=filters.age==='little'?4:[6,8,12][filters.age];
   let limit=initial;
   const protect=replacementTapGuard();
-  function revealFocus() {
-    const active=document.activeElement;
-    if(!content.contains(active))return;
-    // The grid changes column count on rotation. Scroll only inside the sheet,
-    // leaving room for its sticky heading and preserving the underlying task.
-    const top=panel.querySelector('.guide-head').getBoundingClientRect().bottom;
-    const bottom=panel.getBoundingClientRect().top+panel.clientTop+panel.clientHeight;
-    const r=active.getBoundingClientRect();
-    if(r.top<top || r.height>bottom-top)panel.scrollTop+=r.top-top;
-    else if(r.bottom>bottom)panel.scrollTop+=r.bottom-bottom;
-  }
+  const release=trackSheetFocus(panel,content);
   function leave() {
-    window.removeEventListener('resize',revealFocus);
+    release();
     stopAudio();
     panel.oncancel=null;
     panel.querySelector('.close-express').onclick=null;
@@ -122,5 +112,4 @@ function openMessages(source) {
   content.addEventListener('click',protect,true);
   grid();
   panel.showModal();
-  window.addEventListener('resize',revealFocus);
 }

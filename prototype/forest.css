@@ -134,9 +134,9 @@
 
 /* A stable place for leaving or choosing a story, even during a reply. */
 .forest-layout {grid-template-areas:"menu lines" "stage lines";gap:10px 22px;align-items:center;}
-.forest-menu {grid-area:menu;display:flex;gap:8px;align-items:center;}
+.forest-menu {grid-area:menu;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;}
 .forest-menu .pill {font-size:1.13rem;min-height:48px;padding:4px 11px;gap:6px;}
-.forest-menu .forest-switch {flex:1;color:#fff;background:#096b61;border-color:#07594d;}
+.forest-menu .forest-switch {flex:1 0 4em;color:#fff;background:#096b61;border-color:#07594d;}
 .forest-switch .icon {color:inherit;}
 .forest-switch .icon:last-child {transform:rotate(90deg);}
 .stage-set {grid-area:stage;}

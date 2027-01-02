@@ -58,9 +58,11 @@
 }
 @media(min-width:540px) and (max-height:600px),(min-width:920px) and (orientation:landscape){
   .read-along {width:min(96vw,1024px);}
-  .along-view {flex-direction:row;align-items:center;overflow:hidden;gap:10px;}
-  .along-copy {overflow:auto;max-height:100%;padding-block:7px;scroll-padding:8px;overscroll-behavior:contain;}
-  .along-scene {width:min(37%,96svh);overflow:auto;max-height:100%;}
+  .along-view {flex-direction:row;align-items:stretch;overflow:hidden;gap:10px;}
+  /* Stretch both scroll areas to the available height. Centering an oversized
+     column puts its first lines above the reachable scroll range. */
+  .along-copy {overflow:auto;min-height:0;align-content:safe center;padding-block:7px;scroll-padding:8px;overscroll-behavior:contain;}
+  .along-scene {width:min(37%,96svh);overflow:auto;min-height:0;align-content:safe center;}
   .along-scene .picture {width:100%;}
   .along-lines button {font-size:clamp(1.26rem,2.5vw,1.75rem);min-height:54px;}
 }

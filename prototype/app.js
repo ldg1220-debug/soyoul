@@ -415,6 +415,22 @@ function restoreControl(button) {
   }
 }
 
+function trackSheetFocus(panel,content) {
+  function revealFocus() {
+    const active=document.activeElement;
+    if(!content.contains(active))return;
+    // The grid changes column count on rotation. Scroll only inside the sheet,
+    // leaving room for its sticky heading and preserving the underlying task.
+    const top=panel.querySelector('.guide-head').getBoundingClientRect().bottom;
+    const bottom=panel.getBoundingClientRect().top+panel.clientTop+panel.clientHeight;
+    const r=active.getBoundingClientRect();
+    if(r.top<top || r.height>bottom-top)panel.scrollTop+=r.top-top;
+    else if(r.bottom>bottom)panel.scrollTop+=r.bottom-bottom;
+  }
+  window.addEventListener('resize',revealFocus);
+  return ()=>window.removeEventListener('resize',revealFocus);
+}
+
 function picture(story) {
   if (story.id === 'wait') return talkPicture(story,-1);
   if (story.id === 'sequence') {

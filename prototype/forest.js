@@ -9,14 +9,15 @@ function forestEntry(age) {
       숲속 친구 극장<b>${stories[current].title}</b></span>${icon('next')}</button>`;
 }
 
-function visitForest(age,index) {
+// Keep the same tap guard across the shelf and the scene underneath it.
+// Another tap on a disappearing cover must not pick a reply in the new story.
+function visitForest(age,index,guardTap=replacementTapGuard()) {
   const scenes=forestStories[age];
   const story=scenes[index];
   const nextIndex=(index+1)%scenes.length;
   nextForestScene.set(age,nextIndex);
   setScreen(false);
   opened(story.title,story.idea);
-  const guardTap=replacementTapGuard();
   function show(step='start',selected=null,before='') {
     const [prompt,options]=story[step];
     const key='forest-'+story.id+'-'+step;
@@ -53,7 +54,8 @@ function visitForest(age,index) {
     </section>`);
     app.querySelector('.forest-layout').addEventListener('click',guardTap,true);
     attachTutorial('forest',{story,step,before});
-    app.querySelector('.forest-switch').onclick=()=>pickForestStory(scenes,index,n=>visitForest(age,n));
+    const trigger=app.querySelector('.forest-switch');
+    trigger.onclick=()=>pickForestStory(scenes,index,n=>visitForest(age,n,guardTap),trigger,guardTap);
     const layout=app.querySelector('.forest-layout');
     const box=(layout.offsetWidth?layout:layout.parentElement).getBoundingClientRect();
     if(box.bottom>innerHeight-5){
@@ -63,7 +65,7 @@ function visitForest(age,index) {
     app.querySelector('.forest-end').onclick=()=>showHome();
     if(answered) {
       app.querySelector('.retry-forest').onclick=()=>show(step,null,before);
-      app.querySelector('.forest-more').onclick=()=>follow?show(follow,null,pose):visitForest(age,nextIndex);
+      app.querySelector('.forest-more').onclick=()=>follow?show(follow,null,pose):visitForest(age,nextIndex,guardTap);
       app.querySelector('.forest-replay').onclick=()=>{
         app.querySelector('.stage-set .forest-art').outerHTML=forestPicture(story,pose,false,true);
         speak([speakKey,speakKey+'-bear']);
@@ -80,7 +82,7 @@ function visitForest(age,index) {
 }
 
 // Listening to titles or closing the shelf must not count as another visit.
-function pickForestStory(scenes,index,choose) {
+function pickForestStory(scenes,index,choose,trigger,guardTap) {
   stopAudio();
   const shelf=document.createElement('dialog');
   shelf.className='forest-shelf';
@@ -93,17 +95,19 @@ function pickForestStory(scenes,index,choose) {
         ${listen('forest-'+s.id,s.title)}
       </div>`).join('')}</nav>`;
   app.append(shelf);
-  function close(){
+  shelf.addEventListener('click',guardTap,true);
+  const release=trackSheetFocus(shelf,shelf.querySelector('.forest-tabs'));
+  function close(next=index){
+    release();
     stopAudio();
     shelf.close();
     shelf.remove();
+    if(next===index)restoreControl(trigger);
+    else choose(next);
   }
   shelf.oncancel=e=>{e.preventDefault();close();};
-  shelf.querySelector('.close-shelf').onclick=close;
-  shelf.querySelectorAll('.forest-story').forEach((button,n)=>button.onclick=()=>{
-    close();
-    if(n!==index)choose(n);
-  });
+  shelf.querySelector('.close-shelf').onclick=()=>close();
+  shelf.querySelectorAll('.forest-story').forEach((button,n)=>button.onclick=()=>close(n));
   shelf.querySelectorAll('.listen').forEach(b=>b.onclick=()=>speak([b.dataset.play],b));
   shelf.showModal();
 }

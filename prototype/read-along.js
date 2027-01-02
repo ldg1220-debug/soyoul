@@ -70,12 +70,20 @@ function readAlong(narration,story,expanded,page){
       lines.append(row);
     });
     select(selected);
+    // Portrait scrolls the whole view, landscape only the text column.
+    function revealPhrase(){
+      const active=document.activeElement;
+      if(lines.contains(active))active.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+    }
+    window.addEventListener('resize',revealPhrase);
     function close(){
+      window.removeEventListener('resize',revealPhrase);
       notices.disconnect();
       stopAudio();
       sheet.close();
       sheet.remove();
       syncReaderEffects();
+      restoreControl(open);
     }
     sheet.oncancel=e=>{e.preventDefault();close();};
     sheet.querySelector('.close-along').onclick=close;
