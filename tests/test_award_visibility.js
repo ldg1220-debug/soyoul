@@ -3,6 +3,7 @@
 const fs=require('node:fs'), assert=require('node:assert/strict');
 const {test}=require('node:test');
 const src=fs.readFileSync(process.argv[2]||'prototype/levels.js','utf8');
+const rule=fs.readFileSync('prototype/album-rule.js','utf8');
 const init=Function('localStorage','navigator','indexedDB','performance','setTimeout','clearTimeout','window','BroadcastChannel',`
   const levelKey='stars',storageKey='stickers',levelNames=['easy','medium'],
     activities=[{id:'bubbles'}],starId=(item,i)=>item.id+'-'+i,
@@ -10,6 +11,7 @@ const init=Function('localStorage','navigator','indexedDB','performance','setTim
   let temporaryStars=false,temporaryStickers=false;
   const album={setAttribute(){},removeAttribute(){}},app={querySelector(){return null}},
     collection={open:false},updateAlbum=()=>{};
+  ${rule}
   ${src.slice(src.indexOf('const pendingStickerIds'),src.indexOf('function showAwardRetry'))}
   return {finish(level,draw){
     const star='bubbles-'+level;

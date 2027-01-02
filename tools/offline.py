@@ -12,7 +12,7 @@ def inventory(root=ROOT):
     for pattern in ('*.js', '*.css', 'assets/*.woff2', 'assets/*.svg', 'assets/*.webp',
                     'assets/*.png', 'assets/OFL.txt', 'assets/voice/*.mp3',
                     'assets/*.avif', 'assets/voice/*.ogg'):
-        files.extend(sorted((root / 'prototype').glob(pattern)))
+        files.extend(sorted((root / 'prototype').glob(pattern),key=lambda p:p.as_posix()))
     rows = []
     for path in files:
         data = path.read_bytes()
@@ -29,6 +29,6 @@ if __name__ == '__main__':
         if not dest.exists() or dest.read_text() != data:
             raise SystemExit('Run python3 tools/offline.py to refresh offline-list.json')
     else:
-        dest.write_text(data)
+        dest.write_text(data,newline="\n")
     rows = json.loads(data)
     print(len(rows), 'files,', sum(row[1] for row in rows), 'bytes')

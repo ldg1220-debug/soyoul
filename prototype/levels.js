@@ -48,17 +48,9 @@ function saveAwards(key,awards,minimum=0){
     // Another writer has confirmed more awards than this tab can read.
     // Leave the draw pending, including its original collision check.
     if(prior.length<minimum)return null;
-    const merged=new Set([...awards,...prior]);
-    if(key===storageKey){
-      // Another tab may have saved the same picture while writes were blocked.
-      // Replace each collision once, without displacing any existing picture.
-      for(const id of pendingStickerIds){
-        if(!prior.includes(id))continue;
-        const missing=stickerIds.find(candidate=>!merged.has(candidate));
-        if(missing===undefined)break;
-        merged.add(missing);
-      }
-    }
+    const merged=key===storageKey
+      ? mergeAlbum(awards,prior,pendingStickerIds)
+      : new Set([...awards,...prior]);
     localStorage.setItem(key,JSON.stringify([...merged]));
     // Commit replacements only after a successful write, even on repeated retries.
     merged.forEach(id=>awards.add(id));

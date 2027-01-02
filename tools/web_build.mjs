@@ -5,6 +5,7 @@ import { readFileSync, mkdirSync, writeFileSync, copyFileSync, cpSync } from 'no
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+const python=process.platform==='win32'?'python':'python3';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
 const page=read('index.html').replace('initial-scale=1','initial-scale=1, viewport-fit=cover');
@@ -116,7 +117,7 @@ const header='<script>'+read('tools/web_guard.js')+'</script>\n'+
   '  <link rel="stylesheet" href="prototype/screen.css">\n'+
   '  <script type="module" src="prototype/start.js"></script>\n'+
   '  <script defer src="prototype/offline.js"></script>\n';
-execFileSync('python3',['tools/post_sample.py','dist/trip.html','--trip'],{stdio:'inherit'});
+execFileSync(python,['tools/post_sample.py','dist/trip.html','--trip'],{stdio:'inherit'});
 const mb=(readFileSync('dist/trip.html').length/1e6).toFixed(1);
 const trip=`<a class="trip-download" href="trip.html" download="soyoul-trip.html">외출 놀이 가방 받기 · ${mb}MB</a>
   <p>주스 가게, 까꿍, 과일 쏙쏙, 알파벳 우체국을 파일 하나로 받아요. 아래는 앱 전체 저장이에요.</p>`;
@@ -130,5 +131,7 @@ const manifest=JSON.parse(read('manifest.webmanifest'));
 manifest.icons.push({src:'prototype/assets/maskable.svg',sizes:'any',purpose:'maskable',type:'image/svg+xml'});
 writeFileSync('dist/manifest.webmanifest',JSON.stringify(manifest,null,2));
 for(const path of ['offline-worker.js','prototype/offline.js'])copyFileSync(path,'dist/'+path);
-cpSync('prototype/assets',dest+'assets',{recursive:true});
-execFileSync('python3',['tools/offline.py','--dist'],{stdio:'inherit'});
+if(process.platform==='win32'){
+  execFileSync(python,['-c','import shutil; shutil.copytree("prototype/assets","dist/prototype/assets",dirs_exist_ok=True)']);
+}else cpSync('prototype/assets',dest+'assets',{recursive:true});
+execFileSync(python,['tools/offline.py','--dist'],{stdio:'inherit'});

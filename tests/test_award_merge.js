@@ -1,8 +1,9 @@
 const fs=require('node:fs'), assert=require('node:assert/strict');
 const src=fs.readFileSync('prototype/levels.js','utf8');
 // Use the real merge code with a fresh, isolated store per case.
+const rule=fs.readFileSync('prototype/album-rule.js','utf8');
 const init=Function('localStorage','levelKey','storageKey','stickerIds','activities','levelNames','starId',
-  src.slice(src.indexOf('const pendingStickerIds'),src.indexOf('const awardWrites'))+';return {saveAwards,pendingStickerIds};');
+  rule+src.slice(src.indexOf('const pendingStickerIds'),src.indexOf('const awardWrites'))+';return {saveAwards,pendingStickerIds};');
 const ids=Array.from({length:12},(_,i)=>i);
 // Two draw orders cover both maximum and minimum overlap. A full album
 // has no new slots, and retries must never count as new games.

@@ -91,7 +91,7 @@ def build(cache,jobs=3):
             dest=cache/rel.with_suffix(target)
             tag=[file_hash(path),option(path)]
             if (old.get('encoder')!=version or old.get('recipe')!=meta['recipe'] or
-                    not dest.is_file() or old.get('files',{}).get(str(rel))!=tag+[file_hash(dest)]):
+                    not dest.is_file() or old.get('files',{}).get(rel.as_posix())!=tag+[file_hash(dest)]):
                 pending.append((path,dest,tag[1]))
             outputs.append((rel,dest,tag))
         print('Encoding',len(pending),'of',len(outputs),target,flush=True)
@@ -100,7 +100,7 @@ def build(cache,jobs=3):
             for i,_ in enumerate(pool.map(partial(transcode,cache=cache),batches),1):
                 if i%20==0:print(i,'of',len(batches),'batches',flush=True)
         for rel,dest,tag in outputs:
-            meta['files'][str(rel)]=tag+[file_hash(dest)]
+            meta['files'][rel.as_posix()]=tag+[file_hash(dest)]
         print(target,sum(f.stat().st_size for _,f,_ in outputs),'bytes',flush=True)
         (cache/'inputs.tmp').write_text(json.dumps(meta,indent=1)+'\n')
         (cache/'inputs.tmp').replace(stamp)
