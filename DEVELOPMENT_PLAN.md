@@ -1531,3 +1531,11 @@
 - `tests/test_review_levels.js` 수정 전 5건 실패. 원본·일반/경량 웹·기본/경량 단일 HTML에서 각각 5건 통과. 자두·사과·포도반 × 세 난이도 × 하나씩 세기·장면·한마디·말 조각 36조합 포함. 실제 함수에 모의 화면과 입력을 연결했다. 웹은 축약된 난이도·결과·문장·그림 힌트 함수를 연결했다. 꽃밭·케이크 및 동화 순서 체험판은 생성·구문과 추출한 난이도 처리만 확인했다.
 - Node 21개 파일 통과. 해양 놀이 추첨 3,600회와 교과 생성 78,000문항 포함. 오프라인 대조 원본 3,365개 142,898,193바이트, 일반 웹 3,283개 142,645,660바이트, 경량 웹 3,283개 37,246,413바이트 통과.
 - `npm run check:play` 목록과 Node 통과 후 test_snack.py에서 Chromium 본체를 찾지 못했다. 확장한 test_study.py와 test_story_lessons.py도 구문 통과 후 브라우저 실행 단계에서 중단됐다. 실제 폼 제출·터치·키보드 초점과 화면 낭독기는 미확인이다. QUALITY-01 비교 기록 D3:I52 입력 0/50행으로 실사용 점수 미산정.
+
+### 2027-01-02 · BLOOD-01 · 스티커 합치기 · `7fc2305`
+
+- 기준 b69cfbe, Claude f2ef7c3의 CLAUDE_BLOOD_PLAN.md와 4차 회신 대조. T1·T2·U2는 이미 반영됐다. 1단계만 적용했다. 12장 합집합과 중복 보상 보충만 Blood가 계산한다. JavaScript가 추첨·저장·잠금·실패 처리를 맡고 별은 독립적으로 저장한다.
+- 인수 기준은 이전 규칙과 결과 일치, 잠금·재시도·새로고침 유지, 모듈 차단 시 첫 화면과 놀이 유지 및 저장 실패 안내다. Windows Blood 0.0.30 check·lint·VM 2건 통과. SIMD를 끄고 wasm32로 직접 빌드해 1,343바이트 JS에 넣었다. 웹앱에서 별도 wasm 요청은 없다.
+- 이전 levels.js 원본과 보존한 비교 기준 각각 52,592개 조합 일치. test_award_merge.js 1,638건과 손상·차단, test_award_visibility.js 모의 12건 통과. Chromium 원본 test_award_lock.py, test_award_retry.py, test_award_reload.py 통과. 일반·경량 웹에서도 두 탭의 Web Locks·IndexedDB 검사 통과. 모든 동시 실행에서 U1이 해소됐다는 의미는 아니다.
+- 원본·일반 웹·경량 웹·기본 및 경량 단일 HTML에서 test_album_rule.py로 WebAssembly 차단 중 놀이 완료·별 저장·스티커 실패 안내·반복 실패·허용 후 한 장만 저장·새로고침 확인. 초기 검사에서 차단 스크립트가 실행되지 않아 즉시 호출과 차단 확인을 추가했다. 첫 일반 웹의 자산 복사 누락은 Windows에서 Python 복사로 수정하고 재빌드 후 재검사했다. 오프라인 목록 대조는 원본 3,366개, 일반·경량 웹 각 3,283개 통과.
+- npm run check:play 로그가 Windows의 python3 대체 명령에서 간식 검사까지만 남아 뒤의 Python 7개를 개별 실행해 모두 통과했다. 보물 항로 등 세 놀이 아홉 단계, 무음·동작 줄이기·쉬기 포함. test_study.py 교과 14종 1,890판, test_story_lessons.py, test_islands.py도 원본 Chromium 통과. 실사용 점수 미산정. Safari·실기기·기기별 CSP 및 실제 음질은 미확인.
