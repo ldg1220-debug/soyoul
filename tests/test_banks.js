@@ -78,6 +78,15 @@ for(const level of [0,1,2]){
 console.log('Repeated a question from either preceding round:',repeats,'/',windows);
 assert.equal(windows,15000);
 if(!baseline){
+  // Exercise the actual mapping even when a browser isn't installed.
+  const audio=vm.runInContext('choiceAudio',env);
+  const options=new Set(Object.values(reviewBank).flat(2).flatMap(q=>q.choices));
+  for(const option of options){
+    const clip=audio.get(option);
+    assert.ok(clip,'missing audio mapping: '+option);
+    assert.ok(fs.statSync(path.join(dir,'assets','voice',clip+'.mp3')).size>0,option);
+  }
+  console.log(options.size,'distinct bank choices have local recordings');
   assert.equal(questions,240);
   assert.equal(repeats,0);
   console.log('240 questions, 96 math keys, 1,500 fresh starts and 18,000 rounds passed');

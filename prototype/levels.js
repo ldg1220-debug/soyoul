@@ -117,6 +117,24 @@ function queueAward(key,id){
   return flushAwards();
 }
 
+// A grant orders the writers but does not guarantee that the next renderer
+// already sees both localStorage changes. Allow a short propagation window
+// *after* successful writes. This mitigates lag, not an atomic storage API.
+const awardHandoffMs=150;
+
+function waitForAwardHandoff(){
+  return new Promise(resolve=>{
+    const timer=setTimeout(release,awardHandoffMs);
+    // A frozen document must not retain the lock until the tab is restored.
+    window.addEventListener('pagehide',release);
+    function release(){
+      clearTimeout(timer);
+      window.removeEventListener('pagehide',release);
+      resolve();
+    }
+  });
+}
+
 // In browsers without Web Locks, a readwrite transaction on an empty store
 // queues tabs of this origin. Run the synchronous localStorage write inside
 // the request callback, while the transaction is still exclusive. No records
@@ -132,7 +150,11 @@ function withAwardTransaction(write){
       waiting=false;
       clearTimeout(timer);
       if(!save)return reject(new Error('Award transaction unavailable'));
-      try { resolve(write()); } catch(error){ reject(error); }
+      try {
+        const saved=write();
+        resolve();
+        return saved;
+      } catch(error){ reject(error); }
     }
     const timer=setTimeout(()=>finish(false),4000);
     open.onupgradeneeded=()=>open.result.createObjectStore('queue');
@@ -146,10 +168,16 @@ function withAwardTransaction(write){
         const queue=tx.objectStore('queue');
         queue.count().onsuccess=()=>{
           if(!waiting)return;
-          finish(true);
-          // Keep the next tab queued through the end of this task. Otherwise
-          // it can read the first storage change before the second is visible.
-          queue.count();
+          if(!finish(true))return;
+          // A timer would auto-commit the transaction. Use only empty
+          // requests, bounded by time AND count even on a coarse clock.
+          const until=performance.now()+awardHandoffMs;
+          let remaining=64;
+          function handoff(){
+            if(remaining-- > 0 && performance.now()<until)
+              queue.count().onsuccess=handoff;
+          }
+          handoff();
         };
       } catch { finish(false); }
       finally { db.close(); }
@@ -164,7 +192,9 @@ async function withAwardLock(write){
       return;
     }
     const options=typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(4000)}:{};
-    await navigator.locks.request('soyoul.awards.v1',options,write);
+    await navigator.locks.request('soyoul.awards.v1',options,()=>{
+      if(write())return waitForAwardHandoff();
+    });
   } catch {
     // A rejected or timed-out lock must not bypass the other tab's write.
     if(awardWrites.has(levelKey))temporaryStars=true;
@@ -177,6 +207,7 @@ function flushAwards(){
   if(awardTask)return awardTask;
   album.setAttribute('aria-busy','true');
   const slow=setTimeout(()=>{
+    if(!awardWrites.size)return; // Only the cross-tab handoff remains.
     const reward=app.querySelector('.reward');
     if(reward && !app.querySelector('.award-recovery')){
       const status=document.createElement('div');
@@ -187,9 +218,12 @@ function flushAwards(){
     }
   },250);
   awardTask=withAwardLock(()=>{
-    if(awardWrites.has(levelKey))temporaryStars=!saveAwards(levelKey,stars);
-    if(awardWrites.has(storageKey))temporaryStickers=!saveAwards(storageKey,earned);
+    const saveStars=awardWrites.has(levelKey);
+    const saveStickers=awardWrites.has(storageKey);
+    if(saveStars)temporaryStars=!saveAwards(levelKey,stars);
+    if(saveStickers)temporaryStickers=!saveAwards(storageKey,earned);
     awardWrites.clear();
+    return (saveStars && !temporaryStars) || (saveStickers && !temporaryStickers);
   }).then(()=>{
     clearTimeout(slow);
     app.querySelector('.award-saving')?.remove();

@@ -16,10 +16,12 @@ def saved(page):
     return page.evaluate('key=>localStorage.getItem(key)', KEY)
 
 
-def settings(page):
+def settings(page, expected):
     page.tap('#help')
     page.tap('#order-settings summary')
-    page.wait_for_function('document.querySelector("#order-status").textContent.length>0')
+    # The last status survives closing the guide. Wait for this toggle's state.
+    page.wait_for_function('''expected => document.querySelector("#order-settings").open &&
+        document.querySelector("#order-status").textContent.includes(expected)''', arg=expected)
     assert page.evaluate('guide.scrollWidth===guide.clientWidth')
     box = page.locator('#remember-order').bounding_box()
     assert box['width'] >= 44 and box['height'] >= 44
@@ -41,7 +43,7 @@ def run(browser, url):
     page.tap('.card.reading')
     page.evaluate('postBatch(1)')
     assert saved(page) is None
-    settings(page)
+    settings(page, '꺼짐')
     assert '꺼짐' in page.inner_text('#order-status')
     page.tap('#remember-order')
     assert '켜짐' in page.inner_text('#order-status')
@@ -202,7 +204,7 @@ def run(browser, url):
         assert len(set(previous+current))==6
     print('Mail routes stored only deck positions and continued across a real reload')
     other = visit()
-    settings(page)
+    settings(page, '켜짐')
     page.tap('#remember-order')
     assert saved(page) is None and '꺼짐' in page.inner_text('#order-status')
     other.evaluate("startActivity(courses[0],1,1)")
@@ -215,7 +217,7 @@ def run(browser, url):
     print('Independent erasure, second tab and rewards passed')
 
     page.evaluate('key=>localStorage.setItem(key,"{")',KEY)
-    settings(page)
+    settings(page, '읽지 못')
     assert '읽지 못' in page.inner_text('#order-status')
     page.tap('#remember-order')
     assert saved(page) is None
@@ -229,7 +231,7 @@ def run(browser, url):
       Storage.prototype.setItem=()=>{throw Error('quota')};
       for(let n=0;n<2;n++)startActivity(courses[1],1,1);
     }""",KEY)
-    settings(page)
+    settings(page, '저장하지 못')
     assert '저장하지 못' in page.inner_text('#order-status')
     page.tap('#remember-order')
     page.tap('#remember-order')
@@ -237,7 +239,7 @@ def run(browser, url):
     page.keyboard.press('Escape')
     page.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('denied')}})")
     page.reload()
-    settings(page)
+    settings(page, '저장을 막고')
     assert page.is_disabled('#remember-order') and '이 창' in page.inner_text('#order-status')
     page.keyboard.press('Escape')
     page.tap('#mode-learn')

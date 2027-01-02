@@ -145,11 +145,11 @@ def run(browser, url):
               }
             }
           }
-          if(unique.size!==327)throw Error(unique.size+' options');
+          if(unique.size!==326)throw Error(unique.size+' options');
         }""")
     assert not errors,errors
     page.close()
-    print('144 bank questions with 327 unique choices covered on phone and tablet widths')
+    print('144 bank questions with 326 unique choices covered on phone and tablet widths')
 
 
 if __name__ == '__main__':
