@@ -112,3 +112,13 @@ index 60d7307..1d6f69e 100644
 ## 미확인
 
 실기기, Safari, 화면 낭독기, 음성 청취, 구버전과 함께 쓸 때의 저장.
+
+## 추가 확인 · `9c0434b`
+
+`14756c2` 뒤의 커밋 8개를 확인했습니다. **병합 보류는 그대로입니다.**
+
+- T1, T2, U2가 남아 있습니다. `test_cloud_03.py`의 `damaged_save`, `rest_note_crown`, `rest_note_pairs`와 `test_study.py`가 실패했습니다.
+- U1도 그대로입니다. Web Locks에서 60회 중 37회에 보상이 사라졌습니다.
+- 통과: 오프라인 목록, `npm run build`, `test_dialog_rotation.py`, `test_return_focus.py`, `test_reader_contacts.py`, `test_scene_choices.py`, `test_sequence.py`, `test_pond.py`, `test_little.py`, `test_award_reload.py`, `test_reef.py source`, `test_talk_contacts.py source dist`.
+- 새 커밋의 화면 회전과 동화 연속 입력 수정에서는 문제를 찾지 못했습니다.
+- 이 커밋으로는 경량 웹판과 단일 HTML을 다시 만들지 않았습니다. T1, T2, U2를 고친 커밋에서 다시 확인하겠습니다.
