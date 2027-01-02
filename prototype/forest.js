@@ -16,7 +16,7 @@ function visitForest(age,index) {
   nextForestScene.set(age,nextIndex);
   setScreen(false);
   opened(story.title,story.idea);
-  const guardTap=talkTapGuard();
+  const guardTap=replacementTapGuard();
   function show(step='start',selected=null,before='') {
     const [prompt,options]=story[step];
     const key='forest-'+story.id+'-'+step;

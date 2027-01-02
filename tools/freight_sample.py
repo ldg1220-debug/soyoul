@@ -27,6 +27,7 @@ def build():
         part('catalog.js','const instructions','// The scene'),
         part('courses.js','const vocabulary','// Keep the original'),part('courses.js','const courseLines','const consonants'),
         part('games.js','function shuffled(', 'function utterance('),
+        part('talk.js','','// The follow-up'),
         part('games.js','function gameBoard(','function findMatch('),
         part('study.js','let activeOrder','// Four sets'),part('study.js','function studyImage(','function syllableClips('),
         part('study.js','function drawSums(','function courseQuestions('),

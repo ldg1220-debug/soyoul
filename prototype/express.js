@@ -28,7 +28,7 @@ function openMessages() {
   const content=panel.querySelector('.express-body');
   const initial=filters.age==='little'?4:[6,8,12][filters.age];
   let limit=initial;
-  const protect=talkTapGuard();
+  const protect=replacementTapGuard();
   function leave() {
     stopAudio();
     panel.oncancel=null;

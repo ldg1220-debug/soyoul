@@ -137,7 +137,7 @@ function openPond(age) {
 
 // Each answer leads to a different response. Neither a spoken answer nor a
 // second turn is required. The youngest readers see only two illustrated choices.
-function pondConversation(age, role = 0, picked = null, guard = talkTapGuard()) {
+function pondConversation(age, role = 0, picked = null, guard = replacementTapGuard()) {
   setScreen(false);
   if (picked===null) opened('오리와 거북이 역할놀이',talkIdea);
   const little = age==='little';

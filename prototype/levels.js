@@ -351,6 +351,7 @@ function finishActivity(run) {
     <button class="${nextLevel ? 'secondary' : 'primary'} again">${icon('replay')}${run.review?'다른 문제 풀기':'한 번 더'}</button>
     <button class="secondary more">${icon('home')}${filters.mode === 'tale' ? '다른 동화' : filters.mode==='learn'?'다른 배움':'다른 놀이'}</button>
   </section>`);
+  if(run.guardTap)app.querySelector('.activity-result').addEventListener('click',run.guardTap,true);
   if (run.review?.size) app.querySelector('.revisit').onclick = () => {
     const practice = [...run.review];
     const again = { item, age, level, mission, count: 0, target: practice.length,

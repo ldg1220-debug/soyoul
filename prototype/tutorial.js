@@ -11,7 +11,13 @@ function attachTutorial(kind, details) {
   const bar = document.createElement('div');
   bar.className = 'how-heading';
   title.before(bar);
-  bar.append(title);
+  // Moving the heading with append() clears the focus set by render().
+  if(bar.moveBefore)bar.moveBefore(title,null);
+  else {
+    const focused=document.activeElement===title;
+    bar.append(title);
+    if(focused)title.focus({preventScroll:true});
+  }
   bar.insertAdjacentHTML('beforeend',tutorialButton());
   bar.querySelector('button').onclick = ()=>openTutorial(kind,details);
 }
